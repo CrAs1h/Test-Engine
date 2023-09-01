@@ -7,23 +7,13 @@ import base64
 import json
 
 from locust import TaskSet, HttpUser, task, run_single_user
-from requests import get, post
 
 
 class Purchase(TaskSet):
     @task
-    def PurchaseTakSet(self):
+    def purchase_task_set(self):
         print('\n' + '* ' * 60)
         t = Token()
-        # 可购买的币种
-        coin_list = None
-        # 所有产品
-        detail = None
-        # 想要购买的产品
-        product_info = None
-        # 针对这个产品用户最大可购买数量
-        product_max_limit = 0
-        # token 与一些详情信息
         token = t.get_token(index=randint(1, 5))
         # token = self.t.get_token(index=4)
         token_info = t.jwt_decode(token)
