@@ -169,4 +169,5 @@ class AssertExecution(MysqlDB):
 
 if __name__ == '__main__':
     a = MysqlDB()
+    t = a.query('select * from `superex_finance`.deposit where product_id = 21')
 

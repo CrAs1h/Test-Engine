@@ -1,0 +1,43 @@
+case_common:
+  allureEpic: 理財
+  allureFeature: 理財
+  allureStory: 购买理财产品
+  allureSeverity: 5
+
+v3_product_purchase_success:
+  host: ${{host()}}
+  url: /finance/v3/product/purchase
+  method: POST
+  detail: 正常购买理财产品
+  headers:
+    language: ${{get_language()}}
+    userId: $cache{user_id}
+    client: 3
+    token: $cache{pc_token}
+  requestType: json
+  is_run: true
+  data:
+    id: $cache{product_id}
+    amount: 10
+    isRenew: 0
+  dependence_case: True
+  dependence_case_data:
+    - case_id: finance_v3_public_finance_product_01
+      dependent_data:
+        - dependent_type: response
+          jsonpath: $.data.[0].id
+          set_cache: product_id
+  assert:
+    p_id:
+      jsonpath: $.code
+      type: ==
+      value: 21
+      AssertType: SQL
+#  前置数据用
+  setup_sql:
+    - select id from superex_finance.deposit where product_id = $cache{product_id};
+  sql:
+    - select * from superex_finance.deposit where product_id = $cache{product_id};
+  teardown:
+  teardown_sql:
+  sleep: 0

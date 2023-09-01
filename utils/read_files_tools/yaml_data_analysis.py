@@ -362,7 +362,7 @@ if __name__ == '__main__':
     from demjson import encode
 
     a = CaseData(r'C:\Users\Documents\PycharmProjects\PyTestDemo\data\Login\login_xb.yaml').case_process()
-    print(a)
+
     # a = CaseData(
     #     r"C:\Users\Documents\PycharmProjects\PyTestDemo\data\Collect\collect_update_tool.yaml").case_process(
     #     )

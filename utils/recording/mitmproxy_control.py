@@ -194,7 +194,6 @@ class Counter:
         :return: https://xxxx.test.xxxx.com/
         """
         host = None
-        print(self.url)
         # 循环遍历需要过滤的hosts数据
         for i in self.url:
             # 这里主要是判断，如果我们conf.py中有配置这个域名，则用例中展示 ”${{host}}“，动态获取用例host

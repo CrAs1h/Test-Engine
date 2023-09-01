@@ -161,7 +161,6 @@ class RequestControl:
         _headers = self.check_headers_str_null(headers)
         _data = self.__yaml_case.data
         _url = self.__yaml_case.url
-        print(_headers)
         res = requests.request(
             method=method,
             url=cache_regular(str(_url)),
@@ -220,7 +219,6 @@ class RequestControl:
             data={},
             params=None,
             **kwargs)
-        print()
         return res
 
     def request_type_for_file(

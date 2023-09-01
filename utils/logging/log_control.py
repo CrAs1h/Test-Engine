@@ -3,6 +3,7 @@
 """
 日志封装，可设置不同等级的日志颜色
 """
+import os
 import logging
 from logging import handlers
 from typing import Text
@@ -30,6 +31,10 @@ class LogHandler:
             when: Text = "D",
             fmt: Text = "%(levelname)-8s%(asctime)s%(name)s:%(filename)s:%(lineno)d %(message)s"
     ):
+        log_dir_path = ensure_path_sep('/logs')
+        if not os.path.exists(log_dir_path):
+            os.mkdir(log_dir_path)
+
         self.logger = logging.getLogger(filename)
 
         formatter = self.log_color()

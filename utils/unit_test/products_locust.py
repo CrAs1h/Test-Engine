@@ -68,7 +68,7 @@ class Purchase(TaskSet):
         # 最小购买数量
         product_min_limit = int(product_info['lowAmount'])
         product_max_limit = int(product_max_limit)
-        x = 20
+        x = 0
         if product_max_limit < product_min_limit:
             print('【当前产品无可购买额度】')
             return

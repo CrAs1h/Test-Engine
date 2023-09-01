@@ -4,40 +4,30 @@ case_common:
   allureStory: 金融產品列表
   allureSeverity: 3
 
-finance_v3_public_finance_products_01:
+finance_v3_account_limit_01:
   host: ${{host()}}
-  url: /finance/v3/public/finance/products
+  url: /finance/v3/account/limit/$cache{product_id}
   method: GET
-  detail: 金融產品列表
+  detail: 获取用户最大购买数量
   headers:
     client: 3
     token: $cache{pc_token}
   requestType:
   is_run: true
   data:
-  dependence_case:
+  dependence_case: True
   dependence_case_data:
+    - case_id: finance_v3_public_finance_product_01
+      dependent_data:
+        - dependent_type: response
+          jsonpath: $.data.[0].id
+          set_cache: product_id
   assert:
     status_code: 200
     code:
-      jsonpath: $.code
-      type: ==
-      value: 200
-      AssertType:
-    currency:
-      jsonpath: $.data.[0].currency
-      type: ==
-      value: 'usdt'
-      AssertType:
-    currency_type_0:
-      jsonpath: $.data.[0].items.[0].type
-      type: ==
-      value: 0
-      AssertType:
-    currency_type_1:
-      jsonpath: $.data.[0].items.[1].type
-      type: ==
-      value: 1
+      jsonpath: $.data
+      type: ge
+      value: '0'
       AssertType:
   sql:
   teardown:

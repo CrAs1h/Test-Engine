@@ -15,7 +15,7 @@ from utils.allure.allure_tools import allure_step, allure_step_no
 from utils.cache_process.cache_control import CacheHandler
 from utils.read_files_tools.yaml_control import GetYamlData
 from utils.other.get_local_ip import get_host_ip
-
+from utils.other.token_utils import TokenUtils
 _data = GetYamlData(ensure_path_sep("\\common\\config.yaml")).get_yaml_data()
 config = Config(**_data)
 
@@ -51,19 +51,25 @@ def applet_login():
     headers['userAgent'] = 'TEST ENGINE'
     # 请求登录接口
     res = requests.post(url=url, data=data, headers=headers, verify=False)
-    print(res.json())
+
     token = res.json()
     CacheHandler.update_cache(cache_name='pc_token', value=token)
     INFO.logger.info("小程序登录成功@")
 
 
-# @pytest.fixture(scope="session", autouse=True)
-def applet_member_detail():
+@pytest.fixture(scope="session", autouse=True)
+def member_detail():
     """
     获取登录的token
     :return:
     """
+    with open(ensure_path_sep("/cache/app_0001_token"), "r", encoding="utf-8") as f:
+        to = f.read()
+    t = TokenUtils().jwt_decode(to)
+    CacheHandler.update_cache(cache_name='user_id', value=t['userId'])
+    CacheHandler.update_cache(cache_name='user_name', value=t['userName'])
 
+    return
     url = config.host + '/api/member/detail'
     data = {}
     headers = {
@@ -155,5 +161,5 @@ def pytest_terminal_summary(terminalreporter):
 
 
 if __name__ == '__main__':
-    applet_login()
+    member_detail()
     # applet_member_detail()
