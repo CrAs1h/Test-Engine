@@ -1,0 +1,38 @@
+case_common:
+  allureEpic: APP
+  allureFeature: 用户服务
+  allureStory: 注册
+  allureSeverity: 5
+user_register:
+  host: ${{host()}}
+  url: /user/register
+  method: POST
+  detail: 邮箱注册接口
+  headers:
+    token: ''
+    Accept-Language: zh-TC
+    Content-Type: application/json; charset=UTF-8
+  requestType: json
+  is_run: true
+  data:
+    password: Aa123456
+    areaCode: '1'
+    agent: TEST ENGINE
+    inviteCode: ''
+    validateCode: '487217'
+    client: 3
+    timeZone: '8'
+    language: zh-CN
+    userName: test_engine_0001@gmail.com
+  dependence_case:
+  dependence_case_data:
+  assert:
+    code:
+      jsonpath: $.code
+      type: ==
+      value: 200
+      AssertType:
+  sql:
+  teardown:
+  teardown_sql:
+  sleep: 0
