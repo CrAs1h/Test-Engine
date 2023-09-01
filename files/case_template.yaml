@@ -1,0 +1,44 @@
+# 公共参数
+case_common:
+  allureEpic: 开发平台接口
+  allureFeature: 销吧登录模块
+  allureStory: 销吧登录
+  allureSeverity: 3
+
+login_x2b_01:
+  host: ${{host()}}
+  url: /member/index/member/phone/login
+  method: POST
+  detail: 正常登录销吧
+  headers:
+#    cookie: $cache{login_cookie}
+#    Content-Type: multipart/form-test_data;
+  # 请求的数据，是 params 还是 json、或者file、test_data
+  requestType: json
+  # 是否执行，空或者 true 都会执行
+  is_run:
+  data: {
+    "phone": "17788880001",
+    "code": 123456,
+    "android_version": "2.9.9",
+    # 随机生成 整数
+    "client_id": 'TTTSFSFSFA123'{{random_int}},
+    "device_id": "PythonTestLogin"
+  }
+  # 是否有依赖业务，为空或者false则表示没有
+  dependence_case: False
+  assert:
+    # 断言接口状态码
+    status_code: 200
+    code:
+      jsonpath: $.code
+      type: ==
+      value: 0
+      AssertType:
+  sql:
+  setup_sql:
+  teardown:
+  teardown_sql:
+  current_request_set_cache:
+  #  设置等待时长
+  sleep: 1

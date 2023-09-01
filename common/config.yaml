@@ -1,0 +1,71 @@
+project_name: 自动化测试
+env: 开发环境
+tester_name: test
+
+#host: http://api-dev.shall-buy.top
+app_host: https://test-api.superex.bike
+host: https://test-api.superex.bike
+# 语言 zh-CN#en#ja#ko#zhTC#ru#fa#uk#es#vi#fr
+language: 'zh-CN'
+
+# 实时更新用例内容，False时，已生成的代码不会在做变更
+# 设置为True的时候，修改yaml文件的用例，执行，case_automatic_control.get_case_automatic 测试用例代码中的内容会实时更新
+real_time_update_test_cases: True
+
+# 收集失败的用例开关，整理成excel报告的形式，自动发送，目前只支持返送企业微信通知
+excel_report: False
+
+# 数据库相关配置
+#测试
+#mysql_db:
+#  # 数据库开关
+#  switch: True
+#  host: 192.168.10.78
+#  #  root:TS_mysql78 superex:TS_superex78
+#  user: superex
+#  password: TS_superex78
+#  port: 3306
+
+#开发
+mysql_db:
+  # 数据库开关
+  switch: True
+  host: 192.168.10.79
+  user: dev_nova
+  password: TSmysql123
+  port: 3336
+
+redis_db:
+  host: 192.168.10.78
+  port: 6379
+  database: 0
+  user:
+  password: TSredis78
+
+
+# 镜像源
+mirror_source: http://mirrors.aliyun.com/pypi/simple/
+
+# 报告通知类型：0: 不发送通知 1：钉钉 2：企业微信通知 3、邮箱通知 4、飞书通知
+notification_type: 0
+
+# 钉钉相关配置
+ding_talk:
+  webhook:
+  secret:
+
+wechat:
+  webhook:
+
+email:
+  send_user:
+  email_host: smtp.qq.com
+  stamp_key:
+  send_list:
+
+# 飞书通知
+lark:
+  webhook:
+
+
+
