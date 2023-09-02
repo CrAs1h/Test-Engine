@@ -11,10 +11,10 @@ class InstallRequirements:
     """ 自动识别安装最新依赖库 """
 
     def __init__(self):
-        self.version_library_comparisons_path = ensure_path_sep("\\utils\\other\\install_tool\\") \
-                                                + "version_library_comparisons.txt"
-        self.requirements_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) \
-                                 + os.sep + "requirements.txt"
+        self.version_library_comparisons_path = ensure_path_sep("\\utils\\other\\install_tool\\"
+                                                                ) + "version_library_comparisons.txt"
+        self.requirements_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__))
+                                                 ) + os.sep + "requirements.txt"
 
         self.mirror_url = config.mirror_source
         # 初始化时，获取最新的版本库

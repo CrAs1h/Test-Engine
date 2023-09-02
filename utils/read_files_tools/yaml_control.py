@@ -90,6 +90,6 @@ class GetCaseData(GetYamlData):
 
 
 if __name__ == '__main__':
-    from demjson import encode
-    res = GetYamlData(r"C:\Users\Administrator\PycharmProjects_me\test_engine\test_data\activity_v3_public_ieos.yaml").get_yaml_data()
-
+    # from demjson import encode
+    res = GetYamlData(r"C:\Users\Administrator\PycharmProjects_me\test_engine\test_data\activity_v3_public_ieos.yaml"
+                      ).get_yaml_data()

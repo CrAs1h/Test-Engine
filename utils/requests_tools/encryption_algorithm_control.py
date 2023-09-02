@@ -46,7 +46,7 @@ def des_encrypt(_str):
 
 def encryption(ency_type):
     """
-    :param ency_type: 加密类型
+    ency_type: 加密类型
     :return:
     """
 

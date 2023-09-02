@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-from demjson import encode,decode,JSONDecodeError
+from demjson import encode, decode, JSONDecodeError
 import allure
 
 from utils.other.models import AllureAttachmentType

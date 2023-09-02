@@ -217,7 +217,8 @@ class Counter:
                 url_path = url.split(path)[-1]
         return url_path
 
-    def yaml_cases(self, path: str, data: Dict) -> None:
+    @classmethod
+    def yaml_cases(cls, path: str, data: Dict) -> None:
         """
         写入 yaml 数据
         :param path: 文件名

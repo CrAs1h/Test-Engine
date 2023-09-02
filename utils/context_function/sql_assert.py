@@ -5,7 +5,6 @@
 # @Describe:
 
 
-
 class SQLAssert:
 
     def __init__(self):

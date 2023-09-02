@@ -5,15 +5,12 @@ from typing import Text, Any
 import redis
 
 from utils import config
-from utils.logging.log_control import ERROR
-
-"""
-redis 缓存操作封装
-"""
 
 
 class RedisHandler:
-    """ redis 缓存读取封装 """
+    """
+    redis 缓存读取封装
+    """
 
     def __init__(self):
         self.charset = 'UTF-8'
@@ -89,20 +86,18 @@ class RedisHandler:
         results = self.redis.mget(*args)
         return results
 
-    def del_all_cache(self):
-        return
-        """清理所有现在的数据"""
-        for key in self.redis.keys():
-            self.del_cache(key)
+    # def del_all_cache(self):
+    #     """清理所有现在的数据"""
+    #     for key in self.redis.keys():
+    #         self.del_cache(key)
 
-    def del_cache(self, name):
-        """
-        删除缓存
-        :param name:
-        :return:
-        """
-        return
-        self.redis.delete(name)
+    # def del_cache(self, name):
+    #     """
+    #     删除缓存
+    #     :param name:
+    #     :return:
+    #     """
+    #     self.redis.delete(name)
 
 
 if __name__ == '__main__':

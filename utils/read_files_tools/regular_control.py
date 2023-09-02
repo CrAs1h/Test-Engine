@@ -62,8 +62,8 @@ def cache_regular(value):
             cache_data = CacheHandler.get_cache(regular_data)
             # 使用sub方法，替换已经拿到的内容
             value = re.sub(pattern, str(cache_data), value)
-        except Exception:
-            pass
+        except Exception as e:
+            raise e
     return value
 
 
