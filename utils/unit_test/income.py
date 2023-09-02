@@ -6,7 +6,7 @@ from decimal import *
 
 from utils.database.mysql_control import MysqlDB
 from utils.logging.log_decorator import INFO
-from utils.timer_tools.timer_control import get_current_datetime
+from utils.context_function.time import TimeUtils
 
 
 class Income:
@@ -20,7 +20,7 @@ class Income:
         # 平台利息差比
         self.platform_interest_difference_percent = self.__IS.interest_difference() / 100
         # 当前分钟
-        self.current_min_start = get_current_datetime('m') + ':00'
+        self.current_min_start = TimeUtils().get_current_datetime('m') + ':00'
 
     def income_calculator(self):
         INFO.logger.info('平台息差比：%s' % self.platform_interest_difference_percent)

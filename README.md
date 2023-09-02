@@ -264,3 +264,8 @@ CMD执行命令创建虚拟环境：mkvirtualenv test_engine
 |                           |               |
 |                           |               |
 
+```text
+常见问题：
+  error in demjson setup command: use_2to3 is invalid.
+  pip install --upgrade setuptools==57.5.0
+```

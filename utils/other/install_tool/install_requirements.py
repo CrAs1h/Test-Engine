@@ -8,7 +8,7 @@ os.system("pip3 install chardet")
 
 
 class InstallRequirements:
-    """ 自动识别安装最新的依赖库 """
+    """ 自动识别安装最新依赖库 """
 
     def __init__(self):
         self.version_library_comparisons_path = ensure_path_sep("\\utils\\other\\install_tool\\") \

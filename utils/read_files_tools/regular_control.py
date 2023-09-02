@@ -1,138 +1,11 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 import re
-import datetime
-import random
-from datetime import date, timedelta, datetime
 
 from jsonpath import jsonpath
-from faker import Faker
 
+from utils.context_function.context import Context
 from utils.logging.log_control import ERROR
-
-
-# from utils.case_function.utils_redis import UtilsRedis
-
-
-class Context:
-    """ 正则替换 """
-
-    def __init__(self):
-        """
-        https://blog.csdn.net/SuGeLaZuo/article/details/113995863
-        """
-        super().__init__()
-        self.faker = Faker(locale='zh_CN')
-
-    def random_int(self, a, b) -> int:
-        """
-        :return: 随机数
-        """
-        _data = random.randint(int(a), int(b))
-        return _data
-
-    def get_phone(self) -> int:
-        """
-        :return: 随机生成手机号码
-        """
-        phone = self.faker.phone_number()
-        return phone
-
-    def get_id_number(self) -> int:
-        """
-        :return: 随机生成身份证号码
-        """
-        id_number = self.faker.ssn()
-        return id_number
-
-    def get_female_name(self) -> str:
-        """
-        :return: 女生姓名
-        """
-        female_name = self.faker.name_female()
-        return female_name
-
-    def get_male_name(self) -> str:
-        """
-        :return: 男生姓名
-        """
-        male_name = self.faker.name_male()
-        return male_name
-
-    def get_email(self) -> str:
-        """
-        :return: 生成邮箱
-        """
-        email = self.faker.email()
-        return email
-
-    def get_address(self) -> str:
-        """
-
-        :return:生成随机地址
-        """
-        address = self.faker.address()[:-7]
-        return address
-
-    def get_company(self) -> str:
-        """
-
-        :return:生成随机公司
-        """
-        return self.faker.company()
-
-    def get_random_context(self) -> str:
-        """
-        :return:生成随机内容文本
-        """
-        return str(self.faker.texts(ext_word_list=None)[0]).replace("\n", '')
-
-    def get_password(self) -> str:
-        """
-        :return:生成长度为6的密码
-        """
-        return self.faker.password(length=6, special_chars=False, digits=True, upper_case=False, lower_case=False)
-
-    def get_bank_card(self) -> str:
-        return self.faker.bban()
-
-    @classmethod
-    def get_time(cls) -> str:
-        """
-        :return:计算当前时间
-        """
-        now_time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        return now_time
-
-    @classmethod
-    def today_date(cls):
-        """获取今日0点整时间"""
-        _today = date.today().strftime("%Y-%m-%d") + " 00:00:00"
-        return str(_today)
-
-    @classmethod
-    def time_after_week(cls):
-        """获取一周后12点整的时间"""
-        _time_after_week = (date.today() + timedelta(days=+6)).strftime("%Y-%m-%d") + " 00:00:00"
-        return _time_after_week
-
-    @classmethod
-    def host(cls) -> str:
-        from utils import config
-        """ 获取接口域名 """
-        return config.host
-
-    @classmethod
-    def app_host(cls) -> str:
-        from utils import config
-        """获取app的host"""
-        return config.app_host
-
-    @classmethod
-    def get_language(cls) -> str:
-        from utils import config
-        """ 获取当前设置的语言 """
-        return config.language
 
 
 def sql_json(js_path, res):
@@ -170,7 +43,7 @@ def cache_regular(value):
     :return:
     """
     # 正则获取 $cache{login_init}中的值 --> login_init
-    regular_dates = re.findall(r"\$cache\{(.*?)\}", value)
+    regular_dates = re.findall(r"\$cache\{(.*?)}", value)
 
     # 拿到的是一个list，循环数据
     for regular_data in regular_dates:
@@ -179,10 +52,10 @@ def cache_regular(value):
             value_types = regular_data.split(":")[0]
             regular_data = regular_data.split(":")[1]
             # pattern = re.compile(r'\'\$cache{' + value_types.split(":")[0] + r'(.*?)}\'')
-            pattern = re.compile(r'\'\$cache\{' + value_types.split(":")[0] + ":" + regular_data + r'\}\'')
+            pattern = re.compile(r'\'\$cache\{' + value_types.split(":")[0] + ":" + regular_data + r'}\'')
         else:
             pattern = re.compile(
-                r'\$cache\{' + regular_data.replace('$', "\$").replace('[', '\[') + r'\}'
+                r'\$cache\{' + regular_data.replace('$', "\$").replace('[', '\[') + r'}'
             )
         try:
             # cache_data = Cache(regular_data).get_cache()

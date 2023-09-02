@@ -12,15 +12,14 @@ from utils.read_files_tools.regular_control import sql_regular
 from utils.read_files_tools.regular_control import cache_regular
 from utils.other.exceptions import DataAcquisitionFailed, ValueTypeError
 
-"""
-database 封装，支持 增、删、改、查
-"""
 # 忽略 Mysql 告警信息
 filterwarnings("ignore", category=pymysql.Warning)
 
 
 class MysqlDB:
-    """ database 封装 """
+    """
+    database 封装，支持 增、删、改、查
+    """
     if config.mysql_db.switch:
 
         def __init__(self):
@@ -170,4 +169,3 @@ class AssertExecution(MysqlDB):
 if __name__ == '__main__':
     a = MysqlDB()
     t = a.query('select * from `superex_finance`.deposit where product_id = 21')
-

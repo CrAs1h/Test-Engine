@@ -14,7 +14,7 @@ class Purchase(TaskSet):
     def purchase_task_set(self):
         print('\n' + '* ' * 60)
         t = Token()
-        token = t.get_token(index=randint(1, 5))
+        token = t.get_token(index=randint(1, 3))
         # token = self.t.get_token(index=4)
         token_info = t.jwt_decode(token)
         #

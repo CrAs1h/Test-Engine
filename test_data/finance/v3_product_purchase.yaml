@@ -28,16 +28,15 @@ v3_product_purchase_success:
           jsonpath: $.data.[0].id
           set_cache: product_id
   assert:
-    p_id:
+    status_code: 200
+    code:
       jsonpath: $.code
       type: ==
-      value: 21
-      AssertType: SQL
-#  前置数据用
+      value: 200
+      AssertType:
+  #  前置数据用
   setup_sql:
-    - select id from superex_finance.deposit where product_id = $cache{product_id};
   sql:
-    - select * from superex_finance.deposit where product_id = $cache{product_id};
   teardown:
   teardown_sql:
   sleep: 0

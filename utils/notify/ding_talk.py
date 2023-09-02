@@ -7,7 +7,7 @@ import time
 import urllib.parse
 from typing import Any, Text
 from dingtalkchatbot.chatbot import DingtalkChatbot, FeedLink
-from utils.other.get_local_ip import get_host_ip
+from utils.context_function.get_local_ip import get_host_ip
 from utils.allure.allure_report_data import AllureFileClean, TestMetrics
 from utils import config
 

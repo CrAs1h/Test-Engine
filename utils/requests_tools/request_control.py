@@ -6,7 +6,6 @@ import random
 import time
 import urllib
 from typing import Tuple, Dict, Union, Text, Any
-from json import loads, dumps
 
 import requests
 import urllib3
@@ -23,8 +22,7 @@ from utils.requests_tools.set_current_request_cache import SetCurrentRequestCach
 from utils.other.models import TestCase, ResponseData
 from utils import config
 
-# from utils.requests_tool.encryption_algorithm_control import encryption
-
+# 屏蔽InsecureRequestWarning报错
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 
@@ -161,6 +159,7 @@ class RequestControl:
         _headers = self.check_headers_str_null(headers)
         _data = self.__yaml_case.data
         _url = self.__yaml_case.url
+        # verify 关闭SSL认证
         res = requests.request(
             method=method,
             url=cache_regular(str(_url)),

@@ -1,4 +1,3 @@
-import os
 import time
 
 import pytest
@@ -14,7 +13,6 @@ from utils.read_files_tools.clean_files import del_file
 from utils.allure.allure_tools import allure_step, allure_step_no
 from utils.cache_process.cache_control import CacheHandler
 from utils.read_files_tools.yaml_control import GetYamlData
-from utils.other.get_local_ip import get_host_ip
 from utils.other.token_utils import TokenUtils
 _data = GetYamlData(ensure_path_sep("\\common\\config.yaml")).get_yaml_data()
 config = Config(**_data)
@@ -49,7 +47,7 @@ def applet_login():
     headers['Content-Type'] = 'application/x-www-form-urlencoded'
     headers['language'] = config.language
     headers['userAgent'] = 'TEST ENGINE'
-    # 请求登录接口
+    # 请求登录接口 ，verify 关闭SSL认证
     res = requests.post(url=url, data=data, headers=headers, verify=False)
 
     token = res.json()

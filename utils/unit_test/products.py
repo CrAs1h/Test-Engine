@@ -6,7 +6,6 @@ from random import choice, randint
 import base64
 import json
 
-from locust import TaskSet, HttpUser, task, run_single_user
 from requests import get, post
 
 
