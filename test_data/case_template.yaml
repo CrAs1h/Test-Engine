@@ -1,8 +1,8 @@
 # 公共参数
 case_common:
   allureEpic: 开发平台接口
-  allureFeature: 销吧登录模块
-  allureStory: 销吧登录
+  allureFeature: 登录模块
+  allureStory: 登录
   allureSeverity: 3
 
 login_x2b_01:
@@ -11,7 +11,6 @@ login_x2b_01:
   method: POST
   detail: 正常登录销吧
   headers:
-#    cookie: $cache{login_cookie}
 #    Content-Type: multipart/form-test_data;
   # 请求的数据，是 params 还是 json、或者file、test_data
   requestType: json

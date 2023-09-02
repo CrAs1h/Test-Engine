@@ -12,6 +12,7 @@ from utils import config
 from utils.read_files_tools.case_automatic_control import TestCaseAutomaticGeneration
 
 
+# TODO 加入 marks 功能
 def run():
     t = input('是否需要重新生成所有测试用例？  qa:是   其他：否')
     if t == 'qa':

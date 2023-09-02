@@ -8,8 +8,11 @@ class RedisUtils:
 
     def __init__(self):
         from utils.database.redis_control import RedisHandler
-        self.redis = RedisHandler()
+        self._redis = RedisHandler()
 
     def get_email_verify_code(self, email: str) -> str:
-        print('*' * 100)
-        return self.redis.get_key("user:validateCode:" + email)
+        return self._redis.get_key('wallet:config:api_key:EOS')
+
+
+if __name__ == '__main__':
+    RedisUtils().get_email_verify_code('1')

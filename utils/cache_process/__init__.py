@@ -1,7 +1,18 @@
+import os
+
 from common.setting import ensure_path_sep
 from utils.read_files_tools.yaml_data_analysis import CaseData
 from utils.read_files_tools.get_all_files_path import get_all_files
 from utils.cache_process.cache_control import CacheHandler, _cache_config
+
+
+def init_cache_file():
+    # 载入所有本地缓存文件数据
+    for cache_file in get_all_files(file_path=ensure_path_sep('/cache')):
+        cache_name = os.path.basename(cache_file)
+        with open(file=cache_file, encoding='utf-8', mode='r') as f:
+            cache_value = f.read()
+        CacheHandler().update_cache(cache_name=cache_name, value=cache_value)
 
 
 def write_case_process():
@@ -12,6 +23,7 @@ def write_case_process():
 
     # 循环拿到所有存放用例的文件路径
     for i in get_all_files(file_path=ensure_path_sep("\\test_data"), yaml_data_switch=True):
+
         # 循环读取文件中的数据
         case_process = CaseData(i).case_process(case_id_switch=True)
         if case_process is not None:
@@ -30,4 +42,5 @@ def write_case_process():
                                          f"文件路径: {i}")
 
 
+init_cache_file()
 write_case_process()

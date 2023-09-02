@@ -14,7 +14,7 @@ class RedisHandler:
 
     def __init__(self):
         self.charset = 'UTF-8'
-        self.redis = redis.Redis(
+        self._redis = redis.Redis(
             host=config.redis_db.host,
             port=config.redis_db.port,
             password=config.redis_db.password,
@@ -38,7 +38,7 @@ class RedisHandler:
         :param name_exit: 如果设置为True，则只有name存在时，当前set操作才执行(修改）
         :return:
         """
-        self.redis.set(
+        self._redis.set(
             name,
             value,
             ex=exp_time,
@@ -53,7 +53,7 @@ class RedisHandler:
         :param key:
         :return:
         """
-        return self.redis.exists(key)
+        return self._redis.exists(key)
 
     def incr(self, key: Text):
         """
@@ -61,7 +61,7 @@ class RedisHandler:
         当 key 不存在时，则会先初始为 0, 每次调用，则会 +1
         :return:
         """
-        self.redis.incr(key)
+        self._redis.incr(key)
 
     def get_key(self, name: Any):
         """
@@ -69,7 +69,7 @@ class RedisHandler:
         :param name:
         :return:
         """
-        return self.redis.get(name)
+        return self._redis.get(name)
 
     def set_many(self, *args, **kwargs):
         """
@@ -79,16 +79,16 @@ class RedisHandler:
             set_many(k1="v1", k2="v2")
         :return:
         """
-        self.redis.mset(*args, **kwargs)
+        self._redis.mset(*args, **kwargs)
 
     def get_many(self, *args):
         """获取多个值"""
-        results = self.redis.mget(*args)
+        results = self._redis.mget(*args)
         return results
 
     # def del_all_cache(self):
     #     """清理所有现在的数据"""
-    #     for key in self.redis.keys():
+    #     for key in self._redis.keys():
     #         self.del_cache(key)
 
     # def del_cache(self, name):
@@ -97,7 +97,7 @@ class RedisHandler:
     #     :param name:
     #     :return:
     #     """
-    #     self.redis.delete(name)
+    #     self._redis.delete(name)
 
 
 if __name__ == '__main__':

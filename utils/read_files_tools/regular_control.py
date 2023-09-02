@@ -54,6 +54,7 @@ def cache_regular(value):
             # pattern = re.compile(r'\'\$cache{' + value_types.split(":")[0] + r'(.*?)}\'')
             pattern = re.compile(r'\'\$cache\{' + value_types.split(":")[0] + ":" + regular_data + r'}\'')
         else:
+            # todo 解决错误理解并优化
             pattern = re.compile(
                 r'\$cache\{' + regular_data.replace('$', "\$").replace('[', '\[') + r'}'
             )

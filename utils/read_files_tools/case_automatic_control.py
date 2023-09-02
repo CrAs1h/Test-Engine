@@ -207,25 +207,26 @@ class TestCaseAutomaticGeneration:
         file_path = get_all_files(file_path=ensure_path_sep("\\test_data"), yaml_data_switch=True)
 
         for file in file_path:
-            # 判断代理拦截的yaml文件，不生成test_case代码
+            # 不生成test_case代码
+            if file in ['case_template.yaml', 'proxy_data.yaml']:
+                continue
 
-            if 'proxy_data.yaml' not in file:
-                # 判断用例需要用的文件夹路径是否存在，不存在则创建
-                self.mk_dir(file)
-                yaml_case_process = GetYamlData(file).get_yaml_data()
-                self.case_ids(yaml_case_process)
-                file = str(file).replace('-', '_')
-                write_testcase_file(
-                    allure_epic=self.allure_epic(case_data=yaml_case_process, file_path=file),
-                    allure_feature=self.allure_feature(yaml_case_process, file_path=file),
-                    allure_severity=self.allure_severity(case_data=yaml_case_process),
-                    class_title=self.get_test_class_title(file),
-                    func_title=self.func_title(file),
-                    case_path=self.get_case_path(file)[0],
-                    case_ids=self.case_ids(yaml_case_process),
-                    file_name=self.get_case_path(file)[1],
-                    allure_story=self.allure_story(case_data=yaml_case_process, file_path=file)
-                )
+            # 判断用例需要用的文件夹路径是否存在，不存在则创建
+            self.mk_dir(file)
+            yaml_case_process = GetYamlData(file).get_yaml_data()
+            self.case_ids(yaml_case_process)
+            file = str(file).replace('-', '_')
+            write_testcase_file(
+                allure_epic=self.allure_epic(case_data=yaml_case_process, file_path=file),
+                allure_feature=self.allure_feature(yaml_case_process, file_path=file),
+                allure_severity=self.allure_severity(case_data=yaml_case_process),
+                class_title=self.get_test_class_title(file),
+                func_title=self.func_title(file),
+                case_path=self.get_case_path(file)[0],
+                case_ids=self.case_ids(yaml_case_process),
+                file_name=self.get_case_path(file)[1],
+                allure_story=self.allure_story(case_data=yaml_case_process, file_path=file)
+            )
 
         INFO.logger.info('重新生成所有完成@')
 

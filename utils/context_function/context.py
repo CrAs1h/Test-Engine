@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # @Author: linlvfei2008@126.com
 # @Date: 2023/9/2  22:11
-# @Describe:
+# @Describe: 各类测试用例内容替换方法，见继承的父类
 import random
 
 from faker import Faker
@@ -10,17 +10,21 @@ from faker import Faker
 from utils.context_function.sql_assert import SQLAssert
 from utils.context_function.time import TimeUtils
 from utils.context_function.system import SystemUtils
-from utils.context_function.redis import RedisUtils
+from utils.context_function.redis_func import RedisUtils
 
 
 class Context(SQLAssert, TimeUtils, SystemUtils, RedisUtils):
-    """ 正则替换 """
 
     def __init__(self):
         """
-        https://blog.csdn.net/SuGeLaZuo/article/details/113995863
+        如果重写了__init__ 时，要继承父类的构造方法，可以使用 super 关键字：
+        super(child，self).__init__(参数1，参数2，....)
+        prent.__init__(self,参数1，参数2，...)
         """
         super().__init__()
+        RedisUtils.__init__(self)
+
+        # Faker库介绍 https://blog.csdn.net/SuGeLaZuo/article/details/113995863
         self.faker = Faker(locale='zh_CN')
 
     @classmethod

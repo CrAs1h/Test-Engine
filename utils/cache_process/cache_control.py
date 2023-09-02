@@ -1,4 +1,3 @@
-
 import os
 from typing import Any, Text, Union
 from common.setting import ensure_path_sep
@@ -81,18 +80,18 @@ class CacheHandler:
     """
     处理测试用例数据的内部缓存
     """
-    @staticmethod
-    def get_cache(cache_data):
+
+    @classmethod
+    def get_cache(cls, cache_data):
         try:
             return _cache_config[cache_data]
         except KeyError:
             raise ValueNotFoundError(f"{cache_data}的缓存数据未找到，请检查是否将该数据存入缓存中")
 
-    @staticmethod
-    def update_cache(*, cache_name, value):
+    @classmethod
+    def update_cache(cls, *, cache_name, value):
         _cache_config[cache_name] = value
 
 
 if __name__ == '__main__':
-    cache = Cache("login_xb_01")
-    cache.set_cache('haha', "23123")
+    cache = CacheHandler()

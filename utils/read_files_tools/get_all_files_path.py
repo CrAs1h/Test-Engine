@@ -15,6 +15,9 @@ def get_all_files(file_path, yaml_data_switch=False) -> list:
     for root, dirs, files in os.walk(file_path):
         for _file_path in files:
             path = os.path.join(root, _file_path)
+            # 跳过这个文件
+            if os.path.basename(path) == 'case_template.yaml':
+                continue
             if yaml_data_switch:
                 if 'yaml' in path or '.yml' in path:
                     filename.append(path)
