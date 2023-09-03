@@ -18,9 +18,17 @@ finance_v3_public_finance_products_01:
     tt2: ${{get_email_verify_code(52111111)}}
     tt: $cache{app_0001_token}
     test: ${{test_sql(521)}}
+    tes111t: 23232
     test_time: ${{today_date()}}
+    ket: $cache{ket_test}
   dependence_case:
   dependence_case_data:
+  current_request_set_cache:
+      # 1、response 从响应中提取内容  2、request从请求中提取内容
+      - type: request
+        jsonpath: $.data.tes111t
+        # 自定义的缓存名称
+        name: ket_test
   assert:
     status_code: 200
     code:

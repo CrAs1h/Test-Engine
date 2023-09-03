@@ -1,12 +1,24 @@
 # TEST ENGINE
+
+---
+
 ## 运行环境
-```text
-首先，执行本框架之前，需要搭建好 python、jdk、 allure环境
-搭建python教程：http://c.biancheng.net/view/4161.html
-搭建jdk环境：https://www.cnblogs.com/zll-wyf/p/15095664.html
-安装allure：https://blog.csdn.net/m0_49225959/article/details/117194318
-```
+
+- Python <3.10.x
+- Jdk 1.7 - 1.9
+- allre 最新版本
+
+---
+
 ## 项目安装教程
+
+### 系统环境安装
+
+- [Windows搭建Python教程] (http://c.biancheng.net/view/4161.html)
+- [JDK的最详细的安装教程] (https://www.cnblogs.com/zll-wyf/p/15095664.html)
+- [allure的安装及配置] (https://blog.csdn.net/m0_49225959/article/details/117194318)
+
+### 项目依赖安装
 
 1. 安装虚拟环境Linux  `pip install virtualenv`
 2. 安装虚拟环境Windows  `pip install virtualenvwrapper-win`
@@ -16,36 +28,67 @@
 6. 安装项目依赖包  `pip install -r requirements.txt`
 
 ### 安装依赖常见问题
+
 ##### 安装 demjson 报错
+
 `error in demjson setup command: use_2to3 is invalid.`
+
 ##### 解决方法
-`降级后重新安装` `pip install --upgrade setuptools==57.5.0`  
 
----
-
-## 框架介绍
-
-```text
-* 1
-
-```
+`降级后重新安装` `pip install --upgrade setuptools==57.5.0`
 
 ---
 
 ## 执行方法
 
-```text
-
-```
+* 生成测试用例：`python ./utils/read_files_tools/case_automatic_control.py`
+* 运行所有测试用例：`python ./run.py`
 
 ---
 
 ## 基础功能用法
 
 1. [测试用例模板介绍](./files/README/CaseTemplate.md)
-2. [测试用例支持方法字典表](./files/README/Founction.md)
-3. [测试用例缓存介绍](./files/README/Cache.md)
-4. [配置文件介绍](./files/README/Setting.md)
+2. [YAML语法介绍](https://blog.csdn.net/qq_39208536/article/details/101210786)
+3. [测试用例支持方法字典表](./files/README/Founction.md)
+4. [测试用例缓存介绍](./files/README/Cache.md)
+5. [配置文件介绍](./files/README/Setting.md)
+
+---
+
+## 框架介绍
+
+```text
+实现接口自动化：Python + allure + log + yaml  
+框架API：Flask + sqlalchemy
+前端页面：Vue.js + elementUI
+```
+---
+
+## 基本目录结构
+```text
+├── cache                                   // 存放文件缓存
+├── common                                  // 配置
+│   ├── config.yaml                         // 公共配置
+│   └── setting.py                          // 环境路径存放区域
+├── data                                    // 代理录制的测试用例存放目录
+├── files                                   // 上传文件接口所需的文件存放区域
+├── logs                                    // 日志
+├── report                                  // 测试报告
+├── test_case                               // 测试用例代码
+├── test_data                               // 测试用例
+├── utils                                   // 工具类
+│   └── context_function                    // 用例常用方法
+│   └── read_files_tools                    // 文件操作
+│       └── case_automatic_control.py       // 自动生成测试代码 
+│   └── recording           
+│       └── mitmproxy_control.py            // 代理录制
+├── .gitignore                              // 忽略的文件  
+├── README.md                      
+├── requirements.txt                        // 项目依赖
+├── pytest.ini                              // PYTEST配置文件
+└── run.py                                  // 运行入口  
+```
 
 ---
 

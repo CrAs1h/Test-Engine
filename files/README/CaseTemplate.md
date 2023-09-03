@@ -2,227 +2,137 @@
 
 ## 用例模板
 
-<table style>
-	<tr>
-	    <th colspan="2">用例参数</th>
-	    <th>用例参数描述</th>
-	    <th>是否必填</th>  
-	    <th>数据类型</th>  
-	</tr>
-	<tr>
-	    <th rowspan="4">case_common(公共参数)</th>
-	    <td>allureEpic</td>
-	    <td>用作于@allure.epic(装饰器中的内容</td>
-	    <td>True</td>  
-	    <td>string</td>
-	</tr>
-    <tr>
-	    <td>allureFeature</td>
-	    <td>用作于@allure.feature()装饰器中的内容</td>
-	    <td>True</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <td>allureStory</td>
-	    <td>用作于@allure.story()装饰器中的内容</td>
-	    <td>True</td>  
-	    <td>string</td>
-	</tr>
-<tr>
-	    <td>allureSeverity</td>
-	    <td>用例等级</td>
-	    <td>False</td>  
-	    <td>int</td>
-	</tr>
-	<tr>
-	    <th>case_id(用例ID)</th>
-	    <td>/</td>
-	    <td>每条用例，都需要设置独立的ID，一般推荐以接口名称命名，如上方用例截图中，接口地址为:/api/v1/work/approval/supList,那么推荐用例ID设置为: supList01</td>
-	    <td>True</td>  
-	    <td>/</td>
-	</tr>
-	<tr>
-	    <th>host</th>
-	    <td>/</td>
-	    <td>填写host地址，通常host会配置在公共配置中，填写规则:${{host}}，如项目需要用到多个域名，在conf.yaml中配置，假设我们还有一个app域名，则可填写${{app_host}}</td>
-	    <td>True</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <th>method</th>
-	    <td>/</td>
-	    <td>请求方式枚举:GET/POST/DELETE/PUT/PATCH/HEAD/OPTION</td>
-	    <td>True</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <th>detail</th>
-	    <td>/</td>
-	    <td>用例描述，选填，但是建议填写</td>
-	    <td style="color:red;">False</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <th>headers</th>
-	    <td>/</td>
-	    <td>请求头</td>
-	    <td>True</td>  
-	    <td>Array</td>
-	</tr>
-	<tr>
-	    <th>requestType</th>
-	    <td>/</td>
-	    <td>请求数据类型: params 、json、file、dataparams: 填写params，则请求时会将参数拼接在url中json: 填写json,则请求的数据类型是json格式的data: 填写data，请求的参数，会以字典的形式请求file: 填写file，通常是用于上传文件的接口</td>
-	    <td style="color:red;">False</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <th>is_run</th>
-	    <td>/</td>
-	    <td>是否执行用例，为空、或者True都会执行</td>
-	    <td style="color:red;">False</td>  
-	    <td>Bool/None</td>
-	</tr>
-	<tr>
-	    <th rowspan="4">data</th>
-	    <td>/</td>
-	    <td>请求参数，所有的请求参数，统一都放在data中维护</td>
-	    <td>True</td>  
-	    <td>Array</td>
-	</tr>
-	<tr>
-	    <td>file</td>
-	    <td>当请求类型为file，上传文件接口，编写规则会有些特殊，会新增一个file参数，这里可以填写文件名称</td>
-	    <td>True</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <td>data</td>
-	    <td>此参数主要用于兼容上传文件的接口，考虑到某些公司上传文件接口，出了文件以外，还会上传其他参数，如果有需要，则填写data参数即可(没有的话，可以不用加此参数)
-	    <br>示例：<br>
-	    data:<br>
-	    &nbsp;&nbsp;&nbsp;&nbsp;file:<br>
-	    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;files: test.png<br>
-	    &nbsp;&nbsp;&nbsp;&nbsp;params:<br>
-	    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;upload: 0<br>
-	    </td>
-	    <td style="color:red;">False</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <td>params</td>
-	    <td>此参数同样主要用于兼容上传文件的接口，考虑到某些公司上传文件接口，出了文件以外，还会上传其他参数，prams的参数，会拼接在url上(没有可不填)
-	    <br>示例：<br>
-	    data:<br>
-	    &nbsp;&nbsp;&nbsp;&nbsp;file:<br>
-	    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;files: test.png<br>
-	    &nbsp;&nbsp;&nbsp;&nbsp;params:<br>
-	    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;upload: 0<br>
-	    </td>
-	    <td style="color:red;">False</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <td>dependence_case</td>
-	    <td>/</td>
-	    <td>是否有依赖业务，为空或者False都表示没有依赖</td>
-	    <td style="color:red;">False</td>  
-	    <td>Bool/None</td>
-	</tr>
-	<tr>
-	    <td rowspan="5">dependence_case_data(依赖参数)</td>
-	    <td>case_id</td>
-	    <td>依赖的case_id</td>
-	    <td>True</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <td>dependent_type</td>
-	    <td>依赖的数据类型:request、response、sql，比如填写的是resopnse那么就是从依赖接口的响应内容中，提取数据，request则表示请求数据，sql则表示该用例中的sql数据</td>
-	    <td>True</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <td>jsonpath</td>
-	    <td>jsonpath提取，所有的数据在本框架中统一都是json对象的形式存储,因此依赖的数据，都通过jsonpath提取</td>
-	    <td>True</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <td>replace_key</td>
-	    <td>替换数据，拿到依赖数据之后，我们需要将获取到的数据，进行内容替换，同样使用jsonpath的方式
-通过relace_key 去替换 case 中的 XX参数
-</td>
-	    <td>True</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <td>set_cache</td>
-	    <td>将内容存入缓存，这个是自定义的缓存名称</td>
-	    <td>True</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <td rowspan="4">assert (断言)</td>
-	    <td>jsonpath</td>
-	    <td>使用jsonpath方式提取响应或sq1中的内容</td>
-	    <td>True</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <td>type</td>
-	    <td>断言类型:==、!=、IN、ONTIN</td>
-	    <td>True</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <td>value</td>
-	    <td>期望值</td>
-	    <td>True</td>  
-	    <td>string/int</td>
-	</tr>
-	<tr>
-	    <td>AssertType</td>
-	    <td>断言类型，为空则表示响应断言，SQL则表示数据库断言</td>
-	    <td>True</td>  
-	    <td>string/None</td>
-	</tr>
-	<tr>
-	 <td>sql</td>
-	    <td>/</td>
-	    <td>用例中需要填写的sql数据</td>
-	    <td style="color:red;">False</td>  
-	    <td>List</td>
-	</tr>
-<tr>
-	    <td rowspan="5">teardown(后置处理)</td>
-	    <td>case_id</td>
-	    <td>依赖的case_id</td>
-	    <td>True</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <td>dependent_type</td>
-	    <td>依赖的数据类型:request、response、sql、cache</td>
-	    <td>True</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <td>jsonpath</td>
-	    <td>jsonpath提取，所有的数据在本框架中统一都是json对象的形式存储,因此依赖的数据，都通过jsonpath提取,与cache_data二选一</td>
-	    <td>True</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <td>cache_data</td>
-	    <td>cache名称,与JSONPATH二选一</td>
-	    <td>True</td>  
-	    <td>string</td>
-	</tr>
-	<tr>
-	    <td>replace_key</td>
-	    <td>替换数据，拿到依赖数据之后，我们需要将获取到的数据，进行内容替换，同样使用jsonpath的方式</td>
-	    <td>True</td>  
-	    <td>string</td>
-	</tr>
-</table>
+### CASE_COMMON - 公共参数 ***必填**
+
+| 参数名            | 描述                                                             | 示例           | 是否必填     | 数据类型 |
+|----------------|----------------------------------------------------------------|--------------|----------|------|
+| allureEpic     | allure.epic装饰器中的内容，用于客户端划分[`ADMIN`,`APP`,`WEB`]                | admin        | **True** | str  |
+| allureFeature  | allure.feature装饰器中的内容，用于服务划分[`member`,`account`,`user`,`base`] | base         | **True** | str  |
+| allureStory    | allure.story装饰器中的内容                                            | code_service | **True** | str  |
+| allureSeverity | 用于区分用例等级`[1-5]`级，最高级为**5** 默认为**3**                            | 5            | *False*  | int  |
+
+### CASE_ID - 用例ID ***必填**
+
+```text
+特别说明：用例ID唯一，具有易读性，通常跟着开发的接口走并加以序号或者描述。
+如果开发的接口为： /finance/v3/product/purchase
+示例【1】序列：finance_v3_product_purchase_01
+示例【2】基本描述：finance_v3_product_purchase_success
+示例【3】基本描述：finance_v3_product_purchase_error
+```
+
+| 参数名         | 描述                       | 示例                                                                                                          | 是否必填      | 数据类型 |
+|-------------|--------------------------|-------------------------------------------------------------------------------------------------------------|-----------|------|
+| detail      | 用例描述                     | 1、购买理财接口 - 成功购买<br> 2、购买理财接口 - 失败的请求<br> 3、购买理财接口 - 先失败再购买                                                  | **True**  | str  |
+| host        | 服务器域名/IP 在配置文件中，直接使用变量即可 | ***${{host()}}***                                                                                           | **True**  | str  |
+| url         | 接口地址                     | `/finance/v3/product/purchase`  `/collect/deletetool/$cache{product_id}`                                    | **True**  | str  |
+| method      | 请求方式                     | `GET`/`POST`/`DELETE`/`PUT`/`PATCH`/`HEAD`/`OPTION`                                                         | **True**  | str  |
+| is_run      | 是否执行,默认为True             | `True` /  `False`                                                                                           | **True**  | bool |
+| headers     | 请求头                      | token: ***$cache{pc_token}***  <br>   language: ***${{get_language()}}***                                   | **False** | str  |
+| requestType | 请求数据类型                   | ***params*** : 参数拼接在url中 <br>  ***json*** : 数据类型为JSON格式 <br>***data*** : 以字典的形式发送请求 <br>***file*** : 上传文件接口 | **True**  | str  |
+| data        | 请求参数                     | ***见下方示例***                                                                                                 | **False** | list |
+
+#### data 参数示例
+
+```yaml
+# 普通参数示例
+data:
+  # 需提前用【依赖】或者【CACHE文件】写入缓存
+  id: $cache{pro_id}
+  # 方法支持扩展 ./utils/context_function/context.py
+  num: ${{random_int(1,2)}}
+  list_id: [ 1,2,3,4 ]
+```
+
+```yaml
+# 上传参数示例
+data:
+  file:
+    # 文件请存放在 ./files 目录下
+    files: test.png
+  params:
+    # 接口其他请求参数
+    upload: 0
+```
+
+| 参数名                  | 描述                                                                       | 示例                | 是否必填     | 数据类型 |
+|----------------------|--------------------------------------------------------------------------|-------------------|----------|------|
+| dependence_case      | 是否需要依赖<br>需要：`dependence_case_data` 必填<br>不需要：`dependence_case_data` 可省略 | `True` /  `False` | **True** | bool |
+| dependence_case_data | 依赖数据                                                                     | ***见下方示例***       | *False*  | list |
+
+#### dependence_case_data 字段介绍
+
+| 参数名            | 描述                                        | 示例                                                                                               | 是否必填     | 数据类型 |
+|----------------|-------------------------------------------|--------------------------------------------------------------------------------------------------|----------|------|
+| case_id        | 依赖的`CASE_ID`                              | `self`:如果依赖为SQL数据则不需要发送请求，`case_id` 需要写`self` <br>`finance_v3_product_purchase_success` :一个普通的用例 | **True** | bool |
+| dependent_type | 依赖类型                                      | `request`:依赖请求数据<br>`response`：依赖返回数据<br>`sqlData`:依赖SQL查询数据                                     | **True** | str  |
+| jsonpath       | 提取依赖内容                                    | 提取`request` `response` 内容方法：`$.key.[index].key`<br>提取SQL查询结果方法：`$.[index].field_name`            | **True** | str  |
+| replace_key    | 使用`JSONPATH`替换依赖请求中的某个参数                  | `$.key.key`                                                                                      | *False*  | str  |
+| set_cache      | 将内容存入缓存，这个是自定义的缓存名称***注意唯一性否则Cache内容会覆盖** | `my_cache_name`  `cache_purchase_success_product_id`                                             | *False*  | str  |
+
+#### dependence_case_data 依赖数据示例
+
+##### 不使用依赖
+
+```yaml
+ dependence_case: False
+ dependence_case_data:
+```
+
+##### 使用发送短信接口返回的验证码字段
+
+```yaml
+dependence_case: True
+dependence_case_data:
+  - case_id: send_sms_code_01
+    dependent_data:
+      - dependent_type: response
+        jsonpath: $.code
+        set_cache: login_02_v_code
+```
+
+##### 需要同一个接口的多个数据
+
+```yaml
+dependence_case: True
+dependence_case_data:
+  - case_id: send_sms_code_01
+    dependent_data:
+      # 提取接口响应的code码
+      - dependent_type: response
+        jsonpath: $.code
+        # 写入缓存
+        set_cache: v_code
+      # 提取接口响应的accessToken
+      - dependent_type: response
+        jsonpath: $.data.accessToken
+        set_cache: accessToken  
+```
+
+##### 依赖SQL数据
+
+`注意@ 需要配合setup_sql 使用`
+
+```yaml
+dependence_case: True
+# 依赖的数据
+dependence_case_data:
+  - case_id: self
+    dependent_data:
+      - dependent_type: sqlData
+        jsonpath: $.username
+        set_cache: username
+# 请为没有名字的字段设置别名 sum(xx) as xxx / a.name as name
+setup_sql:
+  - SELECT * FROM test_obp_user.user_biz_info where user_id = '300000405'
+```
+##### 依赖当前请求的数据
+`@注意 这是特殊用法`
+```yaml
+current_request_set_cache:
+  # 1、response 从响应中提取内容  2、request从请求中提取内容
+  - type: response
+    jsonpath: $.data.data.[0].id
+    # 自定义的缓存名称
+    name: test_query_shop_brand_list_02_id
+```
