@@ -11,6 +11,7 @@ from utils.context_function.time import TimeUtils
 
 class Income:
     def __init__(self):
+        self.IS_PRINT_LOG = False
         self.__db = MysqlDB()
         self.__IS = IncomeSql()
         # 小数位数
@@ -23,60 +24,64 @@ class Income:
         self.current_min_start = TimeUtils().get_current_datetime('m') + ':00'
 
     def income_calculator(self):
-        INFO.logger.info('平台息差比：%s' % self.platform_interest_difference_percent)
+
+        if self.IS_PRINT_LOG: INFO.logger.info('平台息差比：%s' % self.platform_interest_difference_percent)
 
         # 借款方当前分钟的名义利息收入
         debtor_min_interest = self.__IS.debtor_min_interest() / 365 / 24 / 60
-        INFO.logger.info('借款方当前分钟的名义利息收入：%s' % str(debtor_min_interest))
+        if self.IS_PRINT_LOG: INFO.logger.info('借款方当前分钟的名义利息收入：%s' % str(debtor_min_interest))
 
         # 定期存款当前分钟的应付利息(基础利率，排除奖励利率) = 定期存款今天的应付利息 / 24 / 60
         deposit_min_due_interest = self.__IS.deposit_min_due_interest() / 365 / 24 / 60
-        INFO.logger.info('定期存款当前分钟的应付利息：%s' % deposit_min_due_interest)
+        if self.IS_PRINT_LOG: INFO.logger.info('定期存款当前分钟的应付利息：%s' % deposit_min_due_interest)
 
         # 活期存款当前分钟的应付基础利息 = 活期存款在16:21:00时的余额*基础利率/365/24/60
         flexible_min_due_interest = self.__IS.flexible_min_due_interest() / 365 / 24 / 60
-        INFO.logger.info('活期存款当前分钟的应付基础利息：%s' % flexible_min_due_interest)
+        if self.IS_PRINT_LOG: INFO.logger.info('活期存款当前分钟的应付基础利息：%s' % flexible_min_due_interest)
 
         # 平台当前分钟的名义息差 =（借款方当前分钟的名义利息收入 - 定期存款当前分钟的应付利息 - 活期存款当前分钟的应付基础利息）
         platform_min_interest_difference = debtor_min_interest - deposit_min_due_interest - flexible_min_due_interest
-        INFO.logger.error('平台当前分钟的名义息差：%s' % platform_min_interest_difference)
+        if self.IS_PRINT_LOG: INFO.logger.error('平台当前分钟的名义息差：%s' % platform_min_interest_difference)
 
         # 每单活期存款的已申购的生效额度【总和】
         flexible_effective_limit_sum = self.__IS.flexible_effective_limit_sum()
-        INFO.logger.warning('每单活期存款的已申购的生效额度【总和】:' + str(flexible_effective_limit_sum))
+        if self.IS_PRINT_LOG: INFO.logger.warning(
+            '每单活期存款的已申购的生效额度【总和】:' + str(flexible_effective_limit_sum))
         # 第一次计算的活期存款当前分钟的应付奖励利率 = 平台当前分钟的名义息差 * (1 – 公司息差利润比例) / SUM(每单活期存款的已申购的生效额度)
         first_flexible_min_due_award_rate = platform_min_interest_difference * Decimal((
                 1 - self.platform_interest_difference_percent)) / flexible_effective_limit_sum
-        INFO.logger.info('第一次计算的活期存款当前分钟的应付奖励利率：%s' % first_flexible_min_due_award_rate)
+        if self.IS_PRINT_LOG: INFO.logger.info(
+            '第一次计算的活期存款当前分钟的应付奖励利率：%s' % first_flexible_min_due_award_rate)
 
         """
         正式的活期存款当前分钟的应付奖励利率 = 两者之前的最小值（第一次计算的活期存款当前分钟的应付奖励利率 和 奖励利率上限） 
         """
         # 每分钟奖励利率上限
         flexible_min_award_rate_limit = self.__IS.flexible_min_award_rate_limit() / 365 / 24 / 60
-        INFO.logger.info('每分钟奖励利率上限：%s' % flexible_min_award_rate_limit)
+        if self.IS_PRINT_LOG: INFO.logger.info('每分钟奖励利率上限：%s' % flexible_min_award_rate_limit)
         if flexible_min_award_rate_limit > 0:
             prod_flexible_min_due_award_rate = 0
         elif first_flexible_min_due_award_rate < flexible_min_award_rate_limit:
             prod_flexible_min_due_award_rate = first_flexible_min_due_award_rate
         else:
             prod_flexible_min_due_award_rate = flexible_min_award_rate_limit
-        INFO.logger.info('正式的活期存款当前分钟的应付奖励利率：%s' % prod_flexible_min_due_award_rate)
+        if self.IS_PRINT_LOG: INFO.logger.info(
+            '正式的活期存款当前分钟的应付奖励利率：%s' % prod_flexible_min_due_award_rate)
 
         # 活期存款当前分钟的应付奖励利息=正式的活期存款当前分钟的应付奖励利率* SUM(每单活期存款的已申购的生效额度)
         flexible_min_pay_award_interest = prod_flexible_min_due_award_rate * flexible_effective_limit_sum
-        INFO.logger.info('活期存款当前分钟的应付奖励利息：%s' % flexible_min_pay_award_interest)
+        if self.IS_PRINT_LOG: INFO.logger.info('活期存款当前分钟的应付奖励利息：%s' % flexible_min_pay_award_interest)
 
         """
         活期产品当天每分钟APR = （活期存款当前分钟的应付奖励利息+活期存款当前分钟的应付基础利息）/ 活期存款当前分钟的实际总余额
         """
-        INFO.logger.error('当前时间：%s' % self.current_min_start)
+        if self.IS_PRINT_LOG: INFO.logger.error('当前时间：%s' % self.current_min_start)
         # 活期存款当前分钟的实际总余额
         flexible_min_sum_amount = self.__IS.flexible_sum_amount()
-        INFO.logger.error('活期存款当前分钟的实际总余额：%s' % flexible_min_sum_amount)
+        if self.IS_PRINT_LOG: INFO.logger.error('活期存款当前分钟的实际总余额：%s' % flexible_min_sum_amount)
         # 活期产品当天每分钟APR
         flexible_min_apr = (flexible_min_pay_award_interest + flexible_min_due_interest) / flexible_min_sum_amount
-        INFO.logger.error('活期产品当天每分钟APR：%s' % flexible_min_apr)
+        if self.IS_PRINT_LOG: INFO.logger.error('活期产品当天每分钟APR：%s' % flexible_min_apr)
 
         """
         活期产品当天每分钟年化APR = （活期存款当前分钟的应付奖励利息+活期存款当前分钟的应付基础利息）/ 活期存款当前分钟的实际总余额 * 60 * 24 * 365
@@ -84,14 +89,15 @@ class Income:
         flexible_min_year_apr = ((flexible_min_pay_award_interest + flexible_min_due_interest) /
                                  self.__IS.flexible_sum_amount() * 60 * 24 * 365)
 
-        INFO.logger.error('活期产品当天每分钟年化APR：%s' % flexible_min_year_apr)
+        if self.IS_PRINT_LOG: INFO.logger.error('活期产品当天每分钟年化APR：%s' % flexible_min_year_apr)
 
-        INFO.logger.error('数据库基础利率：%s' % (flexible_min_year_apr * 100))
-        INFO.logger.error('数据库奖励利率：%s' % prod_flexible_min_due_award_rate)
+        if self.IS_PRINT_LOG: INFO.logger.error('数据库基础利率：%s' % (flexible_min_year_apr * 100))
+        if self.IS_PRINT_LOG: INFO.logger.error('数据库奖励利率：%s' % prod_flexible_min_due_award_rate)
         # 断言数据
         assert_data = self.__IS.assert_data()
-        INFO.logger.info('断言数据：' + str(assert_data['base_apr']))
-        INFO.logger.info('断言数据：' + str(assert_data['award_apr']))
+        if self.IS_PRINT_LOG: INFO.logger.info('断言数据：' + str(assert_data['base_apr']))
+        if self.IS_PRINT_LOG: INFO.logger.info('断言数据：' + str(assert_data['award_apr']))
+        return flexible_min_year_apr, prod_flexible_min_due_award_rate
 
 
 class IncomeSql:

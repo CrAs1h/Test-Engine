@@ -12,6 +12,8 @@ from utils.read_files_tools.regular_control import sql_regular
 from utils.read_files_tools.regular_control import cache_regular
 from utils.other.exceptions import DataAcquisitionFailed, ValueTypeError
 
+from utils.logging.log_decorator import INFO
+
 # 忽略 Mysql 告警信息
 filterwarnings("ignore", category=pymysql.Warning)
 
@@ -55,11 +57,21 @@ class MysqlDB:
                 :return:
                 """
             try:
+                INFO.logger.info('执行SQL:  ' + sql)
                 self.cur.execute(sql)
 
                 if state == "all":
                     # 查询全部
                     data = self.cur.fetchall()
+                elif state == 'only':
+                    # 查询唯一数据
+                    data = self.cur.fetchall()
+                    if len(data) > 1:
+                        raise AssertionError(f'唯一的数据查询结果不唯一，SQL{sql}')
+                    elif len(data) == 1:
+                        data = data[0]
+                    else:
+                        data = []
                 else:
                     # 查询单条
                     data = self.cur.fetchone()

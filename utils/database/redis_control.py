@@ -69,7 +69,8 @@ class RedisHandler:
         :param name:
         :return:
         """
-        return self._redis.get(name)
+        value = self._redis.get(name).decode('utf-8')
+        return value
 
     def set_many(self, *args, **kwargs):
         """
