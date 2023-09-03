@@ -55,8 +55,9 @@ class Income:
         # 每分钟奖励利率上限
         flexible_min_award_rate_limit = self.__IS.flexible_min_award_rate_limit() / 365 / 24 / 60
         INFO.logger.info('每分钟奖励利率上限：%s' % flexible_min_award_rate_limit)
-
-        if first_flexible_min_due_award_rate < flexible_min_award_rate_limit:
+        if flexible_min_award_rate_limit > 0:
+            prod_flexible_min_due_award_rate = 0
+        elif first_flexible_min_due_award_rate < flexible_min_award_rate_limit:
             prod_flexible_min_due_award_rate = first_flexible_min_due_award_rate
         else:
             prod_flexible_min_due_award_rate = flexible_min_award_rate_limit
@@ -72,6 +73,7 @@ class Income:
         INFO.logger.error('当前时间：%s' % self.current_min_start)
         # 活期存款当前分钟的实际总余额
         flexible_min_sum_amount = self.__IS.flexible_sum_amount()
+        INFO.logger.error('活期存款当前分钟的实际总余额：%s' % flexible_min_sum_amount)
         # 活期产品当天每分钟APR
         flexible_min_apr = (flexible_min_pay_award_interest + flexible_min_due_interest) / flexible_min_sum_amount
         INFO.logger.error('活期产品当天每分钟APR：%s' % flexible_min_apr)
@@ -84,6 +86,8 @@ class Income:
 
         INFO.logger.error('活期产品当天每分钟年化APR：%s' % flexible_min_year_apr)
 
+        INFO.logger.error('数据库基础利率：%s' % (flexible_min_year_apr * 100))
+        INFO.logger.error('数据库奖励利率：%s' % prod_flexible_min_due_award_rate)
         # 断言数据
         assert_data = self.__IS.assert_data()
         INFO.logger.info('断言数据：' + str(assert_data['base_apr']))
