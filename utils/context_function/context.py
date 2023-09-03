@@ -30,7 +30,7 @@ class Context(SQLAssert, TimeUtils, SystemUtils, RedisUtils):
     @classmethod
     def random_int(cls, a, b) -> int:
         """
-        :return: 随机数
+        :return: a-b的随机数整数
         """
         _data = random.randint(int(a), int(b))
         return _data
@@ -91,11 +91,15 @@ class Context(SQLAssert, TimeUtils, SystemUtils, RedisUtils):
         """
         return str(self.faker.texts(ext_word_list=None)[0]).replace("\n", '')
 
-    def get_password(self) -> str:
+    def get_password(self,len=6) -> str:
         """
         :return:生成长度为6的密码
         """
-        return self.faker.password(length=6, special_chars=False, digits=True, upper_case=False, lower_case=False)
+        return self.faker.password(length=int(len), special_chars=False, digits=True, upper_case=False, lower_case=False)
 
     def get_bank_card(self) -> str:
+        """
+        随机生成银行卡号
+        :return:
+        """
         return self.faker.bban()

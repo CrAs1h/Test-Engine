@@ -1,22 +1,6 @@
-# TEST_ENGINE
+# 测试用例模板介绍
 
-#### 安装教程
-
-```text
-CMD执行命令安装虚拟环境包：pip install virtualenv
-CMD执行命令安装虚拟Windows环境包：pip install virtualenvwrapper-win
-CMD执行命令创建虚拟环境：mkvirtualenv test_engine
-配置Pycharm环境：File --> Setting --> 搜索 Project Interpreter--> 点击右侧【Add】 --> Existing environment[已经存在的虚拟环境] 选择[c:\user\[你的系统登录用户]\Envs\shall_buy_test_V2\Script\python.exe]
-
-重启Pycharm 打开 Termainal命令行工具，在命令行工具的开头显示(test_engine) C:\Users\Administrator\PycharmProjects\shall_buy_test_V2> 代表配置正常
-
-进入虚拟环境：Pycharm Termaina 中 workon test_engine
-导出虚拟环境的包: pip freeze > requirements.txt 
-安装虚拟环境的包：pip install -r requirements.txt
-服务器应用虚拟环境：virtualenv + source 进入新环境后
-```
-
-#### 用例模板
+## 用例模板
 
 <table style>
 	<tr>
@@ -242,30 +226,3 @@ CMD执行命令创建虚拟环境：mkvirtualenv test_engine
 	    <td>string</td>
 	</tr>
 </table>
-
-#### 常用方法
-
-| 方法名${{get_female_name()}} | 描述            |
-|---------------------------|---------------|
-| random_int                | 生成0-5000的随机数  |
-| get_phone                 |               |
-| get_id_number             |               |
-| get_female_name           |               |
-| get_male_name             |               |
-| get_email                 |               |
-| get_address               |               |
-| get_company               |               |
-| get_random_context        | 生成随机内容文本      |
-| get_password              | 生成长度为6的密码.纯数字 |
-| get_time                  | 计算当前时间        |
-| today_date                | 获取今日0点整时间     |
-| get_bank_card             |               |
-|                           |               |
-|                           |               |
-|                           |               |
-
-```text
-常见问题：
-  error in demjson setup command: use_2to3 is invalid.
-  pip install --upgrade setuptools==57.5.0
-```
