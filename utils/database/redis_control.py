@@ -104,3 +104,4 @@ if __name__ == '__main__':
     r = RedisHandler()
     # print(r)
     print(r.get_key('wallet:config:api_key:EOS'))
+
