@@ -16,12 +16,10 @@
 6. 安装项目依赖包  `pip install -r requirements.txt`
 
 ### 安装依赖常见问题
-
-```
-error in demjson setup command: use_2to3 is invalid.
-```
-
-解决方法：`pip install --upgrade setuptools==57.5.0`
+##### 安装 demjson 报错
+`error in demjson setup command: use_2to3 is invalid.`
+##### 解决方法
+`降级后重新安装` `pip install --upgrade setuptools==57.5.0`  
 
 ---
 
