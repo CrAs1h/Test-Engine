@@ -19,12 +19,13 @@
 
 ### 项目依赖安装
 
-1. 安装虚拟环境Linux  `pip install virtualenv`
-2. 安装虚拟环境Windows  `pip install virtualenvwrapper-win`
+1. Linux系统安装虚拟环境  `pip install virtualenv`
+2. Windows安装虚拟环境  `pip install virtualenvwrapper-win`
 3. 创建虚拟环境  `mkvirtualenv test_engine`
 4. Pycharm配置应用虚拟环境  `c:\user\[User]\Envs\test_engine\Script\python.exe`
 5. 重启Pycharm 或 在Pycharm Termaina 中  `workon test_engine`  进入虚拟环境
-6. 安装项目依赖包  `pip install -r requirements.txt`
+6. 服务器使用 `source` 进入虚拟环境
+7. 安装项目依赖包  `pip install -r requirements.txt`
 
 ### 安装依赖常见问题
 
@@ -32,6 +33,10 @@
 > `error in demjson setup command: use_2to3 is invalid.`
 > ###### 解决方法
 > `降级后重新安装` `pip install --upgrade setuptools==57.5.0`
+
+> ###### 无法下载 / 下载出错
+> * 使用国内镜像源`pip install [包名]==1.8.1 -i https://mirrors.aliyun.com/pypi/simple/`
+> * 或从[ 这里 ](https://www.lfd.uci.edu/~gohlke/pythonlibs/)自行下载包后安装
 
 
 ## 执行方法
