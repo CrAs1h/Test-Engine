@@ -4,9 +4,9 @@
 
 ## 运行环境
 
-- Python <3.10.x
+- Python < 3.10.x
 - Jdk 1.7 - 1.9
-- allre 最新版本
+- Allure 最新版本
 
 ---
 

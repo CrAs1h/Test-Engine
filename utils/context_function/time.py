@@ -11,6 +11,20 @@ from typing import Text
 
 class TimeUtils:
 
+    @staticmethod
+    def calculate_datetime(before_time, day):
+        """
+        计算几天后的日期
+        :param: before_time
+        :param: to_day 几天后或几天前的时间，传入 整数
+        :return: string 类型时间
+        """
+        if type(day) == int:
+            d = (before_time + timedelta(days=day)).strftime("%Y-%m-%d %H:%M:%S")
+            return d
+        else:
+            raise ValueError("day 类型错误")
+
     @classmethod
     def count_milliseconds(cls):
         """
@@ -64,6 +78,8 @@ class TimeUtils:
             d = time.strftime("%Y-%m-%d %H:%M:%S", date_tuple)
         elif time_type == 'm':
             d = time.strftime("%Y-%m-%d %H:%M", date_tuple)
+        elif time_type == 'h':
+            d = time.strftime("%Y-%m-%d %H", date_tuple)
         elif time_type == 'D':
             d = time.strftime("%Y-%m-%d", date_tuple)
         elif time_type == 'M':
@@ -128,3 +144,7 @@ class TimeUtils:
         """获取一周后12点整的时间"""
         _time_after_week = (date.today() + timedelta(days=+6)).strftime("%Y-%m-%d") + " 00:00:00"
         return _time_after_week
+
+
+if __name__ == '__main__':
+    TimeUtils().calculate_datetime()

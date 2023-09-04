@@ -9,8 +9,9 @@ login_x2b_01:
   host: ${{host()}}
   url: /member/index/member/phone/login
   method: POST
-  detail: 正常登录销吧
+  detail:
   headers:
+    x-api-key: $cache{app_0001_api_key}
 #    Content-Type: multipart/form-test_data;
   # 请求的数据，是 params 还是 json、或者file、test_data
   requestType: json

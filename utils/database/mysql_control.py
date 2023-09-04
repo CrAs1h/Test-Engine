@@ -57,7 +57,7 @@ class MysqlDB:
                 :return:
                 """
             try:
-                INFO.logger.info('执行SQL:  ' + sql)
+                # INFO.logger.info('执行SQL:  ' + sql)
                 self.cur.execute(sql)
 
                 if state == "all":

@@ -11,7 +11,7 @@ from utils.context_function.time import TimeUtils
 
 class Income:
     def __init__(self):
-        self.IS_PRINT_LOG = False
+        self.IS_PRINT_LOG = True
         self.__db = MysqlDB()
         self.__IS = IncomeSql()
         # 小数位数
@@ -59,7 +59,7 @@ class Income:
         # 每分钟奖励利率上限
         flexible_min_award_rate_limit = self.__IS.flexible_min_award_rate_limit() / 365 / 24 / 60
         if self.IS_PRINT_LOG: INFO.logger.info('每分钟奖励利率上限：%s' % flexible_min_award_rate_limit)
-        if flexible_min_award_rate_limit > 0:
+        if first_flexible_min_due_award_rate < 0:
             prod_flexible_min_due_award_rate = 0
         elif first_flexible_min_due_award_rate < flexible_min_award_rate_limit:
             prod_flexible_min_due_award_rate = first_flexible_min_due_award_rate
@@ -91,12 +91,13 @@ class Income:
 
         if self.IS_PRINT_LOG: INFO.logger.error('活期产品当天每分钟年化APR：%s' % flexible_min_year_apr)
 
-        if self.IS_PRINT_LOG: INFO.logger.error('数据库基础利率：%s' % (flexible_min_year_apr * 100))
-        if self.IS_PRINT_LOG: INFO.logger.error('数据库奖励利率：%s' % prod_flexible_min_due_award_rate)
+        if self.IS_PRINT_LOG: INFO.logger.error('我的基础利率：%s' % (flexible_min_year_apr * 100))
+        if self.IS_PRINT_LOG: INFO.logger.error(
+            '我的奖励利率：%s' % (prod_flexible_min_due_award_rate * 100 * 365 * 24 * 60))
         # 断言数据
         assert_data = self.__IS.assert_data()
-        if self.IS_PRINT_LOG: INFO.logger.info('断言数据：' + str(assert_data['base_apr']))
-        if self.IS_PRINT_LOG: INFO.logger.info('断言数据：' + str(assert_data['award_apr']))
+        if self.IS_PRINT_LOG: INFO.logger.info('数据库数据：' + str(assert_data['base_apr']))
+        if self.IS_PRINT_LOG: INFO.logger.info('数据库数据：' + str(assert_data['award_apr']))
         return flexible_min_year_apr, prod_flexible_min_due_award_rate
 
 

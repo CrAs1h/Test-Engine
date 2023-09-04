@@ -23,7 +23,7 @@
 
 | 参数名         | 描述                       | 示例                                                                                                          | 是否必填      | 数据类型 |
 |-------------|--------------------------|-------------------------------------------------------------------------------------------------------------|-----------|------|
-| detail      | 用例描述                     | 1、购买理财接口 - 成功购买<br> 2、购买理财接口 - 失败的请求<br> 3、购买理财接口 - 先失败再购买                                                  | **True**  | str  |
+| detail      | 用例描述                     | `购买理财接口 - 成功购买` <br> `购买理财接口 - 失败的请求`<br> `购买理财接口 - 先失败再购买`                                                 | **True**  | str  |
 | host        | 服务器域名/IP 在配置文件中，直接使用变量即可 | ***${{host()}}***                                                                                           | **True**  | str  |
 | url         | 接口地址                     | `/finance/v3/product/purchase`  `/collect/deletetool/$cache{product_id}`                                    | **True**  | str  |
 | method      | 请求方式                     | `GET`/`POST`/`DELETE`/`PUT`/`PATCH`/`HEAD`/`OPTION`                                                         | **True**  | str  |
@@ -126,8 +126,11 @@ dependence_case_data:
 setup_sql:
   - SELECT * FROM test_obp_user.user_biz_info where user_id = '300000405'
 ```
+
 ##### 依赖当前请求的数据
+
 `@注意 这是特殊用法`
+
 ```yaml
 current_request_set_cache:
   # 1、response 从响应中提取内容  2、request从请求中提取内容
