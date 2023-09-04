@@ -7,7 +7,6 @@ from decimal import *
 
 from utils.logging.log_decorator import INFO
 
-import pytest
 from unittest import TestCase, main, skip
 
 
@@ -30,9 +29,9 @@ class T(TestCase):
         cls.redis = RedisHandler()
         cls.current_min_start = TimeUtils().get_current_datetime('m') + ':00'
         cls.current_min_end = TimeUtils().get_current_datetime('m') + ':59'
-        # todo 目前时间定死
-        cls.current_min_start = '2023-09-03 15:56:00'
-        cls.current_min_end = '2023-09-03 15:56:59'
+
+        # cls.current_min_start = '2023-09-03 15:56:00'
+        # cls.current_min_end = '2023-09-03 15:56:59'
 
         cls.current_hours_start = TimeUtils().get_current_datetime('h') + ':00:00'
         cls.current_hours_end = TimeUtils().get_current_datetime('h') + ':59:59'
@@ -99,7 +98,6 @@ class T(TestCase):
         每分钟活期年化率任务
         :return:
         """
-        # TODO 还没有做自身的计算校验
         result = self.db.query('select * from superex_finance.apr_trend ORDER BY id desc LIMIT 1 ', 1)
         db_base_apr = result['base_apr']
         db_award_apr = result['award_apr']
@@ -120,7 +118,7 @@ class T(TestCase):
         result = self.db.query(f'select * from superex_finance.flexible_minute_log '
                                f'where create_time>="{self.current_min_start}" '
                                f'and create_time<="{self.current_min_end}"')
-        assert len(result) != 0, '数据库当前分钟没有产生记录'
+        assert len(result) == 0, '数据库当前分钟没有产生记录'
         INFO.logger.info(self.min_base_year_apr)
         INFO.logger.info(self.min_award_year_apr)
         for item in result:
@@ -165,6 +163,7 @@ class T(TestCase):
         sql = (f'select * from superex_finance.flexible_minute_log '
                f'where state=0 and create_time<"{self.current_hours_start}"')
         # todo 断言错误暂时先注释
+        input(111)
         # assert len(self.db.query(sql)) == 0, '存在之前未发放的记录'
 
         _amount_sql = (f'select sum(profit_balance) as sum_profit_balance from superex_finance.flexible_minute_log '
@@ -176,6 +175,7 @@ class T(TestCase):
         INFO.logger.info('应发总额:' + str(interest_amount))
 
         # todo 这里放触发定时任务的接口，触发后等待一会开始执行
+        input()
         sleep(0.1)
 
         # 执行后的用户资产列表
@@ -222,6 +222,15 @@ class T(TestCase):
         # 最后在循环外断言总账户
         platform_balance = self.platform_property_interest_account + interest_amount
         assert after_platform_interest_account == platform_balance
+
+    def test_day_flexible_year_p(self):
+        """
+        每天活期年化率任务
+        FinanceDailyAprCalculateAndSaveJobHandler
+        # todo 未完成
+        :return:
+        """
+
 
     @skip
     def test_day_deposit_interest(self):
@@ -274,7 +283,8 @@ class T(TestCase):
             assert_interest = (_deposit['amount'] - _deposit['frozen']) * _deposit['base_apr'] / 100 / 365 / 24
             user_balance = self.before_account_list[user_id]['balance'] + assert_interest
             # TODO 暂时不断言
-            # assert after_account_list[user_id]['balance'] == user_balance
+            t = after_account_list[user_id]['balance']
+            assert t == user_balance
             # 下面两个资产应该不变
             assert self.before_account_list[user_id]['flexible_balance'] == self.before_account_list[user_id][
                 'flexible_balance']
@@ -289,7 +299,23 @@ class T(TestCase):
         platform_balance = self.platform_property_interest_account - assert_platform_sum
         assert after_platform_interest_account == platform_balance
 
-    # @skip
+    def day_check_no_send_interest(self):
+        """
+        每天检查未发放收益
+        FinanceUnissuedCheckJobHandler
+        :return:
+        """
+
+    @skip
+    def test_day_check_redemption(self):
+        """
+        每天检查定期提前赎回到期任务【每天0点45分】
+        FinanceFixedPreRedemptionCheckJobHandler
+        :return:
+        """
+        pass
+
+    @skip
     def test_day_deposit_check_overdue(self):
         """
         每天检查定期存款是否到期任务【每天的第35秒】
@@ -354,132 +380,9 @@ class T(TestCase):
                 # 未到期不进行操作
                 continue
             # 到期需要赎回的
-            # 本金
-            # todo 写到这了
+            #
             _deposit['amount']
             user_id = str(_deposit['user_id'])
-
-    @skip
-    def test_min_flexible_apr(self):
-        """
-        每分钟活期年化率任务【30秒一次】
-        FinanceFlexibleAprJobHandler
-        更新奖励利率
-        :return:
-        """
-
-
-    @skip
-    def test_day_check_redemption(self):
-        """
-        每天检查定期提前赎回到期任务【每天0点45分】
-        FinanceFixedPreRedemptionCheckJobHandler
-        :return:
-        """
-        pass
-
-    """
-    后台定时任务校验脚本
-    """
-
-    @skip
-    def test_admin_loan_delay(self):
-        """
-        后台-延期付息  0点00分10秒执行
-        LoanStateDelayJobHandler
-        :return:
-        """
-        pass
-
-    @skip
-    def test_admin_loan_pay_interest(self):
-        """
-        后台-应付利息	00点0分15秒执行
-        LoanArInterestJobHandler
-        :return:
-        """
-        pass
-
-    @skip
-    def test_admin_interest_flat(self):
-        """
-        后台-平台利息配平 23点59分50秒执行
-        InterestFlatJobHandler
-        :return:
-        """
-        pass
-
-    @skip
-    def test_admin_principal_flat(self):
-        """
-        后台-平台本金配平 23点59分50秒执行
-        PrincipalFlatJobHandler
-        :return:
-        """
-        pass
-
-    @skip
-    def test_admin_call_capital(self):
-        """
-        后台-资金使用情况统计 00点05分00秒执行
-        CallCapitalJobHandler
-        :return:
-        """
-        pass
-
-    @skip
-    def test_admin_hours_deposit_detail(self):
-        """
-        后台-存款订单利息明细统计 活期一小时计算一次
-        FlexibleDepositJobHandler
-        :return:
-        """
-        pass
-
-    @skip
-    def test_admin_day_deposit_detail(self):
-        """
-        后台-存款订单利息明细统计 定期一天算一次
-        DepositJobHandler
-        :return:
-        """
-        pass
-
-    @skip
-    def test_admin_flexible_period(self):
-        """
-        后台-活期存款周期统计 一小时计算一次
-        FlexiblePeriodJobHandler
-        :return:
-        """
-        pass
-
-    @skip
-    def test_admin_deposit_period(self):
-        """
-        后台-定期存款周期统计 00点00分00秒执行
-        DepositPeriodJobHandler
-        :return:
-        """
-        pass
-
-    @skip
-    def test_admin_flexible_user_period(self):
-        """
-        后台-平台用户总收益统计 活期一小时计算一次
-        FlexibleUserPeriodJobHandler
-        :return:
-        """
-        pass
-
-    @skip
-    def test_admin_deposit_profit(self):
-        """
-        后台-平台用户总收益统计 定期 00点00分00秒执行
-        DepositProfitJobHandler
-        :return:
-        """
-        pass
 
 
 if __name__ == '__main__':

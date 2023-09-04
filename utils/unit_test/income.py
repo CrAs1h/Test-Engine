@@ -91,7 +91,7 @@ class Income:
 
         if self.IS_PRINT_LOG: INFO.logger.error('活期产品当天每分钟年化APR：%s' % flexible_min_year_apr)
 
-        if self.IS_PRINT_LOG: INFO.logger.error('我的基础利率：%s' % (flexible_min_year_apr * 100))
+        if self.IS_PRINT_LOG: INFO.logger.error('参考基础利率：%s' % (flexible_min_year_apr * 100))
         if self.IS_PRINT_LOG: INFO.logger.error(
             '我的奖励利率：%s' % (prod_flexible_min_due_award_rate * 100 * 365 * 24 * 60))
         # 断言数据

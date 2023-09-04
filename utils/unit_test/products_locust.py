@@ -23,7 +23,8 @@ class Purchase(TaskSet):
         headers['content-type'] = 'application/json'
         headers['Userid'] = str(token_info['userId'])
         headers['username'] = token_info['userName']
-        headers['token'] = token
+        # headers['token'] = token
+        headers['x-api-key'] = t.get_auth_token(randint(1, 3))
 
         """
         获取可购买的币种
@@ -68,7 +69,7 @@ class Purchase(TaskSet):
         # 最小购买数量
         product_min_limit = int(product_info['lowAmount'])
         product_max_limit = int(product_max_limit)
-        x = 0
+        x = 5
         if product_max_limit < product_min_limit:
             print('【当前产品无可购买额度】')
             return
@@ -119,6 +120,17 @@ class Token:
         :return:
         """
         with open(f'../../cache/app_000{index}_token', "r", encoding="utf-8") as f:
+            t = f.read()
+        return t
+
+    @staticmethod
+    def get_auth_token(index):
+        """
+        获取某个用户的TOKEN
+        :param index:
+        :return:
+        """
+        with open(f'../../cache/app_000{index}_api_key', "r", encoding="utf-8") as f:
             t = f.read()
         return t
 
