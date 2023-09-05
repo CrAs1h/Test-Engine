@@ -8,7 +8,6 @@
 - Jdk 1.7 - 1.9
 - Allure 最新版本
 
-
 ## 项目安装教程
 
 ### 系统环境安装
@@ -38,7 +37,6 @@
 > * 使用国内镜像源`pip install [包名]==1.8.1 -i https://mirrors.aliyun.com/pypi/simple/`
 > * 或从[ 这里 ](https://www.lfd.uci.edu/~gohlke/pythonlibs/)自行下载包后安装
 
-
 ## 执行方法
 
 * 生成测试用例：`python ./utils/read_files_tools/case_automatic_control.py`
@@ -52,7 +50,6 @@
 4. [测试用例缓存介绍](./files/README/Cache.md)
 5. [配置文件介绍](./files/README/Setting.md)
 
-
 ## 框架介绍
 
 ```text
@@ -61,8 +58,8 @@
 前端页面：Vue.js + elementUI
 ```
 
-
 ## 基本目录结构
+
 ```text
 ├── cache                                   // 存放文件缓存
 ├── common                                  // 配置
@@ -71,6 +68,7 @@
 ├── data                                    // 代理录制的测试用例存放目录
 ├── files                                   // 上传文件接口所需的文件存放区域
 ├── logs                                    // 日志
+├── locust_case                             // Locust 性能测试脚本
 ├── report                                  // 测试报告
 ├── test_case                               // 测试用例代码
 ├── test_data                               // 测试用例
@@ -86,7 +84,6 @@
 ├── pytest.ini                              // PYTEST配置文件
 └── run.py                                  // 运行入口  
 ```
-
 
 ## 参考文献及项目
 
