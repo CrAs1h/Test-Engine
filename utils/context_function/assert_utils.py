@@ -15,6 +15,7 @@ class T(TestCase):
     PYTHON脚本数据用【绿色INFO】
     开发数据库执行数据用【黄色WARING】输出
     断言左侧为【开发数据】，右侧为【脚本计算数据】
+    # todo 关于ACCOUNT表的断言可能有点问题
     """
 
     @classmethod
@@ -88,11 +89,7 @@ class T(TestCase):
             t[str(user_account['user_id'])] = user_account
         T.before_account_list = t
 
-    """
-    除后台外的定时任务校验脚本
-    """
-
-    # @skip
+    @skip
     def test_min_flexible_year_percent(self):
         """
         FinanceFlexibleAprJobHandler
@@ -164,9 +161,8 @@ class T(TestCase):
         # 断言之前未发放的记录
         sql = (f'select * from superex_finance.flexible_minute_log '
                f"where state=0 and create_time<'{self.current_hours_start}'")
-        # todo 断言错误暂时先注释
-        input(111)
-        # assert len(self.db.query(sql)) == 0, '存在之前未发放的记录'
+
+        assert len(self.db.query(sql)) == 0, '存在之前未发放的记录'
 
         _amount_sql = (f'select sum(profit_balance) as sum_profit_balance from superex_finance.flexible_minute_log '
                        f"where state=0 and create_time>'{self.current_hours_start}' "
@@ -177,8 +173,7 @@ class T(TestCase):
         INFO.logger.info('应发总额:' + str(interest_amount))
 
         # todo 这里放触发定时任务的接口，触发后等待一会开始执行
-        input()
-        sleep(0.1)
+        input('等待请求接口')
 
         # 执行后的用户资产列表
         after_account_list = dict()
@@ -197,13 +192,13 @@ class T(TestCase):
         # 待发放的信息
         _sql = (f'select user_id,sum(profit_balance) as sum_profit_balance '
                 f'from superex_finance.flexible_minute_log '
-                f"where state=0 and create_time>'{self.current_hours_start}' and create_time<'{self.current_hours_end}' "
+                f"where state=0 and create_time>'{self.current_hours_start}' "
+                f"and create_time<'{self.current_hours_end}' "
                 f'GROUP BY user_id ')
         for item in self.db.query(_sql):
             user_id = str(item['user_id'])
-            # TODO 暂时注释
-            # balance = self.before_account_list[user_id]['balance'] + item['sum_profit_balance']
-            balance = self.before_account_list[user_id]['balance'] + Decimal(0.0000)
+            # 增加用户资产
+            balance = self.before_account_list[user_id]['balance'] + item['sum_profit_balance']
             message = "{} is not equal to {}".format(after_account_list[user_id]['balance'], balance)
             assert after_account_list[user_id]['balance'] == balance, message
             # 下面两个资产应该不变
@@ -221,7 +216,7 @@ class T(TestCase):
         assert len(self.db.query(assert_log_sql)) == 0
 
         # 最后在循环外断言总账户
-        platform_balance = self.platform_property_interest_account + interest_amount
+        platform_balance = self.platform_property_interest_account - interest_amount
         assert after_platform_interest_account == platform_balance
 
     @skip
@@ -265,9 +260,11 @@ class T(TestCase):
         # 设置计算精度
         getcontext().prec = 20
         # 获取用户存款信息
-        # todo 赎回中发不发利息   dev  不发！  老胡说过不发
-        # todo 奖励利率是否产生计息  dev  不计息！
-        # todo 关于冻结
+        # 如果定期存款到期后，平台没有给他发本金，赎回中发不发利息 dev不发！  老胡说过不发
+        # 奖励利率是否产生计息  dev  定期不计息
+        # 关于冻结： 冻结只是赎回的时候冻结，利息照常发放
+
+        # todo 关于定期的发放时间我这里没有判断
         deposit_list_sql = (f'select a.user_id,a.amount,a.frozen,b.base_apr as base_apr,b.award_apr,b.award_quota '
                             f'from superex_finance.deposit as a '
                             f'LEFT JOIN superex_finance.product as b on b.id=a.product_id '
@@ -311,13 +308,76 @@ class T(TestCase):
         platform_balance = self.platform_property_interest_account - assert_platform_sum
         assert after_platform_interest_account == platform_balance
 
-    def day_check_no_send_interest(self):
+    @skip
+    def test_day_check_no_send_interest(self):
         """
-        每天检查未发放收益
+        每天检查未发放收益  45 0 0 * * ?
         FinanceUnissuedCheckJobHandler
-        - 按照订单类型分开检查  是活期还是定期
+        # todo 按照订单类型分开检查  是活期还是定期
+        - 目前检查天数为 7 天超过 7天将不被执行
+        - 先检查哪些订单要被执行
+        - 只判断ACCOUNT 和   platform_account  flexible_minute_log
         :return:
         """
+        # 因为涉及到定期活期一起处理这里做一个暂存变量{id:{balance:111,flexible_balance:2222,frozen_balance:3333}}
+        account_data = dict()
+        for _key, _value in self.before_account_list.items():
+            temp = dict()
+            temp['balance'] = _value["balance"]
+            temp['flexible_balance'] = _value['flexible_balance']
+            temp['frozen_balance'] = _value['frozen_balance']
+            account_data[str(_key)] = temp
+        # 先活期
+        # 筛选出要被执行的记录
+        from utils.context_function.time import TimeUtils
+        t = TimeUtils().calculate_later_datetime(days=-7)[:11]
+        start_time = t + '00:00:00'
+        end_time = t + '23:59:59'
+
+        _miss_order_sql = (f"select user_id,sum(profit_balance) from superex_finance.flexible_minute_log "
+                           f"where state=0 and create_time>='{start_time}' and create_time<='{end_time}'")
+        # 代发放的订单
+        miss_order_list = self.db.query(_miss_order_sql)
+
+        _amount_sql = (f'select sum(profit_balance) as sum_profit_balance from superex_finance.flexible_minute_log '
+                       f"where state=0 and "
+                       f"create_time>='{start_time}' and create_time<='{end_time}'")
+        # 代发放利息总额
+        interest_amount = self.db.query(_amount_sql, 1)['sum_profit_balance']
+
+        INFO.logger.info('应发总额:' + str(interest_amount))
+
+        # todo 这里放触发定时任务的接口，触发后等待一会开始执行
+        input('等待请求接口')
+
+        # 执行后的用户资产列表
+        after_account_list = dict()
+        after_user_account_list = self.db.query("select * from superex_finance.account where currency='usdt'")
+        for after_user_account in after_user_account_list:
+            after_account_list[str(after_user_account['user_id'])] = after_user_account
+
+        after_platform_interest_account = self.db.query(
+            "select * from superex_finance.platform_account where operation = 3 and currency='usdt'",
+            'only')['balance']
+
+        # 计算活期利息
+        for item in miss_order_list:
+            user_id = str(item['user_id'])
+            # TODO 暂时注释
+            _balance = account_data[user_id]['balance'] + item['sum_profit_balance']
+
+        # 活期需要扣除的平台资金
+        platform_balance = self.platform_property_interest_account - interest_amount
+
+        # todo 开发读的 account_transaction 这肯定有问题！
+        deposit_list_sql = (f'select a.user_id,a.amount,a.frozen,b.base_apr as base_apr,b.award_apr,b.award_quota '
+                            f'from superex_finance.deposit as a '
+                            f'LEFT JOIN superex_finance.product as b on b.id=a.product_id '
+                            f'where a.type = 1 and a.state = 1')
+
+        # todo 这里有性能问题 看开发怎么改暂时不进行修改
+
+        assert after_platform_interest_account == platform_balance
 
     @skip
     def test_day_check_redemption(self):
