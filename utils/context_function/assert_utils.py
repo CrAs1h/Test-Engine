@@ -56,6 +56,8 @@ class T(TestCase):
         cls.platform_interest_difference_account = None
         # 操作前用户资产
         cls.before_account_list = None
+        # 操作前用户币币资产
+        cls.before_bb_account_list = None
 
     def setUp(self) -> None:
         """
@@ -89,12 +91,23 @@ class T(TestCase):
             t[str(user_account['user_id'])] = user_account
         T.before_account_list = t
 
+        # 获取用户币币账户信息
+        query_account_list_sql = ("select b.user_id,b.available,b.frozen from superex_finance.account as a "
+                                  "LEFT JOIN `superex_trade`.spot_user_assets as b on a.user_id=b.user_id "
+                                  "where b.currency = 'usdt'")
+        # 用户币币账户资产列表
+        before_bb_account_list = dict()
+        query_account_list = self.db.query(query_account_list_sql)
+        for account in query_account_list:
+            before_bb_account_list[str(account['user_id'])] = account
+        T.before_bb_account_list = before_bb_account_list
+
     @skip
     def test_min_flexible_year_percent(self):
         """
         FinanceFlexibleAprJobHandler
         每分钟活期年化率任务
-        # todo 需要再次确认
+        # 依赖 income.py 这个结果
         :return:
         """
         result = self.db.query('select * from superex_finance.apr_trend ORDER BY id desc LIMIT 1 ', 1)
@@ -370,6 +383,11 @@ class T(TestCase):
         platform_balance = self.platform_property_interest_account - interest_amount
 
         # todo 开发读的 account_transaction 这肯定有问题！
+        _account_log_sql = (f"select * from superex_finance.account_transaction where currency='usdt' "
+                            f"and operation=3 and create_time>='{self.current_day_start}' "
+                            f"and create_time<='{self.current_day_end}' ")
+        # 查看是否存在未发放的定期记录
+
         deposit_list_sql = (f'select a.user_id,a.amount,a.frozen,b.base_apr as base_apr,b.award_apr,b.award_quota '
                             f'from superex_finance.deposit as a '
                             f'LEFT JOIN superex_finance.product as b on b.id=a.product_id '
@@ -379,14 +397,70 @@ class T(TestCase):
 
         assert after_platform_interest_account == platform_balance
 
-    @skip
+    # @skip
     def test_day_check_redemption(self):
         """
         每天检查定期提前赎回到期任务【每天0点45分】
         FinanceFixedPreRedemptionCheckJobHandler
         :return:
+        - 定期产品只能全部赎回
+        - 定期产品在赎回的时候会扣回利息部分
+        - platform_property_capital_account
         """
-        pass
+
+        from utils.context_function.time import TimeUtils
+        t = TimeUtils().calculate_later_datetime(days=-5)[:11]
+        start_time = t + '00:00:00'
+
+        _check_order_sql = (f"select * from superex_finance.deposit_redemption where type=1 and state=0 "
+                            f"and create_time<= '{start_time}'")
+        redemption_order = self.db.query(_check_order_sql)
+
+        # todo 执行定时任务
+        input()
+
+        # 执行后的用户资产列表
+        after_account_list = dict()
+        after_user_account_list = self.db.query("select * from superex_finance.account where currency='usdt'")
+        for after_user_account in after_user_account_list:
+            after_account_list[str(after_user_account['user_id'])] = after_user_account
+
+        # 执行后的用户[BB]资产列表
+        _query_account_list_sql = ("select b.user_id,b.available,b.frozen from superex_finance.account as a "
+                                   "LEFT JOIN `superex_trade`.spot_user_assets as b on a.user_id=b.user_id "
+                                   "where b.currency = 'usdt'")
+        after_bb_account_list = dict()
+        _query_account_list = self.db.query(_query_account_list_sql)
+        for account in _query_account_list:
+            after_bb_account_list[str(account['user_id'])] = account
+        sum_platform_amount = self.platform_property_capital_account
+        # 开始断言
+        for _order in redemption_order:
+            user_id = str(_order['user_id'])
+            assert self.before_account_list[user_id]['balance'] == after_user_account_list[user_id]['balance']
+            assert self.before_account_list[user_id]['flexible_balance'] == after_user_account_list[user_id][
+                'flexible_balance']
+            assert self.before_account_list[user_id]['frozen_balance'] == after_user_account_list[user_id][
+                'frozen_balance']
+            after_amount = self.before_bb_account_list[user_id]['balance'] + _order['amount']
+
+            assert after_account_list[user_id]['balance'] == after_amount
+
+            # 断言存款表的信息
+            _assert_deposit_sql = (f"SELECT * from superex_finance.deposit "
+                                   f"where type=1 and state=3 and id='{_order['deposit_id']}'")
+            assert len(self.db.query(_assert_deposit_sql)) == 1
+            # 断言赎回表
+            _assert_redemption_sql = (f"select * from superex_finance.deposit_redemption "
+                                      f"where type=1 and state=1 and deposit_id='{_order['deposit_id']}'")
+            assert len(self.db.query(_assert_redemption_sql)) == 1
+            # 计算最后的总额
+            sum_platform_amount -= _order['amount']
+
+        after_platform_interest_account = self.db.query(
+            "select * from superex_finance.platform_account where operation = 2 and currency='usdt'",
+            'only')['balance']
+        assert sum_platform_amount == after_platform_interest_account
 
     @skip
     def test_day_deposit_check_overdue(self):
@@ -504,7 +578,8 @@ class T(TestCase):
                 assert before_bb_account_list[user_id]['available'] + principal == after_bb_account_list[user_id][
                     'available']
                 # 冻结不变
-                assert before_bb_account_list[user_id]['frozen'] + principal == after_bb_account_list[user_id]['frozen']
+                assert before_bb_account_list[user_id]['frozen'] + principal == after_bb_account_list[user_id][
+                    'frozen']
 
                 # 断言存款订单状态
                 deposit_order_sql = f"select * from superex_finance.deposit where id='{deposit_id}' and state=3"
@@ -540,9 +615,21 @@ class T(TestCase):
                 purchase_sql = (f"select * from superex_finance.deposit_purchase "
                                 f"where currency='usdt' and amount='{str(principal)}' "
                                 f"and type=1 and create_time>'{now_time}'")
+                assert len(self.db.query(purchase_sql)) > 0
                 # todo 如果用户有两笔定期同时到期这个断言有问题，无法判断
                 # todo 多了少了都不知道
-                assert len(self.db.query(purchase_sql)) > 0
+                # todo 没做完  这个要在定时之前查询
+                # select a.user_id,b.order_id,a.day_limit,a.amount,a.frozen,c.base_apr as base_apr,c.award_apr,c.award_quota, b.operation,b.create_time
+                # from superex_finance.deposit as a LEFT JOIN (select order_id,operation,create_time from superex_finance.account_transaction where currency='usdt'
+                #                             and create_time>='2023-9-5 00:00:00'
+                #                             and create_time<='2023-9-5 23:59:59') as b on b.order_id = a.deposit_purchase_id
+                #
+                # LEFT JOIN superex_finance.product as c on c.id=a.product_id
+                # where a.type = 1 and a.state = 1 and a.deposit_purchase_id='220616530024673280'
+                # todo 查询需要待还的定期
+                # todo 循环判断为空的 增加  账户余额
+                # todo 重新获取新的还款数据
+                # todo 断言状态
                 # 转到活期end
             else:
                 raise AssertionError(f'is_renew未被定义的状态:{_deposit["is_renew"]}')
@@ -551,6 +638,5 @@ class T(TestCase):
         platform_balance = self.platform_property_capital_account - sum_principal
         assert after_platform_property_capital_account == platform_balance
 
-
-if __name__ == '__main__':
-    main()
+    if __name__ == '__main__':
+        main()

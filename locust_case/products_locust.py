@@ -119,7 +119,7 @@ class Token:
         :param index:
         :return:
         """
-        with open(f'../../cache/app_000{index}_token', "r", encoding="utf-8") as f:
+        with open(f'../cache/app_000{index}_token', "r", encoding="utf-8") as f:
             t = f.read()
         return t
 
@@ -130,7 +130,7 @@ class Token:
         :param index:
         :return:
         """
-        with open(f'../../cache/app_000{index}_api_key', "r", encoding="utf-8") as f:
+        with open(f'../cache/app_000{index}_api_key', "r", encoding="utf-8") as f:
             t = f.read()
         return t
 
