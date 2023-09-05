@@ -231,7 +231,6 @@ class T(TestCase):
         :return:
         """
 
-
     @skip
     def test_day_deposit_interest(self):
         """
@@ -286,9 +285,9 @@ class T(TestCase):
             t = after_account_list[user_id]['balance']
             assert t == user_balance
             # 下面两个资产应该不变
-            assert self.before_account_list[user_id]['flexible_balance'] == self.before_account_list[user_id][
+            assert self.before_account_list[user_id]['flexible_balance'] == after_user_account_list[user_id][
                 'flexible_balance']
-            assert self.before_account_list[user_id]['frozen_balance'] == self.before_account_list[user_id][
+            assert self.before_account_list[user_id]['frozen_balance'] == after_user_account_list[user_id][
                 'frozen_balance']
         #     用SQL计算保留20位小数
         assert_platform_sum_sql = (f'select ROUND(sum(a.amount*b.base_apr/100/365/24),20) as sum_interest '
@@ -303,6 +302,7 @@ class T(TestCase):
         """
         每天检查未发放收益
         FinanceUnissuedCheckJobHandler
+        - 按照订单类型分开检查  是活期还是定期
         :return:
         """
 
@@ -334,11 +334,18 @@ class T(TestCase):
         - 修改存款表状态
         - 增加 deposit_redemption 表记录
         - spot_user_assets 表金额增加
+        # todo 如果是活期账户还要测账户完全不存在的情况，如果存在测累加
         :return:
         """
+        from utils.context_function.time import TimeUtils
+        ti = TimeUtils()
+        # 影响后面活期存款 购买的断言
+        now_time = ti.calculate_later_datetime()
         # 设置计算精度
         getcontext().prec = 20
-        # 获取用户存款信息
+        # 标记时间用来判断有没有新的活期购买
+
+        # 获取用户定期存款信息
         deposit_list_sql = (f'select a.user_id,a.amount,b.day_limit,a.state,a.is_renew,a.id,a.create_time '
                             f'from superex_finance.deposit as a '
                             f'LEFT JOIN superex_finance.product as b on b.id=a.product_id '
@@ -355,10 +362,29 @@ class T(TestCase):
         for account in query_account_list:
             before_bb_account_list[str(account['user_id'])] = account
 
+        # 获取{活期}账户存款信息 {所有的}
+        before_flexible_account_list = dict()
+        flexible_sql = 'select * from superex_finance.deposit where type=0'
+        query_flexible_account_list = self.db.query(flexible_sql)
+        for flexible_account in query_flexible_account_list:
+            before_flexible_account_list[str(flexible_account['user_id'])] = flexible_account
+
         # todo 这里放触发定时任务的接口，触发后等待一会开始执行
         input()
 
+        after_flexible_account_list = dict()
+        after_flexible_sql = 'select * from superex_finance.deposit where type=0'
+        query_after_flexible_account_list = self.db.query(after_flexible_sql)
+        for _item in query_after_flexible_account_list:
+            after_flexible_account_list[str(_item['user_id'])] = _item
+
         # 执行后的用户资产列表
+        after_account_list = dict()
+        after_user_account_list = self.db.query('select * from superex_finance.account where currency="usdt"')
+        for after_user_account in after_user_account_list:
+            after_account_list[str(after_user_account['user_id'])] = after_user_account
+
+        # 执行后的用户[BB]资产列表
         after_bb_account_list = dict()
         _query_account_list = self.db.query(query_account_list_sql)
         for account in _query_account_list:
@@ -371,18 +397,86 @@ class T(TestCase):
         """
         开始断言
         """
-        from utils.context_function.time import TimeUtils
-        ti = TimeUtils()
+        # 平台需要支出的总金额
+        sum_principal = Decimal('0.0')
+
         for _deposit in deposit_list:
+            deposit_id = str(_deposit['id'])
+            user_id = str(_deposit['user_id'])
+            # 本金金额
+            principal = _deposit['amount']
+            # 期限
+            day_limit = _deposit['day_limit']
             # 到期时间
-            end_time = ti.calculate_datetime(_deposit['create_time'], _deposit['day_limit'])
+            end_time = ti.calculate_datetime(_deposit['create_time'], days=day_limit)
             if self.current_min_end < end_time:
                 # 未到期不进行操作
                 continue
-            # 到期需要赎回的
-            # test
-            _deposit['amount']
-            user_id = str(_deposit['user_id'])
+            # todo 下面这个状态没有判断
+            # 是否自动转活期存款（0:自动转入现货账户，1：转活期存款订单）
+            if _deposit['is_renew'] == 0:
+                # 合计本金【如果是转活期存款订单这边不用增加】
+                sum_principal += principal
+                # 减少
+                current_user_balance = self.before_account_list[user_id]['balance'] - principal
+                # 断言退还本金后的资产
+                assert after_account_list[user_id]['balance'] == current_user_balance
+                # 用户下面两个资产应该不变
+                assert self.before_account_list[user_id]['flexible_balance'] == after_bb_account_list[user_id][
+                    'flexible_balance']
+                assert self.before_account_list[user_id]['frozen_balance'] == after_bb_account_list[user_id][
+                    'frozen_balance']
+
+                # 断言用户币币账户资产  [增加]
+                assert before_bb_account_list[user_id]['available'] + principal == after_bb_account_list[user_id][
+                    'available']
+                # 冻结不变
+                assert before_bb_account_list[user_id]['frozen'] + principal == after_bb_account_list[user_id]['frozen']
+
+                # 断言存款订单状态
+                deposit_order_sql = f'select * from superex_finance.deposit where id="{deposit_id}" and state=3'
+                assert len(self.db.query(deposit_order_sql)) == 1
+
+                # 断言【赎回表状态】
+                redemption_sql = (f'select * from superex_finance.deposit_redemption '
+                                  f'where deposit_id="{deposit_id}" and currency="usdt" and day_limit="{day_limit}" '
+                                  f'and state=1 and amount="{str(principal)}"')
+                assert len(self.db.query(redemption_sql)) == 1
+
+                # 转到BB账户end
+            elif _deposit['is_renew'] == 1:
+                # 用户资产都不变
+                assert self.before_account_list[user_id]['balance'] == after_account_list[user_id]['balance']
+                assert self.before_account_list[user_id]['flexible_balance'] == after_bb_account_list[user_id][
+                    'flexible_balance']
+                assert self.before_account_list[user_id]['frozen_balance'] == after_bb_account_list[user_id][
+                    'frozen_balance']
+
+                """
+                兼容用户可能存在之前没有活期账户的情况
+                """
+                try:
+                    before_amount = before_flexible_account_list[user_id]['amount']
+                except KeyError as e:
+                    before_amount = Decimal('0.0')
+                # 加上以前的资产
+                after_amount = before_amount + principal
+                assert after_flexible_account_list[user_id]['amount'] == after_amount
+
+                # 断言申购表
+                purchase_sql = (f'select * from superex_finance.deposit_purchase '
+                                f'where currency="usdt" and amount="{str(principal)}" '
+                                f'and type=1 and create_time>"{now_time}"')
+                # todo 如果用户有两笔定期同时到期这个断言有问题，无法判断
+                # todo 多了少了都不知道
+                assert len(self.db.query(purchase_sql)) > 0
+                # 转到活期end
+            else:
+                raise AssertionError(f'is_renew未被定义的状态:{_deposit["is_renew"]}')
+
+        # 循环外最终断言总的资产
+        platform_balance = self.platform_property_capital_account - sum_principal
+        assert after_platform_property_capital_account == platform_balance
 
 
 if __name__ == '__main__':

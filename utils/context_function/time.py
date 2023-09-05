@@ -12,18 +12,33 @@ from typing import Text
 class TimeUtils:
 
     @staticmethod
-    def calculate_datetime(before_time, day):
+    def calculate_datetime(before_time, days=0, hours=0, minutes=0, seconds=0):
         """
         计算几天后的日期
         :param: before_time
         :param: to_day 几天后或几天前的时间，传入 整数
         :return: string 类型时间
         """
-        if type(day) == int:
-            d = (before_time + timedelta(days=day)).strftime("%Y-%m-%d %H:%M:%S")
-            return d
-        else:
-            raise ValueError("day 类型错误")
+        d = (before_time + timedelta(
+            days=days, hours=hours, minutes=minutes, seconds=seconds)
+             ).strftime("%Y-%m-%d %H:%M:%S")
+        return d
+
+    @staticmethod
+    def calculate_later_datetime(weeks=0, days=0, hours=0, minutes=0, seconds=0):
+        """
+        计算未来 的时间
+        :param weeks:
+        :param days:
+        :param hours:
+        :param minutes:
+        :param seconds:
+        :return:
+        """
+        d = (datetime.now() + timedelta(
+            weeks=weeks, days=days, hours=hours, minutes=minutes, seconds=seconds)
+             ).strftime("%Y-%m-%d %H:%M:%S")
+        return d
 
     @classmethod
     def count_milliseconds(cls):
@@ -147,4 +162,7 @@ class TimeUtils:
 
 
 if __name__ == '__main__':
-    TimeUtils().calculate_datetime()
+    flat_time = TimeUtils().now_time()
+    datetime.now()
+    print(flat_time)
+    print(TimeUtils().calculate_datetime(datetime.now(), minutes=1))
