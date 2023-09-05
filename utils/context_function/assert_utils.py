@@ -41,6 +41,7 @@ class T(TestCase):
         income = Income().income_calculator()
         cls.min_base_year_apr = income[0]
         cls.min_award_year_apr = income[1]
+        # todo 这里我应该取值有问题
         cls.min_sum_year_apr = income[0] + income[1]
         # 平台本金账户【0】
         cls.platform_capital_account = None
@@ -60,18 +61,18 @@ class T(TestCase):
         执行每一段测试用例实时获取平台账户资产信息
         :return:
         """
-        T.platform_capital_account = self.db.query('select * from superex_finance.platform_account '
-                                                   'where operation = 0 and currency="usdt"', 'only')['balance']
-        T.platform_interest_account = self.db.query('select * from superex_finance.platform_account '
-                                                    'where operation = 1 and currency="usdt"', 'only')['balance']
-        T.platform_property_capital_account = self.db.query('select * from superex_finance.platform_account '
-                                                            'where operation = 2 and currency="usdt"',
+        T.platform_capital_account = self.db.query("select * from superex_finance.platform_account "
+                                                   "where operation = 0 and currency='usdt'", 'only')['balance']
+        T.platform_interest_account = self.db.query("select * from superex_finance.platform_account "
+                                                    "where operation = 1 and currency='usdt'", 'only')['balance']
+        T.platform_property_capital_account = self.db.query("select * from superex_finance.platform_account "
+                                                            "where operation = 2 and currency='usdt'",
                                                             'only')['balance']
         T.platform_property_interest_account = self.db.query(
-            'select * from superex_finance.platform_account where operation = 3 and currency="usdt"',
+            "select * from superex_finance.platform_account where operation = 3 and currency='usdt'",
             'only')['balance']
         T.platform_interest_difference_account = self.db.query(
-            'select * from superex_finance.platform_account where operation = 4 and currency="usdt"',
+            "select * from superex_finance.platform_account where operation = 4 and currency='usdt'",
             'only')['balance']
 
         INFO.logger.info('平台本金账户:' + str(self.platform_capital_account))
@@ -82,7 +83,7 @@ class T(TestCase):
 
         # 用户资产列表
         t = dict()
-        user_account_list = self.db.query('select * from superex_finance.account where currency="usdt"')
+        user_account_list = self.db.query("select * from superex_finance.account where currency='usdt'")
         for user_account in user_account_list:
             t[str(user_account['user_id'])] = user_account
         T.before_account_list = t
@@ -91,11 +92,12 @@ class T(TestCase):
     除后台外的定时任务校验脚本
     """
 
-    @skip
+    # @skip
     def test_min_flexible_year_percent(self):
         """
         FinanceFlexibleAprJobHandler
         每分钟活期年化率任务
+        # todo 需要再次确认
         :return:
         """
         result = self.db.query('select * from superex_finance.apr_trend ORDER BY id desc LIMIT 1 ', 1)
@@ -116,8 +118,8 @@ class T(TestCase):
         """
         # todo 这里的数据是每分钟算一次，然后一次插入很多条，在活期用户数量过大时可能出现问题
         result = self.db.query(f'select * from superex_finance.flexible_minute_log '
-                               f'where create_time>="{self.current_min_start}" '
-                               f'and create_time<="{self.current_min_end}"')
+                               f"where create_time>='{self.current_min_start}' "
+                               f"and create_time<='{self.current_min_end}'")
         assert len(result) == 0, '数据库当前分钟没有产生记录'
         INFO.logger.info(self.min_base_year_apr)
         INFO.logger.info(self.min_award_year_apr)
@@ -161,14 +163,14 @@ class T(TestCase):
 
         # 断言之前未发放的记录
         sql = (f'select * from superex_finance.flexible_minute_log '
-               f'where state=0 and create_time<"{self.current_hours_start}"')
+               f"where state=0 and create_time<'{self.current_hours_start}'")
         # todo 断言错误暂时先注释
         input(111)
         # assert len(self.db.query(sql)) == 0, '存在之前未发放的记录'
 
         _amount_sql = (f'select sum(profit_balance) as sum_profit_balance from superex_finance.flexible_minute_log '
-                       f'where state=0 and create_time>"{self.current_hours_start}" '
-                       f'and create_time<"{self.current_hours_end}"'
+                       f"where state=0 and create_time>'{self.current_hours_start}' "
+                       f"and create_time<'{self.current_hours_end}'"
                        )
         # 代发放利息总额
         interest_amount = self.db.query(_amount_sql, 1)['sum_profit_balance']
@@ -180,12 +182,12 @@ class T(TestCase):
 
         # 执行后的用户资产列表
         after_account_list = dict()
-        after_user_account_list = self.db.query('select * from superex_finance.account where currency="usdt"')
+        after_user_account_list = self.db.query("select * from superex_finance.account where currency='usdt'")
         for after_user_account in after_user_account_list:
             after_account_list[str(after_user_account['user_id'])] = after_user_account
 
         after_platform_interest_account = self.db.query(
-            'select * from superex_finance.platform_account where operation = 3 and currency="usdt"',
+            "select * from superex_finance.platform_account where operation = 3 and currency='usdt'",
             'only')['balance']
         """
         开始断言
@@ -195,7 +197,7 @@ class T(TestCase):
         # 待发放的信息
         _sql = (f'select user_id,sum(profit_balance) as sum_profit_balance '
                 f'from superex_finance.flexible_minute_log '
-                f'where state=0 and create_time>"{self.current_hours_start}" and create_time<"{self.current_hours_end}" '
+                f"where state=0 and create_time>'{self.current_hours_start}' and create_time<'{self.current_hours_end}' "
                 f'GROUP BY user_id ')
         for item in self.db.query(_sql):
             user_id = str(item['user_id'])
@@ -212,24 +214,35 @@ class T(TestCase):
 
             # 断言LOG状态
             _log_sql = f'select * from superex_finance.flexible_minute_log where state=1 and id={item["id"]}'
-
         # 断言log 表是否更改状态
-        assert_log_sql = (f'select * as sum_profit_balance from superex_finance.flexible_minute_log '
-                          f'where state=0 and create_time>"{self.current_hours_start}" '
-                          f'and create_time<"{self.current_hours_end}" ')
+        assert_log_sql = (f"select * from superex_finance.flexible_minute_log "
+                          f"where state=0 and create_time>'{self.current_hours_start}' "
+                          f"and create_time<'{self.current_hours_end}' ")
         assert len(self.db.query(assert_log_sql)) == 0
 
         # 最后在循环外断言总账户
         platform_balance = self.platform_property_interest_account + interest_amount
         assert after_platform_interest_account == platform_balance
 
+    @skip
     def test_day_flexible_year_p(self):
         """
         每天活期年化率任务
         FinanceDailyAprCalculateAndSaveJobHandler
-        # todo 未完成
+        按照分钟活期年化率根据天数统计求和
+        # 断言了条数和求和
+        apr_trend
+        apr_trend_daily
         :return:
         """
+        result = self.db.query(f"select sum(base_apr+award_apr) as sum_apr from superex_finance.apr_trend "
+                               f"where create_time >='{self.current_day_start}' "
+                               f"and create_time<='{self.current_day_end}'", 'only')
+        # todo 需要执行定时
+        input("请执行定时")
+        assert_result = self.db.query(f"select * from superex_finance.apr_trend_daily "
+                                      f"where create_time>'{self.current_day_start}'", 'only')
+        assert assert_result['apr'] == result['sum_apr']
 
     @skip
     def test_day_deposit_interest(self):
@@ -266,12 +279,12 @@ class T(TestCase):
 
         # 执行后的用户资产列表
         after_account_list = dict()
-        after_user_account_list = self.db.query('select * from superex_finance.account where currency="usdt"')
+        after_user_account_list = self.db.query("select * from superex_finance.account where currency='usdt'")
         for after_user_account in after_user_account_list:
             after_account_list[str(after_user_account['user_id'])] = after_user_account
 
         after_platform_interest_account = self.db.query(
-            'select * from superex_finance.platform_account where operation = 3 and currency="usdt"',
+            "select * from superex_finance.platform_account where operation = 3 and currency='usdt'",
             'only')['balance']
         """
         开始断言
@@ -353,9 +366,9 @@ class T(TestCase):
         deposit_list = self.db.query(deposit_list_sql)
 
         # 获取用户币币账户信息
-        query_account_list_sql = ('select b.user_id,b.available,b.frozen from superex_finance.account as a '
-                                  'LEFT JOIN superex_trade.spot_user_assets as b on a.user_id=b.user_id '
-                                  'where b.currency = "usdt"')
+        query_account_list_sql = ("select b.user_id,b.available,b.frozen from superex_finance.account as a "
+                                  "LEFT JOIN `superex_trade`.spot_user_assets as b on a.user_id=b.user_id "
+                                  "where b.currency = 'usdt'")
         # 用户币币账户资产列表
         before_bb_account_list = dict()
         query_account_list = self.db.query(query_account_list_sql)
@@ -380,7 +393,7 @@ class T(TestCase):
 
         # 执行后的用户资产列表
         after_account_list = dict()
-        after_user_account_list = self.db.query('select * from superex_finance.account where currency="usdt"')
+        after_user_account_list = self.db.query("select * from superex_finance.account where currency='usdt'")
         for after_user_account in after_user_account_list:
             after_account_list[str(after_user_account['user_id'])] = after_user_account
 
@@ -392,7 +405,7 @@ class T(TestCase):
 
         # 执行后的用户平台资产
         after_platform_property_capital_account = self.db.query(
-            'select * from superex_finance.platform_account where operation = 2 and currency="usdt"',
+            "select * from superex_finance.platform_account where operation = 2 and currency='usdt'",
             'only')['balance']
         """
         开始断言
@@ -434,13 +447,13 @@ class T(TestCase):
                 assert before_bb_account_list[user_id]['frozen'] + principal == after_bb_account_list[user_id]['frozen']
 
                 # 断言存款订单状态
-                deposit_order_sql = f'select * from superex_finance.deposit where id="{deposit_id}" and state=3'
+                deposit_order_sql = f"select * from superex_finance.deposit where id='{deposit_id}' and state=3"
                 assert len(self.db.query(deposit_order_sql)) == 1
 
                 # 断言【赎回表状态】
-                redemption_sql = (f'select * from superex_finance.deposit_redemption '
-                                  f'where deposit_id="{deposit_id}" and currency="usdt" and day_limit="{day_limit}" '
-                                  f'and state=1 and amount="{str(principal)}"')
+                redemption_sql = (f"select * from superex_finance.deposit_redemption "
+                                  f"where deposit_id='{deposit_id}' and currency='usdt' and day_limit='{day_limit}' "
+                                  f"and state=1 and amount='{str(principal)}'")
                 assert len(self.db.query(redemption_sql)) == 1
 
                 # 转到BB账户end
@@ -457,16 +470,16 @@ class T(TestCase):
                 """
                 try:
                     before_amount = before_flexible_account_list[user_id]['amount']
-                except KeyError as e:
+                except KeyError:
                     before_amount = Decimal('0.0')
                 # 加上以前的资产
                 after_amount = before_amount + principal
                 assert after_flexible_account_list[user_id]['amount'] == after_amount
 
                 # 断言申购表
-                purchase_sql = (f'select * from superex_finance.deposit_purchase '
-                                f'where currency="usdt" and amount="{str(principal)}" '
-                                f'and type=1 and create_time>"{now_time}"')
+                purchase_sql = (f"select * from superex_finance.deposit_purchase "
+                                f"where currency='usdt' and amount='{str(principal)}' "
+                                f"and type=1 and create_time>'{now_time}'")
                 # todo 如果用户有两笔定期同时到期这个断言有问题，无法判断
                 # todo 多了少了都不知道
                 assert len(self.db.query(purchase_sql)) > 0
