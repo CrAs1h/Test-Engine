@@ -380,7 +380,7 @@ class T(TestCase):
                 # 未到期不进行操作
                 continue
             # 到期需要赎回的
-            #
+            # test
             _deposit['amount']
             user_id = str(_deposit['user_id'])
 
