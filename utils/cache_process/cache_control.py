@@ -94,4 +94,6 @@ class CacheHandler:
 
 
 if __name__ == '__main__':
-    cache = CacheHandler()
+    # cache = CacheHandler()
+    ca = Cache('te')
+    ca.set_cache('dsdsd',3232)
