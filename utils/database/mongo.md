@@ -80,7 +80,6 @@ Return=OK: 成功返回数,这个值不符合测试要求,则证明测试失败.
 [INSERT], 95thPercentileLatency(us), 7535
 [INSERT], 99thPercentileLatency(us), 10783
 [INSERT], Return=OK, 10000
-
 ```
 
 ## 10线程 10W数据量报告
@@ -108,6 +107,34 @@ Return=OK: 成功返回数,这个值不符合测试要求,则证明测试失败.
 [INSERT], MaxLatency(us), 406015
 [INSERT], 95thPercentileLatency(us), 7627
 [INSERT], 99thPercentileLatency(us), 14855
+[INSERT], Return=OK, 100000
+
+```
+
+```ini
+[OVERALL], RunTime(ms), 54111
+[OVERALL], Throughput(ops/sec), 1848.053076084345
+[TOTAL_GCS_G1_Young_Generation], Count, 10
+[TOTAL_GC_TIME_G1_Young_Generation], Time(ms), 36
+[TOTAL_GC_TIME_%_G1_Young_Generation], Time(%), 0.06652991073903643
+[TOTAL_GCS_G1_Old_Generation], Count, 0
+[TOTAL_GC_TIME_G1_Old_Generation], Time(ms), 0
+[TOTAL_GC_TIME_%_G1_Old_Generation], Time(%), 0.0
+[TOTAL_GCs], Count, 10
+[TOTAL_GC_TIME], Time(ms), 36
+[TOTAL_GC_TIME_%], Time(%), 0.06652991073903643
+[CLEANUP], Operations, 10
+[CLEANUP], AverageLatency(us), 331.3
+[CLEANUP], MinLatency(us), 2
+[CLEANUP], MaxLatency(us), 3265
+[CLEANUP], 95thPercentileLatency(us), 3265
+[CLEANUP], 99thPercentileLatency(us), 3265
+[INSERT], Operations, 100000
+[INSERT], AverageLatency(us), 5288.21389
+[INSERT], MinLatency(us), 1618
+[INSERT], MaxLatency(us), 447487
+[INSERT], 95thPercentileLatency(us), 7723
+[INSERT], 99thPercentileLatency(us), 11183
 [INSERT], Return=OK, 100000
 
 ```
