@@ -11,7 +11,7 @@ from utils.context_function.time import TimeUtils
 
 class Income:
     def __init__(self):
-        self.IS_PRINT_LOG = True
+        self.IS_PRINT_LOG = False
         self.__db = MysqlDB()
         self.__IS = IncomeSql()
         # 小数位数
@@ -48,8 +48,11 @@ class Income:
         if self.IS_PRINT_LOG: INFO.logger.warning(
             '每单活期存款的已申购的生效额度【总和】:' + str(flexible_effective_limit_sum))
         # 第一次计算的活期存款当前分钟的应付奖励利率 = 平台当前分钟的名义息差 * (1 – 公司息差利润比例) / SUM(每单活期存款的已申购的生效额度)
-        first_flexible_min_due_award_rate = platform_min_interest_difference * Decimal((
+        try:
+            first_flexible_min_due_award_rate = platform_min_interest_difference * Decimal((
                 1 - self.platform_interest_difference_percent)) / flexible_effective_limit_sum
+        except DivisionByZero:
+            first_flexible_min_due_award_rate = Decimal('0.0')
         if self.IS_PRINT_LOG: INFO.logger.info(
             '第一次计算的活期存款当前分钟的应付奖励利率：%s' % first_flexible_min_due_award_rate)
 
@@ -91,7 +94,7 @@ class Income:
 
         if self.IS_PRINT_LOG: INFO.logger.error('活期产品当天每分钟年化APR：%s' % flexible_min_year_apr)
 
-        if self.IS_PRINT_LOG: INFO.logger.error('参考基础利率：%s' % (flexible_min_year_apr * 100))
+        if self.IS_PRINT_LOG: INFO.logger.error('参考基础利率和：%s' % (flexible_min_year_apr * 100))
         if self.IS_PRINT_LOG: INFO.logger.error(
             '我的奖励利率：%s' % (prod_flexible_min_due_award_rate * 100 * 365 * 24 * 60))
         # 断言数据

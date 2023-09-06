@@ -2,12 +2,9 @@
 # Time:     2023/9/3 15:25
 # Author:   Otter.Lin
 # Describe:
-from time import sleep
-from decimal import *
 
 from utils.logging.log_decorator import INFO
 
-import pytest
 from unittest import TestCase, main, skip
 
 
@@ -23,7 +20,7 @@ class T(TestCase):
         from utils.database.mysql_control import MysqlDB
         from utils.database.redis_control import RedisHandler
         from utils.context_function.time import TimeUtils
-        from utils.unit_test.income import Income
+        from utils.context_function.assert_apr import Income
         # 小数位数
 
         cls.db = MysqlDB()

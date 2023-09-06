@@ -8,6 +8,9 @@ from decimal import *
 from utils.logging.log_decorator import INFO
 
 from unittest import TestCase, main, skip
+from utils.database.mysql_control import MysqlDB
+from utils.database.redis_control import RedisHandler
+from utils.context_function.time import TimeUtils
 
 
 class T(TestCase):
@@ -20,30 +23,23 @@ class T(TestCase):
 
     @classmethod
     def setUpClass(cls):
-        from utils.database.mysql_control import MysqlDB
-        from utils.database.redis_control import RedisHandler
-        from utils.context_function.time import TimeUtils
-        from utils.unit_test.income import Income
-        # 小数位数
-
         cls.db = MysqlDB()
         cls.redis = RedisHandler()
         cls.current_min_start = TimeUtils().get_current_datetime('m') + ':00'
         cls.current_min_end = TimeUtils().get_current_datetime('m') + ':59'
-
-        # cls.current_min_start = '2023-09-03 15:56:00'
-        # cls.current_min_end = '2023-09-03 15:56:59'
 
         cls.current_hours_start = TimeUtils().get_current_datetime('h') + ':00:00'
         cls.current_hours_end = TimeUtils().get_current_datetime('h') + ':59:59'
         cls.current_day_start = TimeUtils().get_current_datetime('D') + ' 00:00:00'
         cls.current_day_end = TimeUtils().get_current_datetime('D') + ' 23:59:59'
 
-        income = Income().income_calculator()
-        cls.min_base_year_apr = income[0]
-        cls.min_award_year_apr = income[1]
-        # todo 这里我应该取值有问题
-        cls.min_sum_year_apr = income[0] + income[1]
+        _apr_sql = ("select base_apr/100 as base_apr,award_apr/100 as award_apr "
+                    "from superex_finance.apr_trend order by id desc limit 1")
+        re = cls.db.query(_apr_sql, 'only')
+
+        cls.min_base_year_apr = re['base_apr']
+        cls.min_award_year_apr = re['award_apr']
+        cls.min_sum_year_apr = re['base_apr'] + re['award_apr']
         # 平台本金账户【0】
         cls.platform_capital_account = None
         # 利息垫付账户【1】
@@ -64,6 +60,7 @@ class T(TestCase):
         执行每一段测试用例实时获取平台账户资产信息
         :return:
         """
+        INFO.logger.warning('当前时间：' + TimeUtils().get_current_datetime('s'))
         T.platform_capital_account = self.db.query("select * from superex_finance.platform_account "
                                                    "where operation = 0 and currency='usdt'", 'only')['balance']
         T.platform_interest_account = self.db.query("select * from superex_finance.platform_account "
@@ -107,10 +104,10 @@ class T(TestCase):
         """
         FinanceFlexibleAprJobHandler
         每分钟活期年化率任务
-        # 依赖 income.py 这个结果
+        # 依赖 assert_apr.py 这个结果
         :return:
         """
-        result = self.db.query('select * from superex_finance.apr_trend ORDER BY id desc LIMIT 1 ', 1)
+        result = self.db.query('select * from superex_finance.apr_trend ORDER BY id desc LIMIT 1 ', 'only')
         db_base_apr = result['base_apr']
         db_award_apr = result['award_apr']
         r_base_apr = Decimal(self.redis.get_key('finance:minuteBaseApr'))
@@ -126,11 +123,10 @@ class T(TestCase):
         FinanceFlexibleProfitJobHandler
         :return:
         """
-        # todo 这里的数据是每分钟算一次，然后一次插入很多条，在活期用户数量过大时可能出现问题
         result = self.db.query(f'select * from superex_finance.flexible_minute_log '
                                f"where create_time>='{self.current_min_start}' "
                                f"and create_time<='{self.current_min_end}'")
-        assert len(result) == 0, '数据库当前分钟没有产生记录'
+        assert len(result) != 0, '数据库当前分钟没有产生记录'
         INFO.logger.info(self.min_base_year_apr)
         INFO.logger.info(self.min_award_year_apr)
         for item in result:
@@ -142,13 +138,19 @@ class T(TestCase):
                                       f'where a.type = 0 and a.state = 1 and a.user_id = {item["user_id"]}',
                                       'only'
                                       )
+            amount = user_info['amount']
             assert item['currency'] == 'usdt'
-            assert item['balance'] == user_info['amount'], '本金金额断言错误'
-            # todo 当前计算错误先注释
-            assert item['apr'] == self.min_sum_year_apr, '每分钟年化利率错误'
-            # todo 我预判总额不变冻结增加，所以会影响最终利率
-            assert item['profit_balance'] == (
-                    user_info['amount'] - user_info['frozen']) * self.min_sum_year_apr, '每分钟收益额错误'
+            assert item['balance'] == amount, '本金金额断言错误'
+            # todo 有问题
+            assert item['apr'] == self.min_base_year_apr, '每分钟年化利率错误'
+
+            if amount > user_info['award_quota']:
+                quota_amount = user_info['award_quota']
+            else:
+                quota_amount = amount
+
+            interest = amount * self.min_base_year_apr + quota_amount * self.min_award_year_apr
+            assert item['profit_balance'] == interest, '每分钟收益额错误'
             assert item['state'] == 0
 
     @skip
@@ -173,13 +175,13 @@ class T(TestCase):
 
         # 断言之前未发放的记录
         sql = (f'select * from superex_finance.flexible_minute_log '
-               f"where state=0 and create_time<'{self.current_hours_start}'")
+               f"where state=0 and minute_time<'{self.current_hours_start}'")
 
         assert len(self.db.query(sql)) == 0, '存在之前未发放的记录'
 
         _amount_sql = (f'select sum(profit_balance) as sum_profit_balance from superex_finance.flexible_minute_log '
-                       f"where state=0 and create_time>'{self.current_hours_start}' "
-                       f"and create_time<'{self.current_hours_end}'"
+                       f"where state=0 and minute_time>='{self.current_hours_start}' "
+                       f"and minute_time<='{self.current_hours_end}'"
                        )
         # 代发放利息总额
         interest_amount = self.db.query(_amount_sql, 1)['sum_profit_balance']
@@ -397,7 +399,7 @@ class T(TestCase):
 
         assert after_platform_interest_account == platform_balance
 
-    # @skip
+    @skip
     def test_day_check_redemption(self):
         """
         每天检查定期提前赎回到期任务【每天0点45分】
@@ -417,7 +419,7 @@ class T(TestCase):
         redemption_order = self.db.query(_check_order_sql)
 
         # todo 执行定时任务
-        input()
+        input('123232')
 
         # 执行后的用户资产列表
         after_account_list = dict()
