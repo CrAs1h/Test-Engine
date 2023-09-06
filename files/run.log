@@ -1,0 +1,55 @@
+2023-09-06 22:33:54:046 10 sec: 4831 operations; 482.33 current ops/sec; est completion in 3 minutes [READ: Count=2485, Max=4061183, Min=4856, Avg=16052.52, 90=10087, 99=73535, 99.9=4038655, 99.99=4061183] [UPDATE: Count=2350, M
+ax=4378623, Min=4880, Avg=21897.81, 90=10527, 99=91967, 99.9=4378623, 99.99=4378623]
+2023-09-06 22:34:04:038 20 sec: 13657 operations; 883.31 current ops/sec; est completion in 2 minutes [READ: Count=4448, Max=823807, Min=4872, Avg=10725.61, 90=11031, 99=77567, 99.9=117951, 99.99=823807] [UPDATE: Count=4378, Max
+=827391, Min=4696, Avg=11936.7, 90=11431, 99=79615, 99.9=825343, 99.99=827391]
+2023-09-06 22:34:14:041 30 sec: 23123 operations; 946.32 current ops/sec; est completion in 1 minute [READ: Count=4603, Max=120127, Min=4944, Avg=10128.99, 90=10935, 99=73407, 99.9=98047, 99.99=120127] [UPDATE: Count=4859, Max=1
+63199, Min=4920, Avg=10979.81, 90=11543, 99=89087, 99.9=155647, 99.99=163199]
+2023-09-06 22:34:24:043 40 sec: 33054 operations; 992.9 current ops/sec; est completion in 1 minute [READ: Count=4972, Max=111103, Min=4832, Avg=9788.01, 90=10511, 99=69951, 99.9=96959, 99.99=111103] [UPDATE: Count=4961, Max=120
+639, Min=4936, Avg=10344.62, 90=10607, 99=77119, 99.9=99903, 99.99=120639]
+2023-09-06 22:34:34:037 50 sec: 43278 operations; 1023.01 current ops/sec; est completion in 1 minute [READ: Count=5140, Max=102527, Min=4856, Avg=9654.43, 90=10471, 99=70143, 99.9=92479, 99.99=94655] [UPDATE: Count=5082, Max=17
+5871, Min=4824, Avg=9890.06, 90=10583, 99=68543, 99.9=93503, 99.99=111039]
+2023-09-06 22:34:44:043 60 sec: 53084 operations; 980.01 current ops/sec; est completion in 54 seconds [READ: Count=4883, Max=102655, Min=4896, Avg=9993.56, 90=10967, 99=76671, 99.9=94527, 99.99=102655] [UPDATE: Count=4923, Max=
+110591, Min=4752, Avg=10319.85, 90=11167, 99=71039, 99.9=96639, 99.99=110591]
+2023-09-06 22:34:54:042 70 sec: 62314 operations; 923.09 current ops/sec; est completion in 43 seconds [READ: Count=4486, Max=134015, Min=4936, Avg=10392.4, 90=11455, 99=74559, 99.9=103999, 99.99=134015] [UPDATE: Count=4748, Max
+=134015, Min=4852, Avg=11327.03, 90=12591, 99=87487, 99.9=125503, 99.99=134015]
+2023-09-06 22:35:04:046 80 sec: 70667 operations; 834.97 current ops/sec; est completion in 34 seconds [READ: Count=4092, Max=129535, Min=4880, Avg=11780.94, 90=13383, 99=90431, 99.9=115071, 99.99=129535] [UPDATE: Count=4257, Ma
+x=129535, Min=5064, Avg=12163.59, 90=13503, 99=92735, 99.9=115007, 99.99=129535]
+2023-09-06 22:35:14:033 90 sec: 78743 operations; 808.65 current ops/sec; est completion in 25 seconds [READ: Count=4040, Max=125055, Min=4916, Avg=11931.83, 90=13399, 99=90111, 99.9=112319, 99.99=125055] [UPDATE: Count=4036, Ma
+x=125119, Min=4912, Avg=12787.65, 90=13807, 99=97151, 99.9=117887, 99.99=125119]
+2023-09-06 22:35:24:032 100 sec: 86764 operations; 802.18 current ops/sec; est completion in 16 seconds [READ: Count=4006, Max=134143, Min=4876, Avg=12344.68, 90=13335, 99=96575, 99.9=113151, 99.99=134143] [UPDATE: Count=4015, M
+ax=134143, Min=4916, Avg=12585.78, 90=13567, 99=104063, 99.9=121023, 99.99=134143]
+2023-09-06 22:35:34:034 110 sec: 95467 operations; 870.13 current ops/sec; est completion in 6 second [READ: Count=4359, Max=127615, Min=4776, Avg=11162.12, 90=11959, 99=88511, 99.9=114687, 99.99=127615] [UPDATE: Count=4352, Max
+=127615, Min=5232, Avg=11796.65, 90=13047, 99=89343, 99.9=119743, 99.99=127615]
+2023-09-06 22:35:40:284 116 sec: 100000 operations; 725.28 current ops/sec; [READ: Count=2265, Max=134015, Min=4988, Avg=11853.78, 90=12927, 99=93567, 99.9=120127, 99.99=134015] [CLEANUP: Count=10, Max=2139, Min=0, Avg=215.3, 90
+=7, 99=2139, 99.9=2139, 99.99=2139] [UPDATE: Count=2260, Max=162175, Min=5272, Avg=12737.72, 90=13527, 99=98047, 99.9=131583, 99.99=162175]
+[OVERALL], RunTime(ms), 116254
+[OVERALL], Throughput(ops/sec), 860.1854559843102
+[TOTAL_GCS_G1_Young_Generation], Count, 11
+[TOTAL_GC_TIME_G1_Young_Generation], Time(ms), 27
+[TOTAL_GC_TIME_%_G1_Young_Generation], Time(%), 0.023225007311576375
+[TOTAL_GCS_G1_Old_Generation], Count, 0
+[TOTAL_GC_TIME_G1_Old_Generation], Time(ms), 0
+[TOTAL_GC_TIME_%_G1_Old_Generation], Time(%), 0.0
+[TOTAL_GCs], Count, 11
+[TOTAL_GC_TIME], Time(ms), 27
+[TOTAL_GC_TIME_%], Time(%), 0.023225007311576375
+[READ], Operations, 49779
+[READ], AverageLatency(us), 11034.772856023625
+[READ], MinLatency(us), 4776
+[READ], MaxLatency(us), 4061183
+[READ], 95thPercentileLatency(us), 21951
+[READ], 99thPercentileLatency(us), 84543
+[READ], Return=OK, 49779
+[CLEANUP], Operations, 10
+[CLEANUP], AverageLatency(us), 215.3
+[CLEANUP], MinLatency(us), 0
+[CLEANUP], MaxLatency(us), 2139
+[CLEANUP], 95thPercentileLatency(us), 2139
+[CLEANUP], 99thPercentileLatency(us), 2139
+[UPDATE], Operations, 50221
+[UPDATE], AverageLatency(us), 11893.141275562017
+[UPDATE], MinLatency(us), 4696
+[UPDATE], MaxLatency(us), 4378623
+[UPDATE], 95thPercentileLatency(us), 26079
+[UPDATE], 99thPercentileLatency(us), 88959
+[UPDATE], Return=OK, 50221

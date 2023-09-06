@@ -1,0 +1,51 @@
+2023-09-06 22:26:48:632 10 sec: 193 operations; 19.29 current ops/sec; est completion in 1 hour 26 minutes [INSERT: Count=193, Max=8110079, Min=8656, Avg=397766.09, 90=235903, 99=7213055, 99.9=8110079, 99.99=8110079]
+2023-09-06 22:26:58:645 20 sec: 1189 operations; 99.47 current ops/sec; est completion in 27 minutes [INSERT: Count=996, Max=9494527, Min=5576, Avg=112493.38, 90=252031, 99=1113087, 99.9=2646015, 99.99=9494527]
+2023-09-06 22:27:08:644 30 sec: 2427 operations; 123.81 current ops/sec; est completion in 20 minutes [INSERT: Count=1238, Max=607743, Min=5316, Avg=80761.37, 90=200831, 99=347135, 99.9=602623, 99.99=607743]
+2023-09-06 22:27:18:638 40 sec: 3834 operations; 140.78 current ops/sec; est completion in 16 minutes [INSERT: Count=1407, Max=608255, Min=5788, Avg=71094.89, 90=198527, 99=407039, 99.9=600063, 99.99=608255]
+2023-09-06 22:27:28:633 50 sec: 6740 operations; 290.75 current ops/sec; est completion in 11 minutes [INSERT: Count=2906, Max=2758655, Min=5016, Avg=34445.51, 90=75583, 99=194431, 99.9=2744319, 99.99=2758655]
+2023-09-06 22:27:38:634 60 sec: 9302 operations; 256.17 current ops/sec; est completion in 9 minutes [INSERT: Count=2562, Max=790015, Min=5072, Avg=39194.55, 90=123391, 99=385023, 99.9=613375, 99.99=790015]
+2023-09-06 22:27:48:640 70 sec: 12408 operations; 310.41 current ops/sec; est completion in 8 minutes [INSERT: Count=3106, Max=1344511, Min=4932, Avg=32165.43, 90=73471, 99=297215, 99.9=1186815, 99.99=1344511]
+2023-09-06 22:27:58:635 80 sec: 16629 operations; 422.31 current ops/sec; est completion in 6 minutes [INSERT: Count=4221, Max=1211391, Min=4932, Avg=23652.35, 90=24655, 99=211583, 99.9=1210367, 99.99=1211391]
+2023-09-06 22:28:08:645 90 sec: 20439 operations; 380.62 current ops/sec; est completion in 5 minutes [INSERT: Count=3810, Max=1663999, Min=4388, Avg=26317.25, 90=60511, 99=305151, 99.9=376575, 99.99=1663999]
+2023-09-06 22:28:18:639 100 sec: 24624 operations; 418.75 current ops/sec; est completion in 5 minutes [INSERT: Count=4185, Max=1382399, Min=4380, Avg=23873.73, 90=40095, 99=215551, 99.9=1377279, 99.99=1382399]
+2023-09-06 22:28:28:632 110 sec: 28959 operations; 433.8 current ops/sec; est completion in 4 minutes [INSERT: Count=4335, Max=894975, Min=4444, Avg=23053.07, 90=37887, 99=250751, 99.9=890367, 99.99=894975]
+2023-09-06 22:28:38:637 120 sec: 33030 operations; 406.9 current ops/sec; est completion in 4 minutes [INSERT: Count=4071, Max=1274879, Min=4002, Avg=23811.47, 90=25567, 99=299519, 99.9=1274879, 99.99=1274879]
+2023-09-06 22:28:48:643 130 sec: 37606 operations; 457.33 current ops/sec; est completion in 3 minutes [INSERT: Count=4576, Max=370687, Min=4112, Avg=22538.8, 90=31471, 99=292095, 99.9=365567, 99.99=370687]
+2023-09-06 22:28:58:630 140 sec: 42391 operations; 479.12 current ops/sec; est completion in 3 minutes [INSERT: Count=4785, Max=861695, Min=4364, Avg=20813.13, 90=14375, 99=265983, 99.9=861695, 99.99=861695]
+2023-09-06 22:29:08:644 150 sec: 47258 operations; 486.02 current ops/sec; est completion in 2 minutes [INSERT: Count=4867, Max=3520511, Min=4820, Avg=20614.8, 90=14911, 99=166143, 99.9=1397759, 99.99=3520511]
+2023-09-06 22:29:18:642 160 sec: 52694 operations; 543.71 current ops/sec; est completion in 2 minutes [INSERT: Count=5436, Max=419071, Min=4104, Avg=18244.21, 90=14519, 99=228095, 99.9=401151, 99.99=405759]
+2023-09-06 22:29:28:630 170 sec: 58626 operations; 593.91 current ops/sec; est completion in 2 minutes [INSERT: Count=5932, Max=1371135, Min=4156, Avg=16948.98, 90=14543, 99=164095, 99.9=528895, 99.99=659967]
+2023-09-06 22:29:38:644 180 sec: 64540 operations; 590.57 current ops/sec; est completion in 1 minute [INSERT: Count=5914, Max=457727, Min=4400, Avg=16949.78, 90=14975, 99=159103, 99.9=452607, 99.99=452607]
+2023-09-06 22:29:48:637 190 sec: 70444 operations; 590.81 current ops/sec; est completion in 1 minute [INSERT: Count=5904, Max=254463, Min=4024, Avg=16909.21, 90=17487, 99=128575, 99.9=250111, 99.99=254463]
+2023-09-06 22:29:58:638 200 sec: 76751 operations; 630.64 current ops/sec; est completion in 1 minute [INSERT: Count=6312, Max=483071, Min=4532, Avg=15851.63, 90=14735, 99=134015, 99.9=287487, 99.99=367615]
+2023-09-06 22:30:08:635 210 sec: 83758 operations; 700.91 current ops/sec; est completion in 41 seconds [INSERT: Count=7002, Max=284159, Min=3736, Avg=14263.17, 90=14415, 99=121663, 99.9=227583, 99.99=278015]
+2023-09-06 22:30:18:633 220 sec: 90206 operations; 644.93 current ops/sec; est completion in 24 seconds [INSERT: Count=6448, Max=274431, Min=4038, Avg=15506.01, 90=14631, 99=133503, 99.9=199551, 99.99=232447]
+2023-09-06 22:30:28:638 230 sec: 97258 operations; 704.85 current ops/sec; est completion in 7 second [INSERT: Count=7052, Max=380415, Min=4196, Avg=14186.62, 90=14575, 99=124927, 99.9=178687, 99.99=292095]
+2023-09-06 22:30:38:640 240 sec: 99967 operations; 270.85 current ops/sec; est completion in 1 second [CLEANUP: Count=9, Max=5, Min=0, Avg=1.44, 90=2, 99=5, 99.9=5, 99.99=5] [INSERT: Count=2709, Max=225791, Min=4440, Avg=19065.9
+6, 90=53567, 99=132095, 99.9=225663, 99.99=225791]
+2023-09-06 22:30:41:296 242 sec: 100000 operations; 12.42 current ops/sec; [CLEANUP: Count=1, Max=1375, Min=1375, Avg=1375, 90=1375, 99=1375, 99.9=1375, 99.99=1375] [INSERT: Count=33, Max=220031, Min=5952, Avg=81273.58, 90=15206
+3, 99=220031, 99.9=220031, 99.99=220031]
+[OVERALL], RunTime(ms), 242667
+[OVERALL], Throughput(ops/sec), 412.08734603386534
+[TOTAL_GCS_G1_Young_Generation], Count, 8
+[TOTAL_GC_TIME_G1_Young_Generation], Time(ms), 20
+[TOTAL_GC_TIME_%_G1_Young_Generation], Time(%), 0.008241746920677306
+[TOTAL_GCS_G1_Old_Generation], Count, 0
+[TOTAL_GC_TIME_G1_Old_Generation], Time(ms), 0
+[TOTAL_GC_TIME_%_G1_Old_Generation], Time(%), 0.0
+[TOTAL_GCs], Count, 8
+[TOTAL_GC_TIME], Time(ms), 20
+[TOTAL_GC_TIME_%], Time(%), 0.008241746920677306
+[CLEANUP], Operations, 10
+[CLEANUP], AverageLatency(us), 138.8
+[CLEANUP], MinLatency(us), 0
+[CLEANUP], MaxLatency(us), 1375
+[CLEANUP], 95thPercentileLatency(us), 1375
+[CLEANUP], 99thPercentileLatency(us), 1375
+[INSERT], Operations, 100000
+[INSERT], AverageLatency(us), 23432.6978
+[INSERT], MinLatency(us), 3736
+[INSERT], MaxLatency(us), 9494527
+[INSERT], 95thPercentileLatency(us), 101311
+[INSERT], 99thPercentileLatency(us), 246015
+[INSERT], Return=OK, 100000
