@@ -166,6 +166,7 @@ class T(TestCase):
         - 断言上面两个表
         - 只判断ACCOUNT 和   platform_account  flexible_minute_log
         - account_transaction 不看
+        - 开发发放收益是统计用户当前小时的和的利息数据  不是按照LOG表一笔一笔发   按照每个用户每小时的求和总数发
         :return:
         """
         # 设置计算精度
@@ -234,7 +235,7 @@ class T(TestCase):
         platform_balance = self.platform_property_interest_account - interest_amount
         assert after_platform_interest_account == platform_balance
 
-    @skip
+    # @skip
     def test_day_flexible_year_p(self):
         """
         每天活期年化率任务
@@ -640,5 +641,6 @@ class T(TestCase):
         platform_balance = self.platform_property_capital_account - sum_principal
         assert after_platform_property_capital_account == platform_balance
 
-    if __name__ == '__main__':
-        main()
+
+if __name__ == '__main__':
+    main()
