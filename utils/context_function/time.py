@@ -162,7 +162,9 @@ class TimeUtils:
 
 
 if __name__ == '__main__':
-    flat_time = TimeUtils().now_time()
-    datetime.now()
-    print(flat_time)
-    print(TimeUtils().calculate_datetime(datetime.now(), minutes=1))
+    # flat_time = TimeUtils().now_time()
+    # datetime.now()
+    # print(flat_time)
+    # print(TimeUtils().calculate_datetime(datetime.now(), minutes=1))
+    t = TimeUtils()
+    print(t.calculate_later_datetime(days=1))

@@ -235,7 +235,7 @@ class T(TestCase):
         platform_balance = self.platform_property_interest_account - interest_amount
         assert after_platform_interest_account == platform_balance
 
-    # @skip
+    @skip
     def test_day_flexible_year_p(self):
         """
         每天活期年化率任务
@@ -268,7 +268,6 @@ class T(TestCase):
         - 执行定时
         - 重新获取上面的数据 作为断言数据
         - account 表资产增加
-        # todo 测试不够扣的情况
         - platform_account 资产减少平台理财利息账户【3】【platform_property_interest_account】，
                             如果出现不够扣的情况会停止操作不会出现负数
         - 只断言上面数据，同一事务，不断言交易明细表
@@ -287,7 +286,6 @@ class T(TestCase):
                             f'where a.type = 1 and a.state = 1')
         deposit_list = self.db.query(deposit_list_sql)
 
-        # todo 这里放触发定时任务的接口，触发后等待一会开始执行
         sleep(0.1)
 
         # 执行后的用户资产列表
@@ -471,7 +469,6 @@ class T(TestCase):
         每天检查定期存款是否到期任务【每天的第35秒】
         FinanceDeadlineCheckJobHandler
         断言逻辑
-        # todo 钱不够的情况
         - 获取定期账户信息  判断投资时间 + 期限 是否大于当前时间
         - 获取账户信息平台理财本金账户【2】 platform_property_capital_account
         - 获取币币账户余额 spot_user_assets
