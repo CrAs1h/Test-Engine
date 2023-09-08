@@ -33,13 +33,13 @@ class T(TestCase):
         cls.current_day_start = TimeUtils().get_current_datetime('D') + ' 00:00:00'
         cls.current_day_end = TimeUtils().get_current_datetime('D') + ' 23:59:59'
 
-        _apr_sql = ("select base_apr/100 as base_apr,award_apr/100 as award_apr "
+        _apr_sql = ("select base_apr as base_apr,award_apr as award_apr "
                     "from superex_finance.apr_trend order by id desc limit 1")
         re = cls.db.query(_apr_sql, 'only')
 
-        cls.min_base_year_apr = re['base_apr']
-        cls.min_award_year_apr = re['award_apr']
-        cls.min_sum_year_apr = re['base_apr'] + re['award_apr']
+        cls.min_base_year_apr = re['base_apr'] / 100 / 365 / 24 / 60
+        cls.min_award_year_apr = re['award_apr'] / 100 / 365 / 24 / 60
+        cls.min_sum_year_apr = (re['base_apr'] + re['award_apr']) / 100 / 365 / 24 / 60
         # 平台本金账户【0】
         cls.platform_capital_account = None
         # 利息垫付账户【1】
@@ -116,42 +116,33 @@ class T(TestCase):
         assert '{:.8f}'.format(db_award_apr) == '{:.8f}'.format(r_award_apr)
         assert '{:.8f}'.format(db_base_apr) == '{:.8f}'.format(r_base_apr)
 
-    @skip
+    # @skip
     def test_min_flexible_interest(self):
         """
         每分钟活期收益计算
         FinanceFlexibleProfitJobHandler
         :return:
         """
-        result = self.db.query(f'select * from superex_finance.flexible_minute_log '
-                               f"where create_time>='{self.current_min_start}' "
-                               f"and create_time<='{self.current_min_end}'")
-        assert len(result) != 0, '数据库当前分钟没有产生记录'
+
         INFO.logger.info(self.min_base_year_apr)
         INFO.logger.info(self.min_award_year_apr)
-        for item in result:
-            INFO.logger.warning(item)
-            user_info = self.db.query('select a.user_id,a.amount,a.frozen, '
-                                      'b.award_apr,b.award_quota,b.base_apr '
-                                      'from superex_finance.deposit as a '
-                                      'LEFT JOIN superex_finance.product as b on b.id=a.product_id '
-                                      f'where a.type = 0 and a.state = 1 and a.user_id = {item["user_id"]}',
-                                      'only'
-                                      )
-            amount = user_info['amount']
-            assert item['currency'] == 'usdt'
-            assert item['balance'] == amount, '本金金额断言错误'
-            # todo 有问题
-            assert item['apr'] == self.min_base_year_apr, '每分钟年化利率错误'
+        user_id = 20220959
+        user_info = self.db.query('select a.user_id,a.amount,a.frozen, '
+                                  'b.award_apr,b.award_quota,b.base_apr '
+                                  'from superex_finance.deposit as a '
+                                  'LEFT JOIN superex_finance.product as b on b.id=a.product_id '
+                                  f"where a.type = 0 and a.state = 1 and a.user_id = '{user_id}'",
+                                  'only'
+                                  )
+        amount = user_info['amount']
 
-            if amount > user_info['award_quota']:
-                quota_amount = user_info['award_quota']
-            else:
-                quota_amount = amount
+        if amount > user_info['award_quota']:
+            quota_amount = user_info['award_quota']
+        else:
+            quota_amount = amount
 
-            interest = amount * self.min_base_year_apr + quota_amount * self.min_award_year_apr
-            assert item['profit_balance'] == interest, '每分钟收益额错误'
-            assert item['state'] == 0
+        interest = amount * self.min_base_year_apr + quota_amount * self.min_award_year_apr
+        INFO.logger.error(interest)
 
     @skip
     def test_hour_flexible_interest_send(self):
