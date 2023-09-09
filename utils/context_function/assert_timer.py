@@ -25,6 +25,8 @@ class T(TestCase):
     def setUpClass(cls):
         cls.db = MysqlDB()
         cls.redis = RedisHandler()
+        cls.yesterday_start = TimeUtils.calculate_later_datetime(days=-1)[:10] + ' 00:00:00'
+        cls.yesterday_end = TimeUtils.calculate_later_datetime(days=-1)[:10] + ' 23:59:59'
         cls.current_min_start = TimeUtils().get_current_datetime('m') + ':00'
         cls.current_min_end = TimeUtils().get_current_datetime('m') + ':59'
 
@@ -99,19 +101,21 @@ class T(TestCase):
             before_bb_account_list[str(account['user_id'])] = account
         T.before_bb_account_list = before_bb_account_list
 
-    @skip
+    # @skip
     def test_min_flexible_year_percent(self):
         """
         FinanceFlexibleAprJobHandler
         每分钟活期年化率任务
         # 依赖 assert_apr.py 这个结果
+        # todo 应该用min_log 当天的平均值
         :return:
         """
+        redis = RedisHandler()
         result = self.db.query('select * from superex_finance.apr_trend ORDER BY id desc LIMIT 1 ', 'only')
         db_base_apr = result['base_apr']
         db_award_apr = result['award_apr']
-        r_base_apr = Decimal(self.redis.get_key('finance:minuteBaseApr'))
-        r_award_apr = Decimal(self.redis.get_key('finance:minuteAwardApr'))
+        r_base_apr = Decimal(str(redis.get_key('finance:minuteBaseApr')))
+        r_award_apr = Decimal(str(redis.get_key('finance:minuteAwardApr')))
         # 校验数据库和REDIS值是否相等
         assert '{:.8f}'.format(db_award_apr) == '{:.8f}'.format(r_award_apr)
         assert '{:.8f}'.format(db_base_apr) == '{:.8f}'.format(r_base_apr)
@@ -135,7 +139,6 @@ class T(TestCase):
                                   'only'
                                   )
         amount = user_info['amount']
-
         if amount > user_info['award_quota']:
             quota_amount = user_info['award_quota']
         else:
@@ -226,7 +229,10 @@ class T(TestCase):
         platform_balance = self.platform_property_interest_account - interest_amount
         assert after_platform_interest_account == platform_balance
 
-    @skip
+    def test_test(self):
+        print(2000 * 3.7 / 100 / 365 / 24 / 60 + 1000 * 9.9999 / 100 / 365 / 24 / 60)
+
+    # @skip
     def test_day_flexible_year_p(self):
         """
         每天活期年化率任务
@@ -237,14 +243,13 @@ class T(TestCase):
         apr_trend_daily
         :return:
         """
-        result = self.db.query(f"select sum(base_apr+award_apr) as sum_apr from superex_finance.apr_trend "
-                               f"where create_time >='{self.current_day_start}' "
-                               f"and create_time<='{self.current_day_end}'", 'only')
-        # todo 需要执行定时
-        input("请执行定时")
+        result = self.db.query(f"select avg(base_apr+award_apr) as avg_apr from superex_finance.apr_trend "
+                               f"where create_time >='{self.yesterday_start}' "
+                               f"and create_time<='{self.yesterday_end}'", 'only')
+
         assert_result = self.db.query(f"select * from superex_finance.apr_trend_daily "
                                       f"where create_time>'{self.current_day_start}'", 'only')
-        assert assert_result['apr'] == result['sum_apr']
+        self.assertEquals(assert_result['apr'], result['avg_apr'])
 
     @skip
     def test_day_deposit_interest(self):

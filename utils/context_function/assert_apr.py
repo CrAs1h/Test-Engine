@@ -11,7 +11,7 @@ from utils.context_function.time import TimeUtils
 
 class Income:
     def __init__(self):
-        self.IS_PRINT_LOG = False
+        self.IS_PRINT_LOG = True
         self.__db = MysqlDB()
         self.__IS = IncomeSql()
         # 小数位数

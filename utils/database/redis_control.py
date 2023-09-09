@@ -69,7 +69,7 @@ class RedisHandler:
         :param name:
         :return:
         """
-        value = self._redis.get(name).decode('utf-8')
+        value = self._redis.get(name).decode('utf-8').replace('"','')
         return value
 
     def set_many(self, *args, **kwargs):
@@ -104,5 +104,6 @@ class RedisHandler:
 if __name__ == '__main__':
     r = RedisHandler()
     # print(r)
-    print(r.get_key('wallet:config:api_key:EOS'))
+    "t".replace('"','')
+    print(type(float(r.get_key('finance:minuteBaseApr').replace('"',''))))
 
