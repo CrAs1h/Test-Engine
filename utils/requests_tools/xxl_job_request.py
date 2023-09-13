@@ -2,7 +2,8 @@
 # Time:     2023/9/13 20:14
 # Author:   Otter.Lin
 # Describe:
-from requests import get, post
+from requests import post
+from utils.logging.log_decorator import INFO
 
 
 class XXLJobRequest:
@@ -23,7 +24,7 @@ class XXLJobRequest:
     def get_job_list(self, job_group: int = 2):
         """
         获取所有理财相关的定时任务
-        :param job_group:
+        :param job_group: 默认为2 理财分组
         :return:
         """
         data = dict()
@@ -35,6 +36,7 @@ class XXLJobRequest:
         try:
             return result['data']
         except KeyError:
+            INFO.logger.error(f"任务执行失败")
             return list()
 
     def trigger(self, job_func: str = None, job_group: int = 2) -> bool:
@@ -51,18 +53,20 @@ class XXLJobRequest:
                     job_id = job_info['id']
 
             if job_id == 0:
+                INFO.logger.error(f"<{job_func}>任务执行失败")
                 return False
 
             data = dict()
             data['id'] = job_id
             result = post(url=self._base_url + self._trigger_url, data=data, headers=self._headers).json()
             if result['code'] == 200:
+                INFO.logger.info(f"<{job_func}>任务执行成功")
                 return True
         except KeyError:
+            INFO.logger.error(f"<{job_func}>任务执行失败")
             return False
 
 
 if __name__ == '__main__':
     x = XXLJobRequest()
-    a = x.trigger('FinanceFlexibleProfitJobHandler')
-    print(a)
+    x.trigger('FinanceFlexibleProfitJobHandler')
