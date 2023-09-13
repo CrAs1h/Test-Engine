@@ -1,6 +1,5 @@
 /logs
 /report
-/test_case
 # 代理抓取的用例文件目录
 /data
 .idea
