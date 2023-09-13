@@ -6,32 +6,42 @@ import pymongo
 
 
 class MongoDB:
-    def __init__(self):
-        self.conn = pymongo.MongoClient('mongodb://root:TS_mongo245@192.168.10.245:27017/ycsb')
-        print(self.conn)
-        self.database = self.conn.get_database('superex_finance')
-        collection = self.database.get_collection('flexibleMinuteLog')
-        print(collection)
 
-    def set_data(self):
+    def __init__(self, collection_name):
+        self._conn = pymongo.MongoClient('mongodb://root:TS_mongo245@192.168.10.245:27017')
+        self._database = self._conn.get_database('superex_finance_test')
+        self._collection = self._database.get_collection(collection_name)
+
+    def get_one(self, **kwargs) -> dict:
+        data = self._collection.find_one(kwargs)
+        return data
+
+    def get_many_data(self, **kwargs):
+        """
+           $lt ：小于
+           $lte：小于等于
+           $gt：大于
+           $gte：大于等于
+           $ne：不等于
+           $in：在范围内
+           $nin：不在范围内
+           """
         pass
+
+    def find(self, table, dic):
+        '''
+        :param table: str 数据库中的集合
+        :param dic: dict 查询条件
+        :return: list 返回查询到记录的列表
+        '''
+        collection = self.db[table]
+        rep = list(collection.find(dic))
+
+    def insert_one(self, dic):
+        self._collection.insert_one(dic)
 
 
 if __name__ == '__main__':
-    m = MongoDB()
-    m.set_data()
-
-    # ycsb run mongodb -threads 1 -P workloads/workloada -p mongodb.url=mongodb://root:TS_mongo245@192.168.10.245:27017/testdata -s >data
-    # mongodb.url=mongodb://root:TS_mongo245@192.168.10.245:27017
-    """
-    1）workloada：读写均衡型，50%/50%，Reads/Writes
-2）workloadb：读多写少型，95%/5%，Reads/Writes
-3）workloadc：只读型，100%，Reads
-4）workloadd：读最近写入记录型，95%/5%，Reads/insert
-5）workloade：扫描小区间型，95%/5%，scan/insert
-6）workloadf：读写入记录均衡型，50%/50%，Reads/insert
-
-    """
-    # ycsb load mongodb -s -P workloads/workloada -p mongodb.url=mongodb://ycsb_user:ycsb_999@192.168.10.245:27017/ycsb -p recordcount=100 -p operationcount=100
-    # db.grantRolesToUser("ycsb_user", [{role: "readWrite", db: "ycsb"}, {role: "dbAdmin", db: "ycsb"}])
-    # db.createUser({user: 'ycsb_user', pwd: 'ycsb_999', roles: [{role: 'dbAdmin', db: 'ycsb'}]})
+    m = MongoDB('flexibleProfitLog')
+    a = m.get_one(userId=20220959, currency='usdt')
+    print(a)
