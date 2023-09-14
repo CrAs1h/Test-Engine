@@ -25,7 +25,7 @@ class TimeUtils:
         return d
 
     @staticmethod
-    def calculate_later_datetime(weeks=0, days=0, hours=0, minutes=0, seconds=0):
+    def calculate_later_datetime(weeks=0, days=0, hours=0, minutes=0, seconds=0) -> str:
         """
         计算未来 的时间
         :param weeks:
@@ -38,6 +38,22 @@ class TimeUtils:
         d = (datetime.now() + timedelta(
             weeks=weeks, days=days, hours=hours, minutes=minutes, seconds=seconds)
              ).strftime("%Y-%m-%d %H:%M:%S")
+        return d
+
+    @staticmethod
+    def calculate_datetime_dt(weeks=0, days=0, hours=0, minutes=0, seconds=0) -> datetime:
+        """
+        计算时间
+        :param weeks:
+        :param days:
+        :param hours:
+        :param minutes:
+        :param seconds:
+        :return:
+        """
+        d = (datetime.now() + timedelta(
+            weeks=weeks, days=days, hours=hours, minutes=minutes, seconds=seconds)
+             )
         return d
 
     @classmethod

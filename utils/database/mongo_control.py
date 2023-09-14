@@ -28,20 +28,14 @@ class MongoDB:
            """
         pass
 
-    def find(self, table, dic):
-        '''
-        :param table: str 数据库中的集合
-        :param dic: dict 查询条件
-        :return: list 返回查询到记录的列表
-        '''
-        collection = self.db[table]
-        rep = list(collection.find(dic))
-
-    def insert_one(self, dic):
+    def insert_one(self, dic: dict):
         self._collection.insert_one(dic)
+
+    def del_many(self, dic: dict):
+        self._collection.delete_many(dic)
 
 
 if __name__ == '__main__':
     m = MongoDB('flexibleProfitLog')
-    a = m.get_one(userId=20220959, currency='usdt')
+    a = m.del_many()
     print(a)
