@@ -84,7 +84,7 @@
 
 ## Mongo压测性能(10线程50%读写10W数据)
 
-> ![avatar](./IMAGES/theads_10_dataa.png)
+> ![avatar](../IMAGES/theads_10_dataa.png)
 
 > [10线程 - 10W数据 载入数据结果](load.log)
 

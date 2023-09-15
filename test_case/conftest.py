@@ -14,6 +14,7 @@ from utils.allure.allure_tools import allure_step, allure_step_no
 from utils.cache_process.cache_control import CacheHandler
 from utils.read_files_tools.yaml_control import GetYamlData
 from utils.other.token_utils import TokenUtils
+
 _data = GetYamlData(ensure_path_sep("\\common\\config.yaml")).get_yaml_data()
 config = Config(**_data)
 
@@ -119,6 +120,7 @@ def pytest_configure(config):
     config.addinivalue_line("markers", '回归测试')
 
 
+# todo 与自定义的测试类冲突需要修改
 @pytest.fixture(scope="function", autouse=True)
 def case_skip(in_data):
     """处理跳过用例"""
