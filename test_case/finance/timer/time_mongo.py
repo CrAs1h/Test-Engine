@@ -7,6 +7,7 @@ from random import randint
 
 from utils.database.mongo_control import MongoDB
 from utils.context_function.time import TimeUtils
+from utils.user.user import get_user_ids
 
 
 class TestMongoData:
@@ -38,6 +39,20 @@ class TestMongoData:
                 }
                 self.md.insert_one(data)
 
+    def flexible_data_one(self):
+        for _ in range(0, 100):
+            for uid in get_user_ids():
+                data = {
+                    'userId': uid,
+                    'currency': 'usdt',
+                    'balance': bson.Decimal128(str(3000)),
+                    'apr': bson.Decimal128('0.00000026'),
+                    'profitBalance': bson.Decimal128(str(0.01)),
+                    'state': 0,
+                    'logTime': TimeUtils().calculate_datetime_dt(hours=-9)
+                }
+                self.md.insert_one(data)
+
     def flexible_today_data(self):
         """
         活期当天的数据
@@ -51,11 +66,11 @@ class TestMongoData:
                 'apr': bson.Decimal128('0.00000026'),
                 'profitBalance': bson.Decimal128('1.0'),
                 'state': 0,
-                'logTime': TimeUtils().calculate_datetime_dt(hours=-1, minutes=randint(-48, 12))
+                'logTime': TimeUtils().calculate_datetime_dt(hours=-1)
             }
             self.md.insert_one(data)
 
 
 if __name__ == '__main__':
     t = TestMongoData()
-    t.flexible_data()
+    t.flexible_data_one()
