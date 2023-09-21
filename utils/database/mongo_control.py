@@ -7,7 +7,7 @@ import pymongo
 
 class MongoDB:
 
-    def __init__(self, collection_name):
+    def __init__(self, collection_name: str = 'flexibleProfitLog'):
         self._conn = pymongo.MongoClient('mongodb://root:TS_mongo245@192.168.10.245:27017')
         self._database = self._conn.get_database('superex_finance_test')
         self._collection = self._database.get_collection(collection_name)

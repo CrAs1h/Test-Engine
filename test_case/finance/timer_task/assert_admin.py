@@ -20,7 +20,7 @@ class T(TestCase):
         from utils.database.mysql_control import MysqlDB
         from utils.database.redis_control import RedisHandler
         from utils.context_function.time import TimeUtils
-        from test_case.finance.timer.assert_apr import Income
+        from test_case.finance.timer_task.assert_apr import Income
         # 小数位数
 
         cls.db = MysqlDB()

@@ -122,3 +122,6 @@ class ModelMongoFinance:
             'logTime': log_time
         }
         self._md.insert_one(data)
+
+    def del_many_user(self, user_id):
+        self._md.del_many({'userId': user_id})

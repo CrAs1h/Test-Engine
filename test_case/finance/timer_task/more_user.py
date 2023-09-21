@@ -2,7 +2,6 @@
 # Time:     2023/9/14 15:05
 # Author:   Otter.Lin
 # Describe:
-import bson
 
 from utils.requests_tools.xxl_job_request import XXLJobRequest
 from utils.database.mysql_control import MysqlDB
@@ -38,9 +37,14 @@ class MoreUser:
                 )
 
     def insert_account_transaction_data(self):
+        """
+        造数据插入交易记录
+        :return:
+        """
         issue_time = self.current_time[:-5] + "00:00"
         for _ in range(0, 10000):
-            self._mf.insert_account_transaction(self.current_time, '20220959', 2, 100, 0.00026, 1, 999, 1, issue_time)
+            self._mf.insert_account_transaction(self.current_time, '20220959', 2, 100,
+                                                0.00026, 1, 999, 1, issue_time)
 
     def flexible_deposit(self):
         """
@@ -55,7 +59,7 @@ class MoreUser:
 
     def redemption_flexed_deposit(self):
         """
-        插入赎回记录
+        插入存款和赎回记录
         :return:
         """
         sql = f"select * from superex_usercenter.user limit 50"
@@ -66,17 +70,10 @@ class MoreUser:
             sql = f"select * from `superex_finance`.`deposit` where user_id={item['id']} order by id desc limit 1"
 
             deposit_id = self._db.query(sql, 'ONLY')['id']
-            insert_sql = (f"INSERT INTO `superex_finance`.`deposit_redemption` (`id`,`create_time`, `update_time`,"
-                          f" `user_id`, `product_id`, `deposit_id`, `type`, `state`, `day_limit`, `currency`,"
-                          f" `amount`, `start_time`, `end_time`, `receive_time`, `purchase_time`) "
-                          f"VALUES ({str('225586019254284' + str(deposit_id))},'2023-09-17 10:32:17',"
-                          f" '2023-09-17 10:32:17',  {item['id']}, 8, {deposit_id},"
-                          f" 1, 0, 7, 'usdt', 100.0000, '2023-09-22 00:00:00', '2023-09-29 00:00:00', "
-                          f"NULL, '2023-09-21 10:31:48');")
-            self._db.execute(insert_sql)
+            self._mf.insert_deposit_redemption('20000000000' + deposit_id, self.current_time, item['id'], 8, deposit_id,
+                                               1, 0, 7, 100, '2023-09-22 00:00:00',
+                                               '2023-09-29 00:00:00', self.current_time)
 
 
 if __name__ == '__main__':
     t = MoreUser()
-    # t.send()
-    t.re_deposit()

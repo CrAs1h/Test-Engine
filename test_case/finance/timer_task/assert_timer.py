@@ -318,13 +318,6 @@ class T(TestCase):
         platform_balance = self.platform_property_interest_account - assert_platform_sum
         assert after_platform_interest_account == platform_balance
 
-    def test_day_data(self):
-        a = 5 * 200 / 100 / 365
-        b = 7 * 300 / 100 / 365
-        c = 9 * 900 / 100 / 365
-        print(a, b, c)
-        print(a + b + c)
-
     @skip
     def test_day_check_no_send_interest(self):
         """
@@ -622,13 +615,7 @@ class T(TestCase):
                 # todo 如果用户有两笔定期同时到期这个断言有问题，无法判断
                 # todo 多了少了都不知道
                 # todo 没做完  这个要在定时之前查询
-                # select a.user_id,b.order_id,a.day_limit,a.amount,a.frozen,c.base_apr as base_apr,c.award_apr,c.award_quota, b.operation,b.create_time
-                # from superex_finance.deposit as a LEFT JOIN (select order_id,operation,create_time from superex_finance.account_transaction where currency='usdt'
-                #                             and create_time>='2023-9-5 00:00:00'
-                #                             and create_time<='2023-9-5 23:59:59') as b on b.order_id = a.deposit_purchase_id
-                #
-                # LEFT JOIN superex_finance.product as c on c.id=a.product_id
-                # where a.type = 1 and a.state = 1 and a.deposit_purchase_id='220616530024673280'
+
                 # todo 查询需要待还的定期
                 # todo 循环判断为空的 增加  账户余额
                 # todo 重新获取新的还款数据
