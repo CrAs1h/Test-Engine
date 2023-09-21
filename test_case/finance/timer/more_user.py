@@ -31,8 +31,14 @@ class MoreUser:
             self._db.execute(sql)
 
     def add_fixed_data(self):
+        """
+        添加活期申购记录
+        :return:
+        """
         sql = f"select * from superex_usercenter.user limit 500"
         for item in self._db.query(sql):
+            if item['id'] in (20220959, 20220113, 20220109, 20220964, 20220143):
+                continue
             sql = (f"INSERT INTO `superex_finance`.`deposit` (`create_time`, `update_time`, `user_id`, `product_id`,"
                    f" `deposit_purchase_id`, `type`, `day_limit`, `state`, `is_renew`, `currency`,"
                    f" `amount`, `frozen`, `start_time`, `end_time`, `redemption_time`, `receive_time`, "
@@ -79,7 +85,48 @@ class MoreUser:
         XXLJobRequest().trigger('FinanceFixedProfitJobHandler')
         XXLJobRequest().trigger('FinanceFlexibleHourSendJobHandler')
 
+    def add_f11ixed_data(self):
+        """
+        添加活期申购记录
+        :return:
+        """
+        sql = f"select * from superex_usercenter.user limit 100"
+        for item in self._db.query(sql):
+            sql = (f"INSERT INTO `superex_finance`.`deposit` (`create_time`, `update_time`, `user_id`, `product_id`,"
+                   f" `deposit_purchase_id`, `type`, `day_limit`, `state`, `is_renew`, `currency`,"
+                   f" `amount`, `frozen`, `start_time`, `end_time`, `redemption_time`, `receive_time`, "
+                   f"`is_pre_redemption`)"
+                   f" VALUES ('2023-09-17 19:53:44', '2023-09-17 19:53:44', {item['id']}, "
+                   f"8, 225586019254284228, 1, 1,"
+                   f" 1, 1, 'usdt', 100.0000, 0.0000, '2023-09-18 00:00:00', '2023-09-21 00:00:00', NULL, NULL, 1)")
+            self._db.execute(sql)
+
+    def re_deposit(self):
+        sql = f"select * from superex_usercenter.user limit 50"
+        for item in self._db.query(sql):
+            sql = (f"INSERT INTO `superex_finance`.`deposit` (`create_time`, `update_time`, `user_id`, `product_id`,"
+                   f" `deposit_purchase_id`, `type`, `day_limit`, `state`, `is_renew`, `currency`,"
+                   f" `amount`, `frozen`, `start_time`, `end_time`, `redemption_time`, `receive_time`, "
+                   f"`is_pre_redemption`)"
+                   f" VALUES ('2023-09-17 19:53:44', '2023-09-17 19:53:44', {item['id']}, "
+                   f"8, 225586019254284228, 1, 1,"
+                   f" 1, 1, 'usdt', 100.0000, 0.0000, '2023-09-18 00:00:00', '2023-09-21 00:00:00', NULL, NULL, 1)")
+            self._db.execute(sql)
+
+            sql = f"select * from `superex_finance`.`deposit` where user_id={item['id']} order by id desc limit 1"
+
+            deposit_id = self._db.query(sql, 'ONLY')['id']
+            insert_sql = (f"INSERT INTO `superex_finance`.`deposit_redemption` (`id`,`create_time`, `update_time`,"
+                          f" `user_id`, `product_id`, `deposit_id`, `type`, `state`, `day_limit`, `currency`,"
+                          f" `amount`, `start_time`, `end_time`, `receive_time`, `purchase_time`) "
+                          f"VALUES ({str('225586019254284' + str(deposit_id))},'2023-09-17 10:32:17',"
+                          f" '2023-09-17 10:32:17',  {item['id']}, 8, {deposit_id},"
+                          f" 1, 0, 7, 'usdt', 100.0000, '2023-09-22 00:00:00', '2023-09-29 00:00:00', "
+                          f"NULL, '2023-09-21 10:31:48');")
+            self._db.execute(insert_sql)
+
 
 if __name__ == '__main__':
     t = MoreUser()
-    t.send()
+    # t.send()
+    t.re_deposit()

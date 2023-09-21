@@ -69,8 +69,28 @@ class TestMongoData:
                 'logTime': TimeUtils().calculate_datetime_dt(hours=-1)
             }
             self.md.insert_one(data)
-
+    def te11st(self):
+        data = {
+            'userId': 20220959,
+            'currency': 'usdt',
+            'balance': bson.Decimal128(str(100)),
+            'apr': bson.Decimal128('0.00000026'),
+            'profitBalance': bson.Decimal128(str(1)),
+            'state': 0,
+            'logTime': TimeUtils().calculate_datetime_dt(days=randint(-3, 0), hours=randint(-12, 12))
+        }
+        self.md.insert_one(data)
 
 if __name__ == '__main__':
     t = TestMongoData()
-    t.flexible_data_one()
+    t.del_data()
+
+
+59    23.02
+13    23.02
+
+964      21 48
+959      21 48
+
+
+

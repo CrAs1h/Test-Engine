@@ -50,7 +50,7 @@ class Income:
         # 第一次计算的活期存款当前分钟的应付奖励利率 = 平台当前分钟的名义息差 * (1 – 公司息差利润比例) / SUM(每单活期存款的已申购的生效额度)
         try:
             first_flexible_min_due_award_rate = platform_min_interest_difference * Decimal((
-                1 - self.platform_interest_difference_percent)) / flexible_effective_limit_sum
+                    1 - self.platform_interest_difference_percent)) / flexible_effective_limit_sum
         except DivisionByZero:
             first_flexible_min_due_award_rate = Decimal('0.0')
         if self.IS_PRINT_LOG: INFO.logger.info(
