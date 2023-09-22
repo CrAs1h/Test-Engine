@@ -13,6 +13,8 @@ def write_case(case_path, page):
         file.write(page)
 
 
+# todo 加入mark 的用法
+# @pytest.mark.square
 def write_testcase_file(*, allure_epic, allure_feature, allure_severity, class_title,
                         func_title, case_path, case_ids, file_name, allure_story):
     """

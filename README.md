@@ -50,6 +50,11 @@
 4. [测试用例缓存介绍](./files/README/Cache.md)
 5. [配置文件介绍](./files/README/Setting.md)
 
+## Pytest 介绍
+
+1. [Pytest基础介绍-1](https://geek-docs.com/python/python-pytest/t_lib_100_pytest_index.html)
+2. [Pytest基础介绍-2](https://zhuanlan.zhihu.com/p/645829263)
+
 ## 框架介绍
 
 ```text

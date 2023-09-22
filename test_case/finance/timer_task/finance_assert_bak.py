@@ -13,12 +13,11 @@ from utils.database.redis_control import RedisHandler
 from utils.context_function.time import TimeUtils
 
 
-class T(TestCase):
+class FinanceAssert(TestCase):
     """
     PYTHON脚本数据用【绿色INFO】
     开发数据库执行数据用【黄色WARING】输出
     断言左侧为【开发数据】，右侧为【脚本计算数据】
-    # todo 关于ACCOUNT表的断言可能有点问题
     """
 
     @classmethod

@@ -99,7 +99,7 @@ class TimeUtils:
             return other_style_time
 
     @classmethod
-    def get_current_datetime(cls, time_type='s'):
+    def get_current_datetime(cls, time_type='s') -> str:
         """
         :param: time_type s:年-月-日 时:分:秒  m:年-月-日 时:分   D:年-月-日  M:年-月 Y:年
         :return: string 类型时间

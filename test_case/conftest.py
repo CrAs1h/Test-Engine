@@ -120,21 +120,25 @@ def pytest_configure(config):
     config.addinivalue_line("markers", '回归测试')
 
 
-# todo 与自定义的测试类冲突需要修改
-@pytest.fixture(scope="function", autouse=True)
-def case_skip(in_data):
-    """处理跳过用例"""
-    in_data = TestCase(**in_data)
-    if ast.literal_eval(cache_regular(str(in_data.is_run))) is False:
-        allure.dynamic.title(in_data.detail)
-        allure_step_no(f"请求URL: {in_data.is_run}")
-        allure_step_no(f"请求方式: {in_data.method}")
-        allure_step("请求头: ", in_data.headers)
-        allure_step("请求数据: ", in_data.data)
-        allure_step("依赖数据: ", in_data.dependence_case_data)
-        allure_step("预期数据: ", in_data.assert_data)
-        pytest.skip()
 
+@pytest.fixture(scope="function", autouse=True)
+def case_skip(in_data=None):
+    """处理跳过用例"""
+    if in_data:
+        in_data = TestCase(**in_data)
+        if ast.literal_eval(cache_regular(str(in_data.is_run))) is False:
+            allure.dynamic.title(in_data.detail)
+            allure_step_no(f"请求URL: {in_data.is_run}")
+            allure_step_no(f"请求方式: {in_data.method}")
+            allure_step("请求头: ", in_data.headers)
+            allure_step("请求数据: ", in_data.data)
+            allure_step("依赖数据: ", in_data.dependence_case_data)
+            allure_step("预期数据: ", in_data.assert_data)
+            pytest.skip()
+    else:
+        # 自定义类
+        # todo 自定义类的写入报告数据
+        pass
 
 def pytest_terminal_summary(terminalreporter):
     """

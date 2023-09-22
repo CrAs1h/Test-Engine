@@ -93,6 +93,28 @@ class ModelFinance:
                       f" NULL, {purchase_time})")
         self._db.execute(insert_sql)
 
+    def delete_product(self, product_id: int):
+        """
+        清理相关测试数据
+        :param product_id:
+        :return:
+        """
+        sql = f"delete from superex_finance.deposit where product_id={product_id}"
+        self._db.execute(sql)
+        sql = f"delete from superex_finance.deposit_purchase where product_id={product_id}"
+        self._db.execute(sql)
+        sql = f"delete from superex_finance.deposit_redemption where product_id={product_id}"
+        self._db.execute(sql)
+        sql = f"delete from superex_finance.product where id={product_id}"
+        self._db.execute(sql)
+        sql = f"delete from superex_finance.product_apr where product_id={product_id}"
+        self._db.execute(sql)
+        sql = f"delete from superex_finance.product_quota where product_id={product_id}"
+        self._db.execute(sql)
+        sql = f"delete from superex_finance.platform_user_profit where product_id={product_id}"
+        self._db.execute(sql)
+        sql = f"delete from superex_finance.account_transaction where product_id={product_id}"
+        self._db.execute(sql)
 
 class ModelMongoFinance:
 
@@ -125,3 +147,8 @@ class ModelMongoFinance:
 
     def del_many_user(self, user_id):
         self._md.del_many({'userId': user_id})
+
+
+if __name__ == '__main__':
+    t= ModelFinance()
+    t.delete_product(13)
