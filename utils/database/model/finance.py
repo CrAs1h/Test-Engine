@@ -116,6 +116,9 @@ class ModelFinance:
         sql = f"delete from superex_finance.account_transaction where product_id={product_id}"
         self._db.execute(sql)
 
+    def get_award_apr(self):
+        return self._db.query('select * from superex_finance.apr_trend ORDER BY id desc LIMIT 1 ', 'only')
+
 class ModelMongoFinance:
 
     def __init__(self):
@@ -151,4 +154,5 @@ class ModelMongoFinance:
 
 if __name__ == '__main__':
     t= ModelFinance()
-    t.delete_product(13)
+    mm = ModelMongoFinance()
+    mm.del_many_user(20220619)

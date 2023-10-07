@@ -10,6 +10,7 @@ import pytest
 from utils.database.redis_control import RedisHandler
 from utils.database.model.finance_init_project import InitProject
 from utils.database.model.finance import ModelFinance, ModelMongoFinance
+from utils.requests_tools.xxl_job_request import XXLJobRequest
 
 
 @allure.epic("理財")
@@ -19,6 +20,8 @@ class TestFinanceTimer:
     init_project = InitProject()
     mf = ModelFinance()
     r = RedisHandler()
+    xxl = XXLJobRequest()
+
     @classmethod
     def setup_class(cls):
         cls.init_project.run_init()
@@ -37,7 +40,8 @@ class TestFinanceTimer:
         :return:
         """
         redis = RedisHandler()
-        result = self.db.query('select * from superex_finance.apr_trend ORDER BY id desc LIMIT 1 ', 'only')
+        result = self.mf.get_award_apr()
+
         db_base_apr = result['base_apr']
         db_award_apr = result['award_apr']
         r_base_apr = Decimal(str(redis.get_key('finance:minuteBaseApr')))

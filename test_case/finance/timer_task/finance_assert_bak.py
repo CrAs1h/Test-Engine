@@ -142,7 +142,6 @@ class FinanceAssert(TestCase):
             quota_amount = user_info['award_quota']
         else:
             quota_amount = amount
-
         interest = amount * self.min_base_year_apr + quota_amount * self.min_award_year_apr
         INFO.logger.error(interest)
 

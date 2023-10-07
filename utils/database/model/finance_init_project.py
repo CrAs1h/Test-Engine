@@ -18,7 +18,8 @@ class InitProject:
         self.user_list = get_user_ids()
         self.current_time = self._t.get_current_datetime('s')
         # 初始化的项目 ID
-        self.product_id = None
+        self.flexed_product_id = None
+        self.flexible_product_id = None
 
     def init_user_account(self, amount: float = 1000):
         """
@@ -64,12 +65,55 @@ class InitProject:
                f"1000000.0000, 0.0000, 1.0000, 1, 1, '{self.current_time}', NULL)")
         self._db.execute(sql)
         sql = "select * from `superex_finance`.`product` order by id desc limit 1"
-        self.product_id = self._db.query(sql)[0]['id']
+        self.flexed_product_id = self._db.query(sql)[0]['id']
         for _i in range(0, 10):
             sql = (f"INSERT INTO `superex_finance`.`product_quota` (`create_time`, `update_time`, `level`, `quota`,"
                    f" `product_id`) "
-                   f"VALUES ('{self.current_time}', '{self.current_time}', {_i}, 100000.0000, {self.product_id})")
+                   f"VALUES ('{self.current_time}', '{self.current_time}', {_i}, 100000.0000, {self.flexed_product_id})")
             self._db.execute(sql)
+
+    def init_flexible_product(self):
+        """
+        初始化一个活期项目
+        :return:
+        """
+        sql = f"select count(*) as sum from `superex_finance`.product where type=0 and state=1"
+        flexible_sum = self._db.query(sql)[0]['sum']
+        if flexible_sum == 1:
+            # 更新数据
+            # 插入自定义数据
+            sql = (f"INSERT INTO `superex_finance`.`product` (`create_time`, `update_time`, `type`, `currency`,"
+                   f" `day_limit`, `base_apr`, `award_apr`, `award_quota`, `amount_quota`, `subscribe_amount`, "
+                   f"`low_amount`, `is_pre_redemption`, `state`, `start_time`, `end_time`) "
+                   f"VALUES ('{self.current_time}','{self.current_time}', 0, 'usdt', 0, 2.0, 7.0000, 1000.0000, "
+                   f"1000000.0000, 0.0000, 1.0000, 1, 1, '{self.current_time}', NULL)")
+            self._db.execute(sql)
+            sql = "select * from `superex_finance`.`product` order by id desc limit 1"
+            self.flexible_product_id = self._db.query(sql)[0]['id']
+            for _i in range(0, 10):
+                sql = (f"INSERT INTO `superex_finance`.`product_quota` (`create_time`, `update_time`, `level`, `quota`,"
+                       f" `product_id`) "
+                       f"VALUES ('{self.current_time}', '{self.current_time}', {_i}, 100000.0000,"
+                       f" {self.flexible_product_id})")
+                self._db.execute(sql)
+        elif flexible_sum == 0:
+            # 插入自定义数据
+            sql = (f"INSERT INTO `superex_finance`.`product` (`create_time`, `update_time`, `type`, `currency`,"
+                   f" `day_limit`, `base_apr`, `award_apr`, `award_quota`, `amount_quota`, `subscribe_amount`, "
+                   f"`low_amount`, `is_pre_redemption`, `state`, `start_time`, `end_time`) "
+                   f"VALUES ('{self.current_time}','{self.current_time}', 0, 'usdt', 0, 2.0, 7.0000, 1000.0000, "
+                   f"1000000.0000, 0.0000, 1.0000, 1, 1, '{self.current_time}', NULL)")
+            self._db.execute(sql)
+            sql = "select * from `superex_finance`.`product` order by id desc limit 1"
+            self.flexible_product_id = self._db.query(sql)[0]['id']
+            for _i in range(0, 10):
+                sql = (f"INSERT INTO `superex_finance`.`product_quota` (`create_time`, `update_time`, `level`, `quota`,"
+                       f" `product_id`) "
+                       f"VALUES ('{self.current_time}', '{self.current_time}', {_i}, 100000.0000,"
+                       f" {self.flexible_product_id})")
+                self._db.execute(sql)
+        else:
+            raise ValueError('当前存在多个活期项目')
 
     def run_init(self):
         self.init_user_account(0)
