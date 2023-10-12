@@ -119,6 +119,7 @@ class ModelFinance:
     def get_award_apr(self):
         return self._db.query('select * from superex_finance.apr_trend ORDER BY id desc LIMIT 1 ', 'only')
 
+
 class ModelMongoFinance:
 
     def __init__(self):
@@ -153,6 +154,6 @@ class ModelMongoFinance:
 
 
 if __name__ == '__main__':
-    t= ModelFinance()
+    t = ModelFinance()
     mm = ModelMongoFinance()
     mm.del_many_user(20220619)

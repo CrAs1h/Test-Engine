@@ -16,31 +16,27 @@ real_time_update_test_cases: True
 excel_report: False
 
 # 数据库相关配置
-#测试
+# 测试
 #mysql_db:
-#  # 数据库开关
 #  switch: True
-#  host: 192.168.10.78
-#  #  root:TS_mysql78 superex:TS_superex78
+#  host: 192.168.10.251
 #  user: superex
-#  password: TS_superex78
+#  password: TS_superex251
 #  port: 3306
-mysql_db:
-  # 数据库开关
-  switch: True
-  host: 192.168.10.251
-  #  root:TS_mysql78 superex:TS_superex78
-  user: superex
-  password: TS_superex251
-  port: 3306
-#开发
+# 开发
 #mysql_db:
-#   数据库开关
 #  switch: True
 #  host: 192.168.10.79
 #  user: dev_nova
 #  password: TSmysql123
 #  port: 3336
+# 开发 2
+mysql_db:
+  switch: True
+  host: 192.168.10.245
+  user: superex
+  password: TS_superex245
+  port: 3306
 
 redis_db:
   host: 192.168.10.78

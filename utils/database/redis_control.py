@@ -69,7 +69,18 @@ class RedisHandler:
         :param name:
         :return:
         """
-        value = self._redis.get(name).decode('utf-8').replace('"','')
+        value = self._redis.get(name).decode('utf-8').replace('"', '')
+        return value
+
+    def get_hget(self, name: Any, key: str):
+        """
+        https://www.dbs724.com/317134.html
+        map 读取
+        :param name:
+        :param key:
+        :return:
+        """
+        value = self._redis.hget(name, key).decode('utf-8')
         return value
 
     def set_many(self, *args, **kwargs):
@@ -104,6 +115,9 @@ class RedisHandler:
 if __name__ == '__main__':
     r = RedisHandler()
     # print(r)
-    "t".replace('"','')
-    print(type(float(r.get_key('finance:minuteBaseApr').replace('"',''))))
-
+    # "t".replace('"', '')
+    # print(type(float(r.get_key('finance:minuteBaseApr').replace('"', ''))))
+    # print(r.get_key('spot:new:price'))
+    a = eval(r.get_hget('spot:new:price', "ltc_usdt"))
+    print(type(a))
+    print(a)
