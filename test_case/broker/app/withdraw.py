@@ -73,30 +73,30 @@ class TestWithdraw:
         STEP3 分个断言【返佣系统】资产
         """
 
-        # # 代理商表的上级断言
-        # for _account in self._broker_up_account:
-        #     withdraw_sum = _account['withdrawal'] + _account['settled']
-        #     _t = self._mbw.assert_user_assets(self._user_id, 1, self._withdraw_type, _account['currency'],
-        #                                       _account['pending'], 0, withdraw_sum, _account['total'])
-        #     assert _t
-        # # 代理商表的下级断言
-        # for _account in self._broker_down_account:
-        #     withdraw_sum = _account['withdrawal'] + _account['settled']
-        #     _t = self._mbw.assert_user_assets(self._user_id, 2, self._withdraw_type, _account['currency'],
-        #                                       _account['pending'], 0, withdraw_sum, _account['total'])
-        #     assert _t
-        # # 查柜表的上级断言
-        # for _account in self._normal_up_account:
-        #     withdraw_sum = _account['withdrawal'] + _account['settled']
-        #     _t = self._mbw.assert_normal_user_assets(self._user_id, 1, self._withdraw_type, _account['currency'],
-        #                                              _account['pending'], 0, withdraw_sum, _account['total'])
-        #     assert _t
-        # # 常规表的下级断言
-        # for _account in self._normal_down_account:
-        #     withdraw_sum = _account['withdrawal'] + _account['settled']
-        #     _t = self._mbw.assert_normal_user_assets(self._user_id, 2, self._withdraw_type, _account['currency'],
-        #                                              _account['pending'], 0, withdraw_sum, _account['total'])
-        #     assert _t
+        # 代理商表的上级断言
+        for _account in self._broker_up_account:
+            withdraw_sum = _account['withdrawal'] + _account['settled']
+            _t = self._mbw.assert_user_assets(self._user_id, 1, self._withdraw_type, _account['currency'],
+                                              _account['pending'], 0, withdraw_sum, _account['total'])
+            assert _t
+        # 代理商表的下级断言
+        for _account in self._broker_down_account:
+            withdraw_sum = _account['withdrawal'] + _account['settled']
+            _t = self._mbw.assert_user_assets(self._user_id, 2, self._withdraw_type, _account['currency'],
+                                              _account['pending'], 0, withdraw_sum, _account['total'])
+            assert _t
+        # 查柜表的上级断言
+        for _account in self._normal_up_account:
+            withdraw_sum = _account['withdrawal'] + _account['settled']
+            _t = self._mbw.assert_normal_user_assets(self._user_id, 1, self._withdraw_type, _account['currency'],
+                                                     _account['pending'], 0, withdraw_sum, _account['total'])
+            assert _t
+        # 常规表的下级断言
+        for _account in self._normal_down_account:
+            withdraw_sum = _account['withdrawal'] + _account['settled']
+            _t = self._mbw.assert_normal_user_assets(self._user_id, 2, self._withdraw_type, _account['currency'],
+                                                     _account['pending'], 0, withdraw_sum, _account['total'])
+            assert _t
 
         # todo 让开发确定下 user_type rebate_type 用法
         # todo 折 U 也可以弄了
