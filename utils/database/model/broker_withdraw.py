@@ -35,7 +35,7 @@ class ModelBrokerWithDrawInit:
                f"`settled` ='{settled}' , `withdrawal` ={withdrawal},`total` = {total} WHERE `user_id` = {user_id}")
         self._db.execute(sql)
 
-    def user_assets(self, user_id, user_type, trade_type, currency, pending, settled, withdrawal, total):
+    def update_user_assets(self, user_id, user_type, trade_type, currency, pending, settled, withdrawal, total):
         """
         :param user_id:
         :param user_type:
@@ -53,26 +53,6 @@ class ModelBrokerWithDrawInit:
                f"WHERE `user_id` = {user_id} and user_type = {user_type} and trade_type={trade_type} and "
                f"currency='{currency}'")
         return self._db.execute(sql)
-
-    def get_user_assets(self,symbol:str, user_id, user_type, trade_type, currency, pending, settled, withdrawal, total):
-        """
-        获取用户各个币种的资产，如果有没产生币种的资产则为 0
-        :param symbol:
-        :param user_id:
-        :param user_type:
-        :param trade_type:
-        :param currency:
-        :param pending:
-        :param settled:
-        :param withdrawal:
-        :param total:
-        :return:
-        """
-        # 可能涉及的资产
-        symbol_list = symbol.split('_').append('et')
-
-        for symbol in symbol_list:
-            self.user_assets()
 
     def init_normal_user_assets(self, user_id, settled: str = "0.00"):
         """
@@ -206,5 +186,3 @@ if __name__ == '__main__':
     t = ModelBrokerWithDrawInit()
     # t.init_normal_user_assets('20220958', '2.00')
     # t.init_user_assets('20220958', '2.00')
-    a = t.get_user_assets('usdt_btc','20220958',1,2,'usdt','0.0','0.0','0.0','0.0')
-    print(a)

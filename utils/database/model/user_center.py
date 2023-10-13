@@ -18,3 +18,12 @@ class ModelUserCenter:
         sql = f"select * from superex_usercenter.user limit {limit}"
         result = self._db.query(sql)
         return result
+
+    def get_user_info(self, user_id):
+        """
+        :param user_id:
+        :return:
+        """
+        sql = f"select * from superex_usercenter.user where id ={user_id}"
+        result = self._db.query(sql)
+        return result

@@ -60,7 +60,30 @@ class ModelBroker:
         return self._db.query(sql)
 
     def get_user_invitation_record(self, user_id):
+        """
+        通过上级id 查询所有邀请记录
+        :param user_id:
+        :return:
+        """
         sql = f"select * from `superex_broker`.user_invitation_record where user_id ={user_id} "
+        return self._db.query(sql)
+
+    def get_user_invitation_record_invitee(self, invitee_id):
+        """
+        通过下级ID查看上级用户
+        :param invitee_id:
+        :return:
+        """
+        sql = f"select * from `superex_broker`.user_invitation_record where invitee_id ={invitee_id} "
+        return self._db.query(sql)
+
+    def get_user_invitation_id(self, invitation_id):
+        """
+        通过邀请码ID 获取信息
+        :param invitation_id:
+        :return:
+        """
+        sql = f"select * from `superex_broker`.user_invitation where id = {invitation_id}"
         return self._db.query(sql)
 
 
