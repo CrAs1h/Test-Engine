@@ -49,7 +49,7 @@ class MysqlDB:
             except AttributeError as error:
                 ERROR.logger.error("数据库连接失败，失败原因 %s", error)
 
-        def query(self, sql, state="all"):
+        def query(self, sql, state="all",is_print=True):
             """
                 查询
                 :param sql:
@@ -57,7 +57,8 @@ class MysqlDB:
                 :return:
                 """
             try:
-                INFO.logger.info('执行SQL:  ' + sql)
+                if is_print:
+                    INFO.logger.info('执行SQL:  ' + sql)
                 self.cur.execute(sql)
 
                 if state == "all":

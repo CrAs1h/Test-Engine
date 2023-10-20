@@ -32,7 +32,7 @@ class TestWithdraw:
 
     @classmethod
     def setup_class(cls):
-        cls._user_id = 20220958
+        cls._user_id = 20221044
         # 1，合约；2，现货
         cls._withdraw_type = 2
 
@@ -50,6 +50,7 @@ class TestWithdraw:
         如果出现相同的币种，提现记录会合并
         :return:
         """
+
         """
         STEP1 数据存根
         """
@@ -68,6 +69,7 @@ class TestWithdraw:
         STEP2 执行提现
         """
 
+        t = input(1)
         # todo 执行提现操作
         """
         STEP3 分个断言【返佣系统】资产

@@ -2,9 +2,13 @@
 # Time:     2023/10/12 9:41
 # Author:   Otter.Lin
 # Describe:
+from time import sleep
 from decimal import Decimal
 
+from json import dumps
+from requests import post
 import allure
+import pytest
 
 from utils.database.model.spot import ModelSpot
 from utils.database.model.trade import ModelTrade
@@ -12,8 +16,8 @@ from utils.database.model.broker_rebate import ModelBrokerRebate
 from utils.database.model.broker import ModelBroker
 from utils.database.model.user_center import ModelUserCenter
 from utils.database.model.broker_withdraw import ModelBrokerWithDraw
-
 from utils.logging.log_decorator import INFO
+from utils.database.redis_control import RedisHandler
 
 
 @allure.epic("APP")
@@ -26,23 +30,28 @@ class TestRebate:
     _mbs = ModelSpot()
     _muc = ModelUserCenter()
     _mbw = ModelBrokerWithDraw()
+    r = RedisHandler()
+
+    base_url = 'http://192.168.10.215:51035'
+    headers = {'Content-Type': 'application/json'}
 
     user_id = None
     order_list = list()
+    # 确定返佣系统，是代理商还是常规返佣
     rebate_system = None
 
     @classmethod
     def setup_class(cls):
         # 这是交易者的ID ,即下级
-        cls.lower_user_id = 20220997
+        cls.lower_user_id = 20221047
+        # cls.lower_user_id = 20221044
         # 1，合约；2，现货
         cls.trade_type = 2
-        cls.order_id = 332188213397422080
+        cls.order_id = 334412857093390336
+        # cls.order_id = 335065952861294592
+        # cls.order_id = 335091641132384256
 
-    def setup_method(self):
-        pass
-
-    @allure.story("现货返佣断言")
+    @allure.story("返佣断言")
     def test_rebate(self):
         """
         只用把买卖的类型都测，单次只测一方，也就是两个类型的消息
@@ -51,21 +60,28 @@ class TestRebate:
         step: 获取用户代理系统和常规返佣的资产
         step: 获取用户邀请码比例
         step: 判断上级是否开启合约交易
+        step: 确定返佣返现金额，断言用户资产
+        todo 没有断言累计收益
+        todo 没有断言报表
         :return:
         """
         # 获取订单信息
-        TestRebate.order_list = self._mt.get_spot_order_record(self.lower_user_id, self.order_id)
+        if self.trade_type == 2:
+            TestRebate.order_list = self._mt.get_spot_order_record(self.lower_user_id, self.order_id)
+        else:
+            TestRebate.order_list = self._mt.get_swap_front_order_record(self.lower_user_id, self.order_id)
         # 获取交易对
         symbol = self.order_list[0]['symbol']
         # 获取邀请关系
         invite_log = self._mb.get_user_invitation_record_invitee(self.lower_user_id)
-        if len(invite_log) == 0:
-            raise ValueError('该用户没有上级')
+        if not invite_log[0]['status']:
+            # invitation_id = invite_log[0]['invitation_id']
+            raise ValueError('该用户被系统关闭了返佣开关）')
         elif len(invite_log) == 1:
             # 邀請碼ID
             invitation_id = invite_log[0]['invitation_id']
             # 返佣系統 1 常规，2 代理商
-            if bool(invite_log[0]['channel_id']):
+            if invite_log[0]['channel_id'] == 0 or invite_log[0]['channel_id'] is None:
                 TestRebate.rebate_system = 1
             else:
                 TestRebate.rebate_system = 2
@@ -76,6 +92,13 @@ class TestRebate:
         invite_info = self._mb.get_user_invitation_id(invitation_id)
         # 上级用户ID
         upper_user_id = invite_info[0]['user_id']
+
+        broker_info = self._mb.get_broker(upper_user_id)
+        if len(broker_info) == 1:
+            # 是代理商，判断下代理商的状态
+            if broker_info[0]['status'] == 0:
+                pass
+
         if self.trade_type == 1:
             upper_ratio = invite_info[0]['swap_inviter_ratio']
             lower_ratio = invite_info[0]['swap_invitee_ratio']
@@ -83,69 +106,84 @@ class TestRebate:
             upper_ratio = invite_info[0]['spot_inviter_ratio']
             lower_ratio = invite_info[0]['spot_invitee_ratio']
 
-        # 获取上级的合约开关
-        is_swap_opened = bool(self._muc.get_user_info(upper_user_id)[0]['is_swap_opened'])
+        # 获取上级的合约开关 (暂时不用)
+        # is_swap_opened = bool(self._muc.get_user_info(upper_user_id)[0]['is_swap_opened'])
 
+        # 计算最终操作对应币种的值
+        calculate_result = self.calculate(self.order_list, upper_ratio, lower_ratio)
+
+        # 交易额
+        transaction_amount = calculate_result[2]
+        INFO.logger.error(f"交易累计额：{transaction_amount}")
+
+        INFO.logger.warning(f"当前系统为：{self.rebate_system}")
         if self.rebate_system == 1:
-            # 代理商系统
-            upper_account = self._mbr.get_normal_user_assets_symbol(symbol, self.lower_user_id, 1, self.trade_type)
+            # 常规
+            # 获取用户资产
+            upper_account = self._mbr.get_normal_user_assets_symbol(symbol, upper_user_id, 1, self.trade_type)
             lower_account = self._mbr.get_normal_user_assets_symbol(symbol, self.lower_user_id, 2, self.trade_type)
-
-            if is_swap_opened:
-                # 开
-                for order in self.order_list:
-                    print(order)
-            else:
-                # 关
-                zero_data = self.zero_data(upper_account)
-                # 这边只断言一个资产不断言其他东西
-                self.assert_account(upper_user_id, 1, upper_account, zero_data)
+            # 執行隊列
+            self.send_mq()
+            # 断言上级资产
+            upper_execute_data = calculate_result[0]
+            self.assert_account(upper_user_id, 1, upper_account, upper_execute_data)
+            # 断言下级资产
+            lower_execute_data = calculate_result[1]
+            self.assert_account(self.lower_user_id, 2, lower_account, lower_execute_data)
 
         else:
-
-            # 常规返佣系统
-            upper_account = self._mbr.get_user_assets_symbol(symbol, self.lower_user_id, 1, self.trade_type)
+            # 代理商返佣系统
+            # 获取用户资产
+            upper_account = self._mbr.get_user_assets_symbol(symbol, upper_user_id, 1, self.trade_type)
             lower_account = self._mbr.get_user_assets_symbol(symbol, self.lower_user_id, 2, self.trade_type)
-
-            if is_swap_opened:
-                # 开
-                calculate_result = self.calculate(self.order_list, upper_ratio, lower_ratio)
-                upper_execute_data = calculate_result[0]
-                lower_execute_data = calculate_result[1]
-                self.assert_account(upper_user_id, 1, upper_account, upper_execute_data)
-                self.assert_account(lower_account, 2, lower_account, lower_execute_data)
-            else:
-                # 关
-                zero_data = self.zero_data(upper_account)
-                # 这边只断言一个资产不断言其他东西
-                self.assert_account(upper_user_id, 1, upper_account, zero_data)
+            # 執行隊列
+            self.send_mq()
+            # 断言上级资产
+            upper_execute_data = calculate_result[0]
+            self.assert_account(upper_user_id, 1, upper_account, upper_execute_data)
+            # 断言下级资产
+            lower_execute_data = calculate_result[1]
+            self.assert_account(self.lower_user_id, 2, lower_account, lower_execute_data)
 
     def assert_account(self, user_id, user_type, original_data: dict, operating_amount):
         """
-        断言资产
+        断言资产，（通用）
         :param user_id:
         :param user_type:
         :param original_data:
         :param operating_amount:
         :return:
         """
+        INFO.logger.warning(original_data)
+        INFO.logger.warning(operating_amount)
         # 返佣系統 1 常规，2 代理商
+
         if self.rebate_system == 1:
             for currency, account in original_data.items():
-                pending = account['pending'] + operating_amount['currency']['pending']
-                settled = account['settled']
-                withdrawal = account['pending']
-                total = account['total'] + operating_amount['currency']['total']
-                assert self._mbw.assert_user_assets(user_id, user_type, self.trade_type, currency, pending, settled,
-                                                    withdrawal, total)
+                if operating_amount.__contains__(currency):
+                    rebate_amount = operating_amount[currency]
+                    pending = account['pending'] + rebate_amount
+                    settled = account['settled']
+                    withdrawal = account['withdrawal']
+                    total = account['total'] + rebate_amount
+                    assert self._mbw.assert_normal_user_assets(user_id, user_type, self.trade_type, currency, pending,
+                                                               settled, withdrawal, total)
+                else:
+                    # 暂时不判零
+                    pass
         else:
             for currency, account in original_data.items():
-                pending = account['pending'] + operating_amount['currency']['pending']
-                settled = account['settled']
-                withdrawal = account['pending']
-                total = account['total'] + operating_amount['currency']['total']
-                assert self._mbw.assert_normal_user_assets(user_id, user_type, self.trade_type, currency, pending,
-                                                           settled, withdrawal, total)
+                if operating_amount.__contains__(currency):
+                    rebate_amount = operating_amount[currency]
+                    pending = account['pending'] + rebate_amount
+                    settled = account['settled']
+                    withdrawal = account['withdrawal']
+                    total = account['total'] + rebate_amount
+                    assert self._mbw.assert_user_assets(user_id, user_type, self.trade_type, currency, pending,
+                                                        settled, withdrawal, total)
+                else:
+                    # 暂时不判零
+                    pass
 
     @staticmethod
     def zero_data(account) -> dict:
@@ -156,17 +194,12 @@ class TestRebate:
         """
         zero_account = dict()
         for currency, account in account.items():
-            t = dict()
-            t['pending'] = Decimal('0.0')
-            t['settled'] = Decimal('0.0')
-            t['withdrawal'] = Decimal('0.0')
-            t['total'] = Decimal('0.0')
-            zero_account[currency] = t
+            zero_account[currency] = Decimal('0.0')
         return zero_account
 
-    @staticmethod
-    def calculate(order_list: list, upper_ratio, lower_ratio):
+    def calculate(self, order_list: list, upper_ratio, lower_ratio):
         """
+        获取每个币种最终的操作金额
         :param order_list:
         :param upper_ratio:
         :param lower_ratio:
@@ -174,21 +207,96 @@ class TestRebate:
         """
         upper_execute_data = dict()
         lower_execute_data = dict()
+        transaction_amount = Decimal('0')
         for order in order_list:
-            if dict(upper_execute_data).__contains__('currency'):
-                upper_money = order['fee'] * upper_ratio + upper_execute_data[order['currency']]
+            # 计算佣金
+            if dict(upper_execute_data).__contains__(order['fee_currency']):
+                upper_money = order['fee'] * upper_ratio * -1 / 100 + upper_execute_data[order['fee_currency']]
             else:
-                upper_money = order['fee'] * upper_ratio
+                upper_money = order['fee'] * upper_ratio * -1 / 100
             upper_execute_data[order['fee_currency']] = upper_money
 
-            if dict(upper_execute_data).__contains__('currency'):
-                lower_money = order['fee'] * lower_ratio + lower_execute_data[order['currency']]
+            if dict(lower_execute_data).__contains__(order['fee_currency']):
+                lower_money = order['fee'] * lower_ratio * -1 / 100 + lower_execute_data[order['fee_currency']]
             else:
-                lower_money = order['fee'] * lower_ratio
+                lower_money = order['fee'] * lower_ratio * -1 / 100
             lower_execute_data[order['fee_currency']] = lower_money
 
-        return upper_execute_data, lower_execute_data
+            # 计算交易额
+            if self.trade_type == 1:
+                # 合约
+                size = self._mt.get_swap_front_config(order['symbol'])
+                transaction_amount += size * order['trade_volume']
+            else:
+                # 现货
+                if order['fee_currency'] != 'usdt':
+                    # 去 redis 拿当前现价
+                    coin_price = eval(self.r.get_hget('spot:new:price', order['fee_currency'] + '_usdt'))['price']
+                    transaction_amount += order['total'] * Decimal(str(coin_price))
+                else:
+                    # USDT 直接累计
+                    transaction_amount += order['trade_number']
+        return upper_execute_data, lower_execute_data, transaction_amount
+
+    def send_mq(self):
+        """
+        模拟队列发送请求
+        :return:
+        """
+        data = list()
+        if self.trade_type == 1:
+            for item in self.order_list:
+                one = dict()
+                one['id'] = item['id']
+                one['userId'] = item['user_id']
+                one['orderId'] = item['order_id']
+                one['orderOppositeId'] = item['order_opposite_id']
+                one['symbol'] = item['symbol']
+                # 成交记录类型: 1=买单 2=卖单
+                one['tradeType'] = item['trade_type']
+                one['tradePrice'] = str(item['trade_price'])
+                one['tradeVolume'] = str(item['trade_volume'])
+                one['profit'] = str(item['profit'])
+                one['fee'] = str(item['fee'])
+                one['feeCurrency'] = item['fee_currency']
+                # 流动性方向,1:taker;2:maker
+                one['role'] = item['role']
+                data.append(one)
+            # 发送请求
+            INFO.logger.warning(data)
+            result = post(url=self.base_url + '/v3/public/mq-order-test', data=dumps(data), headers=self.headers)
+            INFO.logger.warning(result.json())
+
+        else:
+            for item in self.order_list:
+                one = dict()
+                one['id'] = item['id']
+                one['userId'] = item['user_id']
+                one['orderId'] = item['order_id']
+                one['orderOppositeId'] = item['order_opposite_id']
+                one['symbol'] = item['symbol']
+                one['tradeType'] = item['trade_type']
+                one['tradeNumber'] = str(item['trade_number'])
+                one['price'] = str(item['price'])
+                one['total'] = str(item['total'])
+                one['totalCurrency'] = item['total_currency']
+                one['fee'] = str(item['fee'])
+                one['feeCurrency'] = item['fee_currency']
+                one['role'] = item['role']
+                data.append(one)
+            # 发送请求
+            INFO.logger.warning(data)
+            result = post(url=self.base_url + '/v3/public/spot-mq-order-test', data=dumps(data), headers=self.headers)
+            INFO.logger.warning(result.json())
+
+        # 等待队列相应
+        sleep(3)
 
 
 if __name__ == '__main__':
-    pass
+    pytest.main([
+        'test_v3_product_purchase.py',
+        '-s',
+        '-W',
+        'ignore:Module already imported:pytest.PytestWarning'
+    ])

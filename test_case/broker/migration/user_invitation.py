@@ -26,7 +26,8 @@ class TestUserInvitation:
 
     def get_old_invitation(self):
         sql = "select * from `superex_trade`.user_invitation"
-        self.db.execute()
+        self.db.query(sql)
+
     @allure.story("邀请码迁移")
     def test_data(self):
         """

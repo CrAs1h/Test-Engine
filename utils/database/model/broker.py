@@ -86,6 +86,198 @@ class ModelBroker:
         sql = f"select * from `superex_broker`.user_invitation where id = {invitation_id}"
         return self._db.query(sql)
 
+    def get_normal_invitation(self, user_id):
+        """
+        :param user_id:
+        :return:
+        """
+        sql = f"select * from `superex_broker`.user_invitation where user_id = {user_id} and is_default=1"
+        return self._db.query(sql)
+
+    def get_broker(self, user_id):
+        sql = f"select * from `superex_broker`.broker where id = {user_id}"
+        return self._db.query(sql)
+
+    def get_user_invitation_profit(self, upper_user_id, lower_user_id):
+        """
+        :return:
+        """
+        sql = (f"select * from `broker`.user_invitation_profit "
+               f"where inviter_id={upper_user_id} and invitee_id={lower_user_id}")
+        return self._db.query(sql)
+
+
+class BrokerReport:
+    def __init__(self):
+        self._db = MysqlDB()
+
+    def get_swap_reports_broker_day(self, invitation_id, broker_id) -> list:
+        """
+        :param invitation_id:
+        :param broker_id:
+        :return:
+        """
+        sql = f"select * from `superex_broker`.swap_reports_broker_day where invitation_id =  {invitation_id} and broker_id = {broker_id}"
+        return self._db.query(sql)
+
+    def get_swap_reports_broker_all(self, invitation_id, broker_id) -> list:
+        """
+        :param invitation_id:
+        :param broker_id:
+        :return:
+        """
+        sql = f"select * from `superex_broker`.swap_reports_broker_all where invitation_id =  {invitation_id} and broker_id = {broker_id}"
+        return self._db.query(sql)
+
+    def get_swap_reports_user_day(self, invitation_id, user_id) -> list:
+        """
+        :param invitation_id:
+        :param user_id:
+        :return:
+        """
+        sql = (f"select * from `superex_broker`.swap_reports_user_day where invitation_id =  {invitation_id} "
+               f"and user_id = {user_id}")
+        return self._db.query(sql)
+
+    def get_swap_reports_user_all(self, invitation_id, user_id) -> list:
+        """
+        :param invitation_id:
+        :param user_id:
+        :return:
+        """
+        sql = (f"select * from `superex_broker`.swap_reports_user_all where invitation_id =  {invitation_id} and "
+               f"user_id = {user_id}")
+        return self._db.query(sql)
+
+    """
+    现货
+    """
+
+    def get_spot_reports_broker_day(self, invitation_id, broker_id) -> list:
+        """
+        :param invitation_id:
+        :param broker_id:
+        :return:
+        """
+        sql = (f"select * from `superex_broker`.spot_reports_broker_day where invitation_id =  {invitation_id} "
+               f"and broker_id = {broker_id}")
+        return self._db.query(sql)
+
+    def get_spot_reports_broker_all(self, invitation_id, broker_id) -> list:
+        """
+        :param invitation_id:
+        :param broker_id:
+        :return:
+        """
+        sql = (f"select * from `superex_broker`.spot_reports_broker_all where invitation_id =  {invitation_id} "
+               f"and broker_id = {broker_id}")
+        return self._db.query(sql)
+
+    def get_spot_reports_user_day(self, invitation_id, user_id) -> list:
+        """
+        :param invitation_id:
+        :param user_id:
+        :return:
+        """
+        sql = (f"select * from `superex_broker`.spot_reports_user_day where invitation_id =  {invitation_id} "
+               f"and user_id = {user_id}")
+        return self._db.query(sql)
+
+    def get_spot_reports_user_all(self, invitation_id, user_id) -> list:
+        """
+        :param invitation_id:
+        :param user_id:
+        :return:
+        """
+        sql = (f"select * from `superex_broker`.spot_reports_user_all where invitation_id =  {invitation_id} "
+               f"and user_id = {user_id}")
+        return self._db.query(sql)
+
+    # 常规
+    def get_normal_swap_reports_inviter_day(self, invitation_id, upper_id) -> list:
+        """
+        :param invitation_id:
+        :param upper_id:
+        :return:
+        """
+        sql = (f"select * from `superex_broker`.normal_swap_reports_inviter_day where invitation_id =  {invitation_id} "
+               f"and user_id = {upper_id}")
+        return self._db.query(sql)
+
+    def get_normal_swap_reports_inviter_all(self, invitation_id, upper_id) -> list:
+        """
+        :param invitation_id:
+        :param upper_id:
+        :return:
+        """
+        sql = (f"select * from `superex_broker`.normal_swap_reports_inviter_all where invitation_id =  {invitation_id} "
+               f"and user_id = {upper_id}")
+        return self._db.query(sql)
+
+    def get_swap_reports_user_day(self, invitation_id, user_id) -> list:
+        """
+        :param invitation_id:
+        :param user_id:
+        :return:
+        """
+        sql = (f"select * from `superex_broker`.swap_reports_user_day where invitation_id =  {invitation_id} "
+               f"and user_id = {user_id}")
+        return self._db.query(sql)
+
+    def get_swap_reports_user_all(self, invitation_id, user_id) -> list:
+        """
+        :param invitation_id:
+        :param user_id:
+        :return:
+        """
+        sql = (f"select * from `superex_broker`.swap_reports_user_all where invitation_id =  {invitation_id} and "
+               f"user_id = {user_id}")
+        return self._db.query(sql)
+
+    """
+    现货
+    """
+
+    def get_spot_reports_broker_day(self, invitation_id, broker_id) -> list:
+        """
+        :param invitation_id:
+        :param broker_id:
+        :return:
+        """
+        sql = (f"select * from `superex_broker`.spot_reports_broker_day where invitation_id =  {invitation_id} "
+               f"and broker_id = {broker_id}")
+        return self._db.query(sql)
+
+    def get_spot_reports_broker_all(self, invitation_id, broker_id) -> list:
+        """
+        :param invitation_id:
+        :param broker_id:
+        :return:
+        """
+        sql = (f"select * from `superex_broker`.spot_reports_broker_all where invitation_id =  {invitation_id} "
+               f"and broker_id = {broker_id}")
+        return self._db.query(sql)
+
+    def get_spot_reports_user_day(self, invitation_id, user_id) -> list:
+        """
+        :param invitation_id:
+        :param user_id:
+        :return:
+        """
+        sql = (f"select * from `superex_broker`.spot_reports_user_day where invitation_id =  {invitation_id} "
+               f"and user_id = {user_id}")
+        return self._db.query(sql)
+
+    def get_spot_reports_user_all(self, invitation_id, user_id) -> list:
+        """
+        :param invitation_id:
+        :param user_id:
+        :return:
+        """
+        sql = (f"select * from `superex_broker`.spot_reports_user_all where invitation_id =  {invitation_id} "
+               f"and user_id = {user_id}")
+        return self._db.query(sql)
+
 
 if __name__ == '__main__':
     t = ModelBroker()

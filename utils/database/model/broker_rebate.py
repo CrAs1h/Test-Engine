@@ -42,10 +42,10 @@ class ModelBrokerRebate:
             _t = dict()
             if len(result) == 0:
                 # 如果没有被更新的数据，则表示用户当前没有该币种，则填充 0 的数据
-                _t['pending'] = Decimal(0.00)
-                _t['settled'] = Decimal(0.00)
-                _t['withdrawal'] = Decimal(0.00)
-                _t['total'] = Decimal(0.00)
+                _t['pending'] = Decimal('0.00')
+                _t['settled'] = Decimal('0.00')
+                _t['withdrawal'] = Decimal('0.00')
+                _t['total'] = Decimal('0.00')
             elif len(result) == 1:
                 _t['pending'] = result[0]['pending']
                 _t['settled'] = result[0]['settled']

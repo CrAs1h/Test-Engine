@@ -16,9 +16,9 @@ class ModelSpot:
         :return:
         """
         if currency:
-            sql = f"select * from superex_spot.spot_user_asset where user_id = {user_id} and '{currency}'"
+            sql = f"select * from `superex_trade`.spot_user_assets where user_id = {user_id} and '{currency}'"
         else:
-            sql = f"select * from superex_spot.spot_user_asset where user_id = {user_id} "
+            sql = f"select * from superex_trade.spot_user_assets where user_id = {user_id} "
 
         return self._db.query(sql)
 
@@ -30,7 +30,7 @@ class ModelSpot:
         :param frozen:
         :return:
         """
-        sql = (f"select * from `superex_spot`.spot_user_asset where user_id = {user_id} and currency='{currency}' "
+        sql = (f"select * from `superex_trade`.spot_user_assets where user_id = {user_id} and currency='{currency}' "
                f"and available={available} and frozen = {frozen}")
         result = self._db.query(sql)
         if len(result) == 1:
