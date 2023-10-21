@@ -47,7 +47,6 @@ redis_db:
   user:
   password: TSredis78
 
-
 # 镜像源
 mirror_source: http://mirrors.aliyun.com/pypi/simple/
 
