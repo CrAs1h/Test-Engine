@@ -104,8 +104,8 @@ class ModelBrokerRebate:
         return account_list
 
     def assert_normal_user_assets(self):
-        sql = f""
+        pass
+
+
 if __name__ == '__main__':
     t = ModelBrokerRebate()
-    f = t.get_user_assets(user_id=1001)
-    print(f)

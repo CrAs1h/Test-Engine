@@ -13,11 +13,12 @@ import pytest
 from utils.database.model.spot import ModelSpot
 from utils.database.model.trade import ModelTrade
 from utils.database.model.broker_rebate import ModelBrokerRebate
-from utils.database.model.broker import ModelBroker
+from utils.database.model.broker import ModelBroker, BrokerReport
 from utils.database.model.user_center import ModelUserCenter
 from utils.database.model.broker_withdraw import ModelBrokerWithDraw
 from utils.logging.log_decorator import INFO
 from utils.database.redis_control import RedisHandler
+from utils.context_function.time import TimeUtils
 
 
 @allure.epic("APP")
@@ -27,6 +28,7 @@ class TestRebate:
     _mt = ModelTrade()
     _mbr = ModelBrokerRebate()
     _mb = ModelBroker()
+    _br = BrokerReport()
     _mbs = ModelSpot()
     _muc = ModelUserCenter()
     _mbw = ModelBrokerWithDraw()
@@ -39,6 +41,13 @@ class TestRebate:
     order_list = list()
     # 确定返佣系统，是代理商还是常规返佣
     rebate_system = None
+    # 获取当前时间 年-月-日
+    current_time = TimeUtils().get_current_datetime('D')
+    # 报表
+    upper_day = None
+    upper_all = None
+    lower_day = None
+    lower_all = None
 
     @classmethod
     def setup_class(cls):
@@ -109,6 +118,13 @@ class TestRebate:
         # 获取上级的合约开关 (暂时不用)
         # is_swap_opened = bool(self._muc.get_user_info(upper_user_id)[0]['is_swap_opened'])
 
+        # 获取报表信息
+        report_info = self.get_report(invitation_id, upper_user_id, self.lower_user_id)
+        TestRebate.upper_day = report_info[0]
+        TestRebate.upper_all = report_info[1]
+        TestRebate.lower_day = report_info[2]
+        TestRebate.lower_all = report_info[3]
+
         # 计算最终操作对应币种的值
         calculate_result = self.calculate(self.order_list, upper_ratio, lower_ratio)
 
@@ -118,7 +134,7 @@ class TestRebate:
 
         INFO.logger.warning(f"当前系统为：{self.rebate_system}")
         if self.rebate_system == 1:
-            # 常规
+            # 常规返佣系统
             # 获取用户资产
             upper_account = self._mbr.get_normal_user_assets_symbol(symbol, upper_user_id, 1, self.trade_type)
             lower_account = self._mbr.get_normal_user_assets_symbol(symbol, self.lower_user_id, 2, self.trade_type)
@@ -210,16 +226,14 @@ class TestRebate:
         transaction_amount = Decimal('0')
         for order in order_list:
             # 计算佣金
+            upper_money = order['fee'] * upper_ratio * -1 / 100
             if dict(upper_execute_data).__contains__(order['fee_currency']):
-                upper_money = order['fee'] * upper_ratio * -1 / 100 + upper_execute_data[order['fee_currency']]
-            else:
-                upper_money = order['fee'] * upper_ratio * -1 / 100
+                upper_money = upper_money + upper_execute_data[order['fee_currency']]
             upper_execute_data[order['fee_currency']] = upper_money
 
+            lower_money = order['fee'] * lower_ratio * -1 / 100
             if dict(lower_execute_data).__contains__(order['fee_currency']):
-                lower_money = order['fee'] * lower_ratio * -1 / 100 + lower_execute_data[order['fee_currency']]
-            else:
-                lower_money = order['fee'] * lower_ratio * -1 / 100
+                lower_money = lower_money + lower_execute_data[order['fee_currency']]
             lower_execute_data[order['fee_currency']] = lower_money
 
             # 计算交易额
@@ -291,6 +305,42 @@ class TestRebate:
 
         # 等待队列相应
         sleep(3)
+
+    def get_report(self, invitation_id, upper_user_id, lower_user_id):
+        """
+        获取上下级的报表情况
+        """
+        if self.rebate_system == 1:
+            if self.trade_type == 1:
+                # 合约
+                upper_day = self._br.get_normal_swap_reports_inviter_day(invitation_id, upper_user_id,
+                                                                         self.current_time)
+                upper_all = self._br.get_normal_swap_reports_inviter_all(invitation_id, upper_user_id)
+                lower_day = self._br.get_normal_swap_reports_invitee_day(invitation_id, lower_user_id,
+                                                                         self.current_time)
+                lower_all = self._br.get_normal_swap_reports_invitee_all(invitation_id, lower_user_id)
+            else:
+                # 现货
+                upper_day = self._br.get_normal_spot_reports_inviter_day(invitation_id, upper_user_id,
+                                                                         self.current_time)
+                upper_all = self._br.get_normal_spot_reports_inviter_all(invitation_id, upper_user_id)
+                lower_day = self._br.get_normal_spot_reports_invitee_day(invitation_id, lower_user_id,
+                                                                         self.current_time)
+                lower_all = self._br.get_normal_spot_reports_invitee_all(invitation_id, lower_user_id)
+        else:
+            if self.trade_type == 1:
+                # 合约
+                upper_day = self._br.get_swap_reports_broker_day(invitation_id, upper_user_id, self.current_time)
+                upper_all = self._br.get_swap_reports_broker_all(invitation_id, upper_user_id)
+                lower_day = self._br.get_swap_reports_user_day(invitation_id, lower_user_id, self.current_time)
+                lower_all = self._br.get_swap_reports_user_all(invitation_id, lower_user_id)
+            else:
+                # 现货
+                upper_day = self._br.get_spot_reports_broker_day(invitation_id, upper_user_id, self.current_time)
+                upper_all = self._br.get_spot_reports_broker_all(invitation_id, upper_user_id)
+                lower_day = self._br.get_spot_reports_user_day(invitation_id, lower_user_id, self.current_time)
+                lower_all = self._br.get_spot_reports_user_all(invitation_id, lower_user_id)
+        return upper_day, upper_all, lower_day, lower_all
 
 
 if __name__ == '__main__':
