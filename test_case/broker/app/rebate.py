@@ -103,18 +103,19 @@ class TestRebate:
         # 上级用户ID
         upper_user_id = invite_info[0]['user_id']
 
-        broker_info = self._mb.get_broker(upper_user_id)
-        if len(broker_info) == 1:
-            # 是代理商，判断下代理商的状态
-            if broker_info[0]['status'] == 0:
-                pass
-
         if self.trade_type == 1:
             upper_ratio = invite_info[0]['swap_inviter_ratio']
             lower_ratio = invite_info[0]['swap_invitee_ratio']
         else:
             upper_ratio = invite_info[0]['spot_inviter_ratio']
             lower_ratio = invite_info[0]['spot_invitee_ratio']
+
+        broker_info = self._mb.get_broker(upper_user_id)
+        if len(broker_info) == 1:
+            # 是代理商，判断下代理商的状态
+            if broker_info[0]['status'] == 0:
+                pass
+                # todo 判断
 
         # 获取上级的合约开关 (暂时不用)
         # is_swap_opened = bool(self._muc.get_user_info(upper_user_id)[0]['is_swap_opened'])
@@ -179,6 +180,15 @@ class TestRebate:
         INFO.logger.warning('----')
         INFO.logger.error(f"{self.lower_all}")
         INFO.logger.error(f"{assert_report_info[3]}")
+
+        # 累积佣金预期数据
+        INFO.logger.warning('----累积佣金预期数据')
+        assert_profit_info = self.get_profit(upper_user_id, self.lower_user_id)
+        INFO.logger.error(f"{self.upper_profit}")
+        INFO.logger.error(f"{assert_profit_info[0]}")
+        INFO.logger.warning('----')
+        INFO.logger.error(f"{self.lower_profit}")
+        INFO.logger.error(f"{assert_profit_info[1]}")
 
     def assert_account(self, user_id, user_type, original_data: dict, operating_amount):
         """
@@ -271,10 +281,11 @@ class TestRebate:
             TestRebate.upper_all['rebate'] = self.upper_all['rebate'] + fee_amount * upper_ratio * -1 / 100
             TestRebate.lower_day['rebate'] = self.lower_day['rebate'] + fee_amount * lower_ratio * -1 / 100
             TestRebate.lower_all['rebate'] = self.lower_all['rebate'] + fee_amount * lower_ratio * -1 / 100
-            # todo 预期还没写
+
             # 添加佣金累计
             TestRebate.upper_profit = self.upper_profit + fee_amount * upper_ratio * -1 / 100
-            TestRebate.lower_profit = self.lower_profit + fee_amount * upper_ratio * -1 / 100
+            TestRebate.lower_profit = self.lower_profit + fee_amount * lower_ratio * -1 / 100
+
             # 计算交易额
             if self.trade_type == 1:
                 # 合约
