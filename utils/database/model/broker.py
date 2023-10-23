@@ -2,6 +2,9 @@
 # Time:     2023/10/8 14:47
 # Author:   Otter.Lin
 # Describe:
+from functools import wraps
+from decimal import Decimal
+
 from utils.database.mysql_control import MysqlDB
 
 
@@ -98,108 +101,141 @@ class ModelBroker:
         sql = f"select * from `superex_broker`.broker where id = {user_id}"
         return self._db.query(sql)
 
-    def get_user_invitation_profit(self, upper_user_id, lower_user_id):
-        """
-        :return:
-        """
+    def get_user_invitation_profit(self, upper_user_id, lower_user_id, trade_type):
         sql = (f"select * from `superex_broker`.user_invitation_profit "
-               f"where inviter_id={upper_user_id} and invitee_id={lower_user_id}")
-        return self._db.query(sql)
+               f"where inviter_id={upper_user_id} and invitee_id={lower_user_id} and type={trade_type}")
+        result = self._db.query(sql)
+        if len(result) == 1:
+            return result[0]['amount']
+        elif len(result) == 0:
+            return Decimal('0.0')
+        else:
+            raise ValueError('存在多条返佣累计记录')
 
 
-from functools import wraps
+class Tools:
+    @staticmethod
+    def custom_data(func):
+        @wraps(func)
+        def transfer(*args, **kwargs):
+            data = func(*args, **kwargs)
+            report_data = dict()
+            if len(data) == 0:
+                report_data['rebate'] = Decimal('0.0')
+                report_data['fee'] = Decimal('0.0')
+                report_data['deal_amount'] = Decimal('0.0')
+                report_data['count'] = 0
+            elif len(data) == 1:
+                report_data['rebate'] = data[0]['rebate']
+                report_data['fee'] = data[0]['fee']
+                report_data['deal_amount'] = data[0]['deal_amount']
+                try:
+                    report_data['count'] = data[0]['spot_count']
+                except KeyError:
+                    report_data['count'] = data[0]['swap_count']
+            else:
+                raise ValueError('查询结果存在多条数据')
+            return report_data
+
+        return transfer
 
 
 class BrokerReport:
     def __init__(self):
         self._db = MysqlDB()
 
+    @Tools.custom_data
     def get_swap_reports_broker_day(self, invitation_id, broker_id, day_time) -> list:
         sql = f"select * from `superex_broker`.swap_reports_broker_day " \
-              f"where invitation_id =  {invitation_id} and broker_id = {broker_id} and day_time={day_time}"
+              f"where invitation_id =  {invitation_id} and broker_id = {broker_id} and day_time='{day_time}'"
         return self._db.query(sql)
 
+    @Tools.custom_data
     def get_swap_reports_broker_all(self, invitation_id, broker_id) -> list:
         sql = f"select * from `superex_broker`.swap_reports_broker_all " \
               f"where invitation_id =  {invitation_id} and broker_id = {broker_id}"
         return self._db.query(sql)
 
+    @Tools.custom_data
     def get_swap_reports_user_day(self, invitation_id, user_id, day_time) -> list:
         sql = (f"select * from `superex_broker`.swap_reports_user_day where invitation_id =  {invitation_id} "
-               f"and user_id = {user_id} and day_time={day_time}")
+               f"and user_id = {user_id} and day_time='{day_time}'")
         return self._db.query(sql)
 
+    @Tools.custom_data
     def get_swap_reports_user_all(self, invitation_id, user_id) -> list:
         sql = (f"select * from `superex_broker`.swap_reports_user_all where invitation_id =  {invitation_id} and "
                f"user_id = {user_id}")
         return self._db.query(sql)
 
+    @Tools.custom_data
     def get_spot_reports_broker_day(self, invitation_id, broker_id, day_time) -> list:
         sql = (f"select * from `superex_broker`.spot_reports_broker_day where invitation_id =  {invitation_id} "
-               f"and broker_id = {broker_id} and day_time={day_time}")
+               f"and broker_id = {broker_id} and day_time='{day_time}'")
         return self._db.query(sql)
 
+    @Tools.custom_data
     def get_spot_reports_broker_all(self, invitation_id, broker_id) -> list:
         sql = (f"select * from `superex_broker`.spot_reports_broker_all where invitation_id =  {invitation_id} "
                f"and broker_id = {broker_id}")
         return self._db.query(sql)
 
+    @Tools.custom_data
     def get_spot_reports_user_day(self, invitation_id, user_id, day_time) -> list:
         sql = (f"select * from `superex_broker`.spot_reports_user_day where invitation_id =  {invitation_id} "
-               f"and user_id = {user_id} and day_time={day_time}")
+               f"and user_id = {user_id} and day_time='{day_time}'")
         return self._db.query(sql)
 
+    @Tools.custom_data
     def get_spot_reports_user_all(self, invitation_id, user_id) -> list:
         sql = (f"select * from `superex_broker`.spot_reports_user_all where invitation_id =  {invitation_id} "
                f"and user_id = {user_id}")
         return self._db.query(sql)
 
     # 常规
+    @Tools.custom_data
     def get_normal_swap_reports_inviter_day(self, invitation_id, upper_id, day_time) -> list:
         sql = (f"select * from `superex_broker`.normal_swap_reports_inviter_day where invitation_id =  {invitation_id} "
-               f"and user_id = {upper_id} and day_time={day_time}")
+               f"and user_id = {upper_id} and day_time='{day_time}'")
         return self._db.query(sql)
 
+    @Tools.custom_data
     def get_normal_swap_reports_inviter_all(self, invitation_id, upper_id) -> list:
         sql = (f"select * from `superex_broker`.normal_swap_reports_inviter_all where invitation_id =  {invitation_id} "
                f"and user_id = {upper_id}")
         return self._db.query(sql)
 
+    @Tools.custom_data
     def get_normal_swap_reports_invitee_day(self, invitation_id, user_id, day_time) -> list:
         sql = (f"select * from `superex_broker`.normal_swap_reports_invitee_day where invitation_id =  {invitation_id} "
-               f"and user_id = {user_id} and day_time={day_time}")
+               f"and user_id = {user_id} and day_time='{day_time}'")
         return self._db.query(sql)
 
-    @staticmethod
-    def custom_data(func):
-        @wraps(func)
-        def sql_transfer(invitation_id, user_id):
-            sql = 1
-            return sql
-
-        return sql_transfer
-
-    @custom_data
+    @Tools.custom_data
     def get_normal_swap_reports_invitee_all(self, invitation_id, user_id):
         sql = f"select * from `superex_broker`.normal_swap_reports_invitee_all " \
               f"where invitation_id =  {invitation_id} and user_id = {user_id}"
         return self._db.query(sql)
 
+    @Tools.custom_data
     def get_normal_spot_reports_inviter_day(self, invitation_id, user_id, day_time) -> list:
         sql = (f"select * from `superex_broker`.normal_spot_reports_inviter_day where invitation_id =  {invitation_id} "
-               f"and user_id = {user_id} and day_time={day_time}")
+               f"and user_id = {user_id} and day_time='{day_time}'")
         return self._db.query(sql)
 
+    @Tools.custom_data
     def get_normal_spot_reports_inviter_all(self, invitation_id, user_id) -> list:
         sql = (f"select * from `superex_broker`.normal_spot_reports_inviter_all where invitation_id =  {invitation_id} "
                f"and user_id = {user_id}")
         return self._db.query(sql)
 
+    @Tools.custom_data
     def get_normal_spot_reports_invitee_day(self, invitation_id, user_id, day_time) -> list:
         sql = (f"select * from `superex_broker`.normal_spot_reports_invitee_day where invitation_id =  {invitation_id} "
-               f"and user_id = {user_id} and day_time={day_time}")
+               f"and user_id = {user_id} and day_time='{day_time}'")
         return self._db.query(sql)
 
+    @Tools.custom_data
     def get_normal_spot_reports_invitee_all(self, invitation_id, user_id) -> list:
         sql = (f"select * from `superex_broker`.normal_spot_reports_invitee_all where invitation_id =  {invitation_id} "
                f"and user_id = {user_id}")
@@ -208,5 +244,5 @@ class BrokerReport:
 
 if __name__ == '__main__':
     t = BrokerReport()
-    a = t.get_normal_swap_reports_invitee_all('18646', '20221044')
+    a = t.get_normal_swap_reports_invitee_all('18646', '202211044')
     print(a)

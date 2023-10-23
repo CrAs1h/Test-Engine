@@ -42,15 +42,6 @@ class TestDeposit:
     @allure.story("返佣断言")
     def test_deposit(self):
         """
-        只用把买卖的类型都测，单次只测一方，也就是两个类型的消息
-        step: 获取交易数据
-        step: 确定是代理商系统还是常规系统返佣
-        step: 获取用户代理系统和常规返佣的资产
-        step: 获取用户邀请码比例
-        step: 判断上级是否开启合约交易
-        step: 确定返佣返现金额，断言用户资产
-        todo 没有断言累计收益
-        todo 没有断言报表
         :return:
         """
         if self._type == 1:
