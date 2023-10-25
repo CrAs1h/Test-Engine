@@ -98,7 +98,11 @@ class ModelBroker:
         return self._db.query(sql)
 
     def get_broker(self, user_id):
-        sql = f"select * from `superex_broker`.broker where id = {user_id}"
+        sql = f"select * from `superex_broker`.broker where user_id = {user_id}"
+        return self._db.query(sql)
+
+    def get_channel_info(self, channel_id):
+        sql = f"select * from `superex_broker`.channel where id = {channel_id}"
         return self._db.query(sql)
 
     def get_user_invitation_profit(self, upper_user_id, lower_user_id, trade_type):
@@ -136,6 +140,18 @@ class Tools:
             else:
                 raise ValueError('查询结果存在多条数据')
             return report_data
+
+        return transfer
+
+    @staticmethod
+    def assert_order(func):
+        @wraps(func)
+        def transfer(*args, **kwargs):
+            data = func(*args, **kwargs)
+            if len(data) > 0:
+                return True
+            else:
+                return False
 
         return transfer
 
@@ -239,6 +255,124 @@ class BrokerReport:
     def get_normal_spot_reports_invitee_all(self, invitation_id, user_id) -> list:
         sql = (f"select * from `superex_broker`.normal_spot_reports_invitee_all where invitation_id =  {invitation_id} "
                f"and user_id = {user_id}")
+        return self._db.query(sql)
+
+    @Tools.assert_order
+    def assert_normal_swap_record(self, order_id, lower_user_id, symbol, trade_type, deal_amount, trade_volume, profit,
+                                  fee, role, fee_currency, status, invitation_id, upper_user_id, upper_profit,
+                                  lower_profit, correction_status):
+        sql = (f"select * from `superex_broker`.normal_swap_record where order_id={order_id} "
+               f"and user_id={lower_user_id} and symbol='{symbol}' and trade_type={trade_type} "
+               f"and deal_amount={str(deal_amount)} and trade_volume={str(trade_volume)} and profit={str(profit)} "
+               f"and fee={str(fee)} "
+               f"and role={role} and fee_currency='{fee_currency}' and status={status} "
+               f"and invitation_id={invitation_id} and inviter_id={upper_user_id} and inviter_price={str(upper_profit)} "
+               f"and invitee_price={str(lower_profit)} and correction_status={correction_status}")
+
+        return self._db.query(sql)
+
+    @Tools.assert_order
+    def assert_normal_swap_reports_detail(self, invitation_id, order_id, upper_user_id, lower_user_id, symbol,
+                                          trade_price, trade_volume,
+                                          in_amount, deal_amount, fee, inviter_rebate_ratio, inviter_rebate,
+                                          invitee_rebate_ratio, invitee_rebate):
+        sql = (f"select * from `superex_broker`.normal_swap_reports_detail where invitation_id={invitation_id} "
+               f"and record_id={order_id} "
+               f"and inviter_id={upper_user_id} and invitee_id={lower_user_id} and symbol='{symbol}' "
+               f"and trade_price={str(trade_price)} and trade_volume={str(trade_volume)} and in_amount={str(in_amount)} "
+               f"and deal_amount={str(deal_amount)} and fee={str(fee)} "
+               f"and inviter_rebate_ratio={str(inviter_rebate_ratio)} and inviter_rebate={str(inviter_rebate)} "
+               f"and invitee_rebate_ratio={str(invitee_rebate_ratio)} and invitee_rebate={str(invitee_rebate)}")
+        return self._db.query(sql)
+
+    @Tools.assert_order
+    def assert_normal_spot_record(self, order_id, lower_user_id, symbol, trade_type, deal_amount, trade_volume,
+                                  usdt_fee,
+                                  fee, role, fee_currency, status, invitation_id, upper_user_id, upper_profit,
+                                  lower_profit, correction_status):
+        sql = (f"select * from `superex_broker`.normal_spot_record where order_id={order_id} "
+               f"and user_id={lower_user_id} and symbol='{symbol}' and trade_type={trade_type} "
+               f"and deal_amount={str(deal_amount)} and trade_volume={str(trade_volume)} and fee={str(fee)} and usdt_fee={str(usdt_fee)} "
+               f"and role={role} and fee_currency='{str(fee_currency)}' and status={status} "
+               f"and invitation_id={invitation_id} and inviter_id={upper_user_id} and inviter_price={str(upper_profit)} "
+               f"and invitee_price={str(lower_profit)} and correction_status={correction_status}")
+
+        return self._db.query(sql)
+
+    @Tools.assert_order
+    def assert_normal_spot_reports_detail(self, invitation_id, order_id, upper_user_id, lower_user_id, symbol,
+                                          trade_price, trade_volume,
+                                          in_amount, deal_amount, fee, usdt_fee, inviter_rebate_ratio, inviter_rebate,
+                                          invitee_rebate_ratio, invitee_rebate):
+        sql = (f"select * from `superex_broker`.normal_spot_reports_detail where invitation_id={invitation_id} "
+               f"and record_id={order_id} "
+               f"and inviter_id={upper_user_id} and invitee_id={lower_user_id} and symbol='{symbol}' "
+               f"and trade_price={str(trade_price)} and trade_volume={str(trade_volume)} and in_amount={str(in_amount)} "
+               f"and deal_amount={str(deal_amount)} and fee={str(fee)} usdt_fee={str(usdt_fee)} "
+               f"and inviter_rebate_ratio={str(inviter_rebate_ratio)} and inviter_rebate={str(inviter_rebate)} "
+               f"and invitee_rebate_ratio={str(invitee_rebate_ratio)} and invitee_rebate={str(invitee_rebate)}")
+        return self._db.query(sql)
+
+    @Tools.assert_order
+    def assert_swap_record(self, order_id, lower_user_id, symbol, trade_type, deal_amount, trade_price, trade_volume,
+                           profit, fee, role, fee_currency, status, invitation_id, broker_id, upper_user_id,
+                           upper_profit, lower_profit, correction_status):
+        sql = (f"select * from `superex_broker`.swap_record where order_id={order_id} "
+               f"and user_id={lower_user_id} and symbol='{symbol}' and trade_type={trade_type} "
+               f"and deal_amount={str(deal_amount)} and trade_price={str(trade_price)} "
+               f"and trade_volume={str(trade_volume)} and profit={str(profit)} and fee={str(fee)} "
+               f"and role={role} and fee_currency='{fee_currency}' and status={status} "
+               f"and invitation_id={invitation_id} and broker_id={broker_id} and broker_user_id={upper_user_id} "
+               f"and broker_price={str(upper_profit)} "
+               f"and user_price={str(lower_profit)} and correction_status={correction_status}")
+
+        return self._db.query(sql)
+
+    @Tools.assert_order
+    def assert_swap_reports_detail(self, spread_id, channel_id, invitation_id, record_id, broker_id, lower_user_id,
+                                   symbol, trade_price, trade_volume, in_amount, deal_amount, fee, broker_rebate_ratio,
+                                   broker_rebate, user_rebate_ratio, user_rebate):
+        sql = (f"select * from `superex_broker`.swap_reports_detail where spread_id={spread_id} "
+               f"and channel_id={channel_id} and invitation_id={invitation_id} and record_id={record_id} "
+               f"and broker_id={broker_id} and  "
+               f"and user_id={lower_user_id} and symbol='{symbol}' "
+               f"and trade_price={str(trade_price)} and trade_volume={str(trade_volume)} "
+               f"and in_amount={str(in_amount)} "
+               f"and deal_amount={str(deal_amount)} and fee={str(fee)} "
+               f"and broker_rebate_ratio={str(broker_rebate_ratio)} and broker_rebate={str(broker_rebate)} "
+               f"and user_rebate_ratio={str(user_rebate_ratio)} and user_rebate={str(user_rebate)}")
+        return self._db.query(sql)
+
+    @Tools.assert_order
+    def assert_spot_record(self, order_id, lower_user_id, symbol, trade_type, deal_amount, trade_price, trade_volume,
+                           usdt_fee,
+                           fee, role, fee_currency, status, invitation_id, broker_id, upper_user_id, broker_price,
+                           broker_usdt_price,
+                           user_price, user_usdt_price, correction_status):
+        sql = (f"select * from `superex_broker`.spot_record where order_id={order_id} "
+               f"and user_id={lower_user_id} and symbol='{symbol}' and trade_type={trade_type} "
+               f"and deal_amount={str(deal_amount)} and trade_price={str(trade_price)} and trade_volume={str(trade_volume)} "
+               f"and fee={str(fee)} and usdt_fee={str(usdt_fee)} "
+               f"and role={role} and fee_currency='{fee_currency}' and status={status} "
+               f"and invitation_id={invitation_id} and broker_id={broker_id} and broker_user_id={upper_user_id} "
+               f"and broker_price={str(broker_price)} and broker_usdt_price={str(broker_usdt_price)} "
+               f"and user_price={str(user_price)} and user_usdt_price={str(user_usdt_price)} "
+               f"and correction_status={correction_status}")
+
+        return self._db.query(sql)
+
+    @Tools.assert_order
+    def assert_spot_reports_detail(self, spread_id, channel_id, invitation_id, record_id, broker_id, lower_user_id,
+                                   symbol, trade_price, trade_volume, in_amount, deal_amount, fee, broker_rebate_ratio,
+                                   broker_rebate, user_rebate_ratio, user_rebate):
+        sql = (f"select * from `superex_broker`.spot_reports_detail where "
+               f"and spread_id={spread_id} and channel_id={channel_id} and invitation_id={invitation_id} "
+               f"and record_id={record_id} and broker_id={broker_id} and user_id={lower_user_id} and symbol='{symbol}' "
+               f"and trade_price={str(trade_price)} and trade_volume={str(trade_volume)} "
+               f"and in_amount={str(in_amount)} "
+               f"and deal_amount={str(deal_amount)} and fee={str(fee)} "
+               f"and broker_rebate_ratio={str(broker_rebate_ratio)} and broker_rebate={str(broker_rebate)} "
+               f"and user_rebate_ratio={str(user_rebate_ratio)} and user_rebate={str(user_rebate)}")
         return self._db.query(sql)
 
 
