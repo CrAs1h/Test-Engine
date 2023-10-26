@@ -56,4 +56,7 @@ class Token:
 
 if __name__ == '__main__':
     # debug：调试任务是否可以跑通
-    Purchase().task_1()
+    # Purchase().task_1()
+    token  = Token()
+    a = token.jwt_decode("eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ0b2tlbktleSI6InVzZXI6and0OmFwcDoyMDIyMTA0MyIsInNhbHQiOiJjZGM2YTVkMzM4MWE0MGE5ODM0NDllOGNfMTkyLjE2OC4xMC42IiwibG9naW5UeXBlIjoiYXBwIiwic2Vzc2lvbklkIjoic2hpcm86c2Vzc2lvbjphcHA6MDBmYmYxYTMtNGNkNS00MThjLWI4ODktYTA5OTJhMDcxYmZlIiwidXNlck5hbWUiOiJ0b3BfMDAwMkBnbWFpbC5jb20iLCJleHAiOjE2OTkwMDE3OTgsInVzZXJJZCI6MjAyMjEwNDN9.ttXKfkCRUHgfvr6H6SwlygLgBLEhQJJep16qSaNsixM")
+    print(a)

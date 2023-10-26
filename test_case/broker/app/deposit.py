@@ -16,6 +16,8 @@ from utils.database.model.spot import ModelSpot
 from utils.database.model.otc import ModelOtc
 from utils.database.model.trade import ModelTrade
 from utils.logging.log_decorator import INFO
+from utils.database.redis_control import RedisHandler
+from datetime import datetime
 
 
 @allure.epic("APP")
@@ -24,6 +26,8 @@ from utils.logging.log_decorator import INFO
 class TestDeposit:
     _mt = ModelTrade()
     _mo = ModelOtc()
+    _r = RedisHandler()
+    redis_key = 'spot:new:price:copy'
 
     base_url = 'http://192.168.10.215:51035'
     headers = {'Content-Type': 'application/json'}
@@ -35,9 +39,13 @@ class TestDeposit:
     @classmethod
     def setup_class(cls):
         # 这是交易者的ID ,即下级
-        cls.lower_user_id = 20221044
+        cls.lower_user_id = 20221082
         # 1，P2P；2，链上交易和重置
-        cls._type = 1
+        cls._type = 2
+        # 测试账号,没有上级
+        # notop_0001@gmail.com
+        # 20221082
+        # 20221044
 
     @allure.story("返佣断言")
     def test_deposit(self):
@@ -58,6 +66,14 @@ class TestDeposit:
         """
         if self._type == 1:
             for item in self.order_list:
+
+                if item['currency'] != 'usdt':
+                    # 去 redis 拿当前现价
+                    coin_price = eval(self._r.get_hget(self.redis_key, item['currency'] + '_usdt'))['price']
+                    amount = item['actual_amount'] * Decimal(str(coin_price))
+                else:
+                    amount = item['actual_amount']
+                INFO.logger.error(amount)
                 # otc_order
                 one = dict()
                 one['id'] = item['id']
@@ -81,6 +97,14 @@ class TestDeposit:
         else:
             for item in self.order_list:
                 # user_currency_order
+                if item['currency'] != 'usdt':
+                    # 去 redis 拿当前现价
+                    coin_price = eval(self._r.get_hget(self.redis_key, item['currency'] + '_usdt'))['price']
+                    amount = item['amount'] * Decimal(str(coin_price))
+                else:
+                    amount = item['amount']
+                INFO.logger.warning(amount)
+
                 one = dict()
                 one['id'] = item['id']
                 one['userId'] = item['user_id']
@@ -97,14 +121,21 @@ class TestDeposit:
                 one['type'] = item['type']
                 one['status'] = item['status']
                 one['isException'] = item['is_exception']
-                one['inflowMin'] = str(item['inflow_min'])
+
+                if isinstance(item['inflow_min'], Decimal):
+                    one['inflowMin'] = str(item['inflow_min'])
+                else:
+                    one['inflowMin'] = item['inflow_min']
                 one['confirmationAmount'] = item['confirmation_amount']
-                one['blockTime'] = str(item['block_time'])
+                if isinstance(item['block_time'], datetime):
+                    one['blockTime'] = str(item['block_time'])
+                else:
+                    one['blockTime'] = item['block_time']
                 one['rejectReason'] = item['reject_reason']
                 one['tokenId'] = item['token_id']
                 # 1\11
                 # 发送请求
-                INFO.logger.warning(one)
+                INFO.logger.warning(dumps(one))
                 result = post(url=self.base_url + '/v3/public/order-test', data=dumps(one), headers=self.headers)
                 INFO.logger.warning(result.json())
 

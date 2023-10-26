@@ -60,13 +60,15 @@ class TestRebate:
     @classmethod
     def setup_class(cls):
         # 这是交易者的ID ,即下级
-        # cls.lower_user_id = 20221047
-        cls.lower_user_id = 20221044
-        # 1，合约；2，现货
-        cls.trade_type = 2
-        cls.order_id = 334337135653945344
-        cls.sleep_time = 10
-        # 336821955701637120
+        cls.lower_user_id = 20221028
+        # cls.lower_user_id = 20221044
+        cls.trade_type = 1               # 1，合约；2，现货
+        cls.order_id = 335071245309968384
+        cls.sleep_time = 7
+        # 现货
+        # 334412857093390336
+        # 合约
+        # 335071245309968384
 
     @allure.story("返佣断言")
     def test_rebate(self):
@@ -136,8 +138,6 @@ class TestRebate:
                         lower_ratio = vip_rebate_ratio
 
                     INFO.logger.error(f"该代理商被关闭，最终比例为上级：{upper_ratio},下级：{lower_ratio}")
-        # 获取上级的合约开关 (暂时不用)
-        # is_swap_opened = bool(self._muc.get_user_info(upper_user_id)[0]['is_swap_opened'])
 
         # 获取报表信息
         report_info = self.get_report(invitation_id, upper_user_id, self.lower_user_id)
@@ -290,10 +290,14 @@ class TestRebate:
         upper_execute_data = dict()
         lower_execute_data = dict()
         for order in order_list:
+
             # 如果手续费是0 直接跳过
             if order['fee'] == Decimal('0.0'):
-                print('continue')
                 continue
+            # 如果是合约，手续费币种费U的也跳过
+            if self.trade_type == 1 and order['fee_currency'] != 'usdt':
+                continue
+
             # 计算佣金
             upper_money = order['fee'] * upper_ratio * -1 / 100
             if dict(upper_execute_data).__contains__(order['fee_currency']):
@@ -341,7 +345,9 @@ class TestRebate:
                 if order['total_currency'] != 'usdt':
                     # 去 redis 拿当前现价
                     coin_price = eval(self.r.get_hget(self.redis_key, order['total_currency'] + '_usdt'))['price']
-                    transaction_amount = order['trade_number'] * Decimal(str(coin_price))
+                    # 11/01
+                    # transaction_amount = order['trade_number'] * Decimal(str(coin_price))
+                    transaction_amount = order['total'] * Decimal(str(coin_price))
                 else:
                     # USDT 直接累计
                     transaction_amount = order['total']
@@ -377,7 +383,7 @@ class TestRebate:
                 one['role'] = item['role']
                 data.append(one)
             # 发送请求
-            # INFO.logger.warning(data)
+            INFO.logger.warning(data)
             result = post(url=self.base_url + '/v3/public/mq-order-test', data=dumps(data), headers=self.headers)
             INFO.logger.warning(result.json())
 
@@ -469,20 +475,25 @@ class TestRebate:
             # 为0 的数据不会存数据库，跳过
             if order['fee'] == Decimal('0.0'):
                 continue
-
+            # 如果是合约，手续费币种费U的也跳过
+            if self.trade_type == 1 and order['fee_currency'] != 'usdt':
+                continue
+            # 不 折 U 的 佣金
+            upper_no_us_profit = order['fee'] * -1 * upper_ratio / 100
+            lower_no_us_profit = order['fee'] * -1 * lower_ratio / 100
             # 部分金额折U
             if order['fee_currency'] != 'usdt':
                 # 去 redis 拿当前现价
                 coin_price = eval(self.r.get_hget(self.redis_key, order['fee_currency'] + '_usdt'))['price']
                 upper_profit = order['fee'] * Decimal(str(coin_price)) * upper_ratio * -1 / 100
                 lower_profit = order['fee'] * Decimal(str(coin_price)) * lower_ratio * -1 / 100
-                usdt_fee = order['fee'] * Decimal(str(coin_price))
+                usdt_fee = order['fee'] * Decimal(str(coin_price)) * -1
             else:
                 upper_profit = order['fee'] * upper_ratio * -1 / 100
                 lower_profit = order['fee'] * lower_ratio * -1 / 100
-                usdt_fee = order['fee']
+                usdt_fee = order['fee'] * -1
 
-            # 计算交易量
+                # 计算交易量
             if self.trade_type == 1:
                 # 合约
                 size = self._mt.get_swap_front_config(order['symbol'])
@@ -490,9 +501,11 @@ class TestRebate:
             else:
                 # 现货
                 if order['total_currency'] != 'usdt':
-                    # 去 redis 拿当前现价
+                    # 去 redis 拿当前现价，
                     coin_price = eval(self.r.get_hget(self.redis_key, order['total_currency'] + '_usdt'))['price']
-                    deal_amount = order['trade_number'] * Decimal(str(coin_price))
+                    # 11/02
+                    # deal_amount = order['trade_number'] * Decimal(str(coin_price))
+                    deal_amount = order['total'] * Decimal(str(coin_price))
                 else:
                     # USDT 直接累计
                     deal_amount = order['total']
@@ -512,25 +525,28 @@ class TestRebate:
                                                                       self.lower_user_id, order['symbol'],
                                                                       order['trade_price'],
                                                                       order['trade_volume'], Decimal('0.0'),
-                                                                      deal_amount,
-                                                                      order['fee'] * -1, upper_ratio, upper_profit,
-                                                                      lower_ratio, lower_profit)
+                                                                      order['trade_volume'],
+                                                                      order['fee'] * -1, upper_ratio,
+                                                                      upper_no_us_profit,
+                                                                      lower_ratio, lower_no_us_profit)
                 else:
                     # 现货
                     assert self._br.assert_normal_spot_record(order['order_id'], self.lower_user_id, order['symbol'],
                                                               order['trade_type'], deal_amount, order['trade_number'],
-                                                              usdt_fee, order['fee'] * -1, order['role'],
+                                                              order['fee'] * -1, usdt_fee, order['role'],
                                                               order['fee_currency'], 0,
-                                                              invitation_id, upper_user_id, upper_profit, lower_profit,
+                                                              invitation_id, upper_user_id,
+                                                              upper_no_us_profit, upper_profit,
+                                                              lower_no_us_profit, lower_profit,
                                                               1)
                     assert self._br.assert_normal_spot_reports_detail(invitation_id, order['order_id'], upper_user_id,
                                                                       self.lower_user_id, order['symbol'],
-                                                                      order['trade_price'],
+                                                                      order['price'],
                                                                       order['trade_number'], Decimal('0.0'),
                                                                       deal_amount,
                                                                       order['fee'] * -1, usdt_fee, upper_ratio,
-                                                                      upper_profit,
-                                                                      lower_ratio, lower_profit)
+                                                                      upper_no_us_profit,
+                                                                      lower_ratio, lower_no_us_profit)
             else:
                 # 代理商系统
                 if self.trade_type == 1:
@@ -545,9 +561,9 @@ class TestRebate:
                     assert self._br.assert_swap_reports_detail(self.broker_spread_id, self.broker_channel_id,
                                                                invitation_id,
                                                                order['order_id'], self.broker_id, self.lower_user_id,
-                                                               order['symbol'], order['trade_type'],
+                                                               order['symbol'], order['trade_price'],
                                                                order['trade_volume'],
-                                                               Decimal('0.0'), deal_amount, order['fee'] * -1,
+                                                               Decimal('0.0'), order['trade_volume'], order['fee'] * -1,
                                                                upper_ratio,
                                                                upper_profit, lower_ratio, lower_profit)
                 else:
@@ -558,17 +574,19 @@ class TestRebate:
                                                        order['role'],
                                                        order['fee_currency'], 0, invitation_id, self.broker_id,
                                                        upper_user_id,
-                                                       order['fee'] * -1 * upper_ratio, upper_profit,
-                                                       order['fee'] * -1 * lower_ratio,
+                                                       upper_no_us_profit, upper_profit,
+                                                       lower_no_us_profit,
                                                        lower_profit, 1)
                     assert self._br.assert_spot_reports_detail(self.broker_spread_id, self.broker_channel_id,
                                                                invitation_id,
                                                                order['order_id'], self.broker_id, self.lower_user_id,
                                                                order['symbol'], order['price'],
-                                                               order['trade_number'], Decimal('0.0'), deal_amount,
-                                                               order['fee'] * -1, upper_ratio, upper_profit,
+                                                               order['trade_number'], Decimal('0.0'),
+                                                               order['trade_number'],
+                                                               order['fee'] * -1, usdt_fee, upper_ratio,
+                                                               upper_no_us_profit,
                                                                lower_ratio,
-                                                               lower_profit)
+                                                               lower_no_us_profit)
 
 
 if __name__ == '__main__':
