@@ -80,7 +80,10 @@ class RedisHandler:
         :param key:
         :return:
         """
-        value = self._redis.hget(name, key).decode('utf-8')
+        try:
+            value = self._redis.hget(name, key).decode('utf-8')
+        except AttributeError:
+            value = str({"price":'0.0'})
         return value
 
     def set_many(self, *args, **kwargs):
@@ -118,6 +121,6 @@ if __name__ == '__main__':
     # "t".replace('"', '')
     # print(type(float(r.get_key('finance:minuteBaseApr').replace('"', ''))))
     # print(r.get_key('spot:new:price'))
-    a = eval(r.get_hget('spot:new:price', "ltc_usdt"))
+    a = r.get_hget('spot:new:price', "ltc_usdt")
     print(type(a))
     print(a)

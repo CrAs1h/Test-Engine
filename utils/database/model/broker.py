@@ -42,6 +42,19 @@ class ModelBroker:
                    f"where user_type = {user_type} and user_id = {user_id}")
         return self._db.query(sql)
 
+    def get_normal_user_assets_all(self, trade_type: int = None) -> list:
+        sql = f"select * from `superex_broker`.normal_user_assets where trade_type = {trade_type}"
+        return self._db.query(sql)
+
+    def get_broker_settle_center_list(self):
+        sql = (f"select b.name,b.user_id,u.currency,sum(u.withdrawal) as withdrawal,"
+               f"sum(u.settled) as settled,sum(u.pending) as pending,sum(u.total) as total "
+               f"from `superex_broker`.broker as b "
+               f"LEFT JOIN `superex_broker`.user_assets as u on b.user_id = u.user_id "
+               f"where u.trade_type = 2 "
+               f"GROUP BY b.name,b.user_id,u.currency")
+        return self._db.query(sql)
+
     def get_user_assets_all(self, trade_type: int = 1) -> list:
         """
         trade_type:  1:合约 2:现货

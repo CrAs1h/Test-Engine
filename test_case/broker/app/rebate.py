@@ -36,7 +36,8 @@ class TestRebate:
 
     base_url = 'http://192.168.10.215:51035'
     headers = {'Content-Type': 'application/json'}
-    redis_key = 'spot:new:price:copy'
+    # redis_key = 'spot:new:price:copy'
+    redis_key = 'spot:new:price'
 
     order_list = list()
     # 确定返佣系统，是代理商还是常规返佣
@@ -62,8 +63,10 @@ class TestRebate:
         # 这是交易者的ID ,即下级
         cls.lower_user_id = 20221028
         # cls.lower_user_id = 20221044
-        cls.trade_type = 1               # 1，合约；2，现货
-        cls.order_id = 335071245309968384
+        cls.trade_type = 2
+        # rats-brc20
+        # 1，合约；2，现货
+        cls.order_id = 334412857093390336
         cls.sleep_time = 7
         # 现货
         # 334412857093390336
