@@ -26,13 +26,15 @@ class TestNormalSettleCenter:
         # TODO 没有写断言，只是测试工具
         :return:
         """
+        pending_sum = Decimal('0.0')
         _list = dict()
         result = self.mb.get_normal_user_assets_all(trade_type=2)
         for item in result:
             _list[item['user_id']] = {
                 "total": Decimal('0.0'),
                 "withdraw": Decimal('0.0'),
-                "settle": Decimal('0.0')
+                "settle": Decimal('0.0'),
+                "pending": Decimal('0.0')
             }
         for item in result:
             if item['currency'] != 'usdt':
@@ -42,10 +44,15 @@ class TestNormalSettleCenter:
                 _list[item['user_id']]['withdraw'] = _list[item['user_id']]['withdraw'] + item[
                     'withdrawal'] * coin_price
                 _list[item['user_id']]['settle'] = _list[item['user_id']]['settle'] + item['settled'] * coin_price
+                _list[item['user_id']]['pending'] = _list[item['user_id']]['pending'] + item['pending'] * coin_price
+                p = item['pending'] * coin_price
             else:
                 _list[item['user_id']]['total'] = _list[item['user_id']]['total'] + item['total']
                 _list[item['user_id']]['withdraw'] = _list[item['user_id']]['withdraw'] + item['withdrawal']
                 _list[item['user_id']]['settle'] = _list[item['user_id']]['settle'] + item['settled']
+                _list[item['user_id']]['pending'] = _list[item['user_id']]['pending'] + item['pending']
+                p = item['pending']
+            pending_sum += p
         print(_list)
 
 

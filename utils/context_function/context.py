@@ -4,9 +4,12 @@
 # @Date: 2023/9/2  22:11
 # @Describe: 各类测试用例内容替换方法，见继承的父类
 import random
+import json
+import base64
 
 from faker import Faker
 
+from common.setting import ensure_path_sep
 from utils.context_function.sql_assert import SQLAssert
 from utils.context_function.time import TimeUtils
 from utils.context_function.system import SystemUtils
@@ -91,11 +94,12 @@ class Context(SQLAssert, TimeUtils, SystemUtils, RedisUtils):
         """
         return str(self.faker.texts(ext_word_list=None)[0]).replace("\n", '')
 
-    def get_password(self,len=6) -> str:
+    def get_password(self, str_len=6) -> str:
         """
         :return:生成长度为6的密码
         """
-        return self.faker.password(length=int(len), special_chars=False, digits=True, upper_case=False, lower_case=False)
+        return self.faker.password(length=int(str_len), special_chars=False, digits=True, upper_case=False,
+                                   lower_case=False)
 
     def get_bank_card(self) -> str:
         """
@@ -103,3 +107,31 @@ class Context(SQLAssert, TimeUtils, SystemUtils, RedisUtils):
         :return:
         """
         return self.faker.bban()
+
+    @staticmethod
+    def get_api_key(token_id) -> str:
+        """
+        获取开放平台的TOKEN
+        :param token_id:
+        :return:
+        """
+        with open(ensure_path_sep(f"/cache/app_{token_id}_api_key"), "r", encoding="utf-8") as f:
+            token = f.read()
+        return token
+
+    @staticmethod
+    def jwt_decode(token_jwt='Bearer eyJ0eXAiOiJ..'):
+        """
+        将Jwt解析，返回payload里面的内容，payload 包含
+        sub,iss,aud,jti,iat,nbf,exp,user_id,member_id
+        :param token_jwt:
+        :return: 返回dict类型的 payload
+        """
+        try:
+            token_jwt = str('Bearer' + token_jwt).split('.')[1] + '=='
+            payload = str(base64.b64decode(token_jwt, validate=True))
+            payload = json.loads(payload.lstrip('b\'').rstrip('\''))
+        except Exception:
+            raise ValueError("Jwt_Token解析失败，请检查")
+
+        return payload

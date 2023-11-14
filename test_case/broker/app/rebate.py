@@ -61,7 +61,7 @@ class TestRebate:
     @classmethod
     def setup_class(cls):
         # 这是交易者的ID ,即下级
-        cls.lower_user_id = 20221028
+        cls.lower_user_id = 20221138
         # cls.lower_user_id = 20221044
         cls.trade_type = 2
         # rats-brc20
@@ -408,7 +408,7 @@ class TestRebate:
                 one['role'] = item['role']
                 data.append(one)
             # 发送请求
-            # INFO.logger.warning(data)
+            INFO.logger.warning(data)
             result = post(url=self.base_url + '/v3/public/spot-mq-order-test', data=dumps(data), headers=self.headers)
             INFO.logger.warning(result.json())
 
