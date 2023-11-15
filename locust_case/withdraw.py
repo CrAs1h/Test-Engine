@@ -14,7 +14,7 @@ class Purchase(TaskSet):
     def task_1(self):
         headers = dict()
         headers['language'] = 'zh-TC'
-        headers['userId'] = '20220957'
+        headers['userId'] = '20221043'
         headers['content-type'] = 'application/x-www-form-urlencoded'
         # headers['x-api-key'] = Context.get_api_key('0001')
         headers[

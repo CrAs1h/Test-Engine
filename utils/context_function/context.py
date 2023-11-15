@@ -6,6 +6,7 @@
 import random
 import json
 import base64
+import time
 
 from faker import Faker
 
@@ -135,3 +136,20 @@ class Context(SQLAssert, TimeUtils, SystemUtils, RedisUtils):
             raise ValueError("Jwt_Token解析失败，请检查")
 
         return payload
+
+    @staticmethod
+    def get_random_order_no(str_len=1):
+        """
+        随机获得指定长度的订单号
+        :param str_len: 长度
+        :return:
+        """
+        str_len = int(str_len)
+        date_tuple = time.strftime("%Y%m%d%H%M%S", time.localtime())
+        rnd = str(random.randint(0, 9999)).rjust(str_len, "0")
+        order_no = str(date_tuple) + rnd
+        return order_no
+if __name__ == '__main__':
+    t = Context()
+    a = t.get_random_order_no()
+    print(a)

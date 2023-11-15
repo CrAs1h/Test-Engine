@@ -63,10 +63,10 @@ class TestRebate:
         # 这是交易者的ID ,即下级
         cls.lower_user_id = 20221138
         # cls.lower_user_id = 20221044
-        cls.trade_type = 2
+        cls.trade_type = 1
         # rats-brc20
         # 1，合约；2，现货
-        cls.order_id = 334412857093390336
+        cls.order_id = 335071245309968377
         cls.sleep_time = 7
         # 现货
         # 334412857093390336
