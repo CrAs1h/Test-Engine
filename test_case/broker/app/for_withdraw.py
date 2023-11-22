@@ -2,9 +2,10 @@
 # Time:     2023/11/14 10:37
 # Author:   Otter.Lin
 # Describe:
-from requests import post
+from requests import post, get
 from json import dumps
 from time import sleep
+
 
 class ForWithdraw:
     def for_withdraw(self):
@@ -18,11 +19,17 @@ class ForWithdraw:
         data = {"tradeType": 2}
 
         for _ in range(0, 1000):
-            sleep(0.5)
+            sleep(0.1)
             result = post(url=base_url + '/broker/v3/settlement-center/withdraw', data=data, headers=headers)
             print(result.text)
+
+    def test(self):
+        base_url = 'https://test-api.superex.bike' + "/v3/private/init/userInvitationCount?minId=0&maxId=13&key=novaxInitOldData"
+        result = get(url=base_url)
+        print(result.text)
 
 
 if __name__ == '__main__':
     t = ForWithdraw()
     t.for_withdraw()
+    # t.test()

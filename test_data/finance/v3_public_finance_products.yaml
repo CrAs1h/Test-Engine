@@ -18,8 +18,6 @@ finance_v3_public_finance_products_01:
     tt2: ${{get_email_verify_code(52111111)}}
     tt: $cache{app_0001_token}
     test: ${{test_sql(521)}}
-    tes111t: 23232
-    test_time: ${{today_date()}}
     ket: $cache{ket_test}
   dependence_case:
   dependence_case_data:

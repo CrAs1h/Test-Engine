@@ -149,6 +149,8 @@ class Context(SQLAssert, TimeUtils, SystemUtils, RedisUtils):
         rnd = str(random.randint(0, 9999)).rjust(str_len, "0")
         order_no = str(date_tuple) + rnd
         return order_no
+
+
 if __name__ == '__main__':
     t = Context()
     a = t.get_random_order_no()

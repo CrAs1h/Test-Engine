@@ -46,7 +46,7 @@ class ForRebateSpot:
             'Content-Type': 'application/json'
         }
 
-        for _ in range(0, 1000):
+        for _ in range(0, 100):
             result = post(url=base_url + '/v3/public/spot-mq-order-test', data=dumps(data), headers=headers)
             print(result.text)
 

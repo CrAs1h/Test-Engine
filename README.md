@@ -49,6 +49,7 @@
 3. [测试用例支持方法字典表](./files/README/Founction.md)
 4. [测试用例缓存介绍](./files/README/Cache.md)
 5. [配置文件介绍](./files/README/Setting.md)
+6. [待开发的功能](./files/README/ProjectTask.md)
 
 ## Pytest 介绍
 
