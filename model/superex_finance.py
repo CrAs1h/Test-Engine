@@ -3,7 +3,7 @@
 from utils.database.mysql_control import SqlTools
 
 
-class SuperexFinanceBase:
+class SuperexFinance:
 	"""
 	@ 基础数据库查询方法
 	@ 此类方法由脚本[generate_model_file.py]生成，不允许新增或者修改
@@ -13,7 +13,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_account(*args, **kwargs):
+	def account(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -22,7 +22,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_account_transaction(*args, **kwargs):
+	def account_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -31,7 +31,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_apr_trend(*args, **kwargs):
+	def apr_trend(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -40,7 +40,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_apr_trend_daily(*args, **kwargs):
+	def apr_trend_daily(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -49,7 +49,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_banner(*args, **kwargs):
+	def banner(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -58,7 +58,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_deposit(*args, **kwargs):
+	def deposit(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -67,7 +67,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_deposit_purchase(*args, **kwargs):
+	def deposit_purchase(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -76,7 +76,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_deposit_redemption(*args, **kwargs):
+	def deposit_redemption(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -85,7 +85,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_entrance(*args, **kwargs):
+	def entrance(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -94,7 +94,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_faq(*args, **kwargs):
+	def faq(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -103,7 +103,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_faq_main(*args, **kwargs):
+	def faq_main(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -112,7 +112,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_loan(*args, **kwargs):
+	def loan(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -121,7 +121,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_loan_interest_log(*args, **kwargs):
+	def loan_interest_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -130,7 +130,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_loan_log(*args, **kwargs):
+	def loan_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -139,7 +139,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_account(*args, **kwargs):
+	def platform_account(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -148,7 +148,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_account_memos(*args, **kwargs):
+	def platform_account_memos(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -157,7 +157,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_account_transaction(*args, **kwargs):
+	def platform_account_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -166,7 +166,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_interest_difference(*args, **kwargs):
+	def platform_interest_difference(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -175,7 +175,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_interest_flat(*args, **kwargs):
+	def platform_interest_flat(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -184,7 +184,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_principal_flat(*args, **kwargs):
+	def platform_principal_flat(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -193,7 +193,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_statistics_capital(*args, **kwargs):
+	def platform_statistics_capital(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -202,7 +202,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_statistics_deposit(*args, **kwargs):
+	def platform_statistics_deposit(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -211,7 +211,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_statistics_product(*args, **kwargs):
+	def platform_statistics_product(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -220,7 +220,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_user_profit(*args, **kwargs):
+	def platform_user_profit(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -229,7 +229,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_product(*args, **kwargs):
+	def product(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -238,7 +238,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_product_apr(*args, **kwargs):
+	def product_apr(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -247,7 +247,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_product_currency(*args, **kwargs):
+	def product_currency(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -256,7 +256,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_product_quota(*args, **kwargs):
+	def product_quota(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -265,7 +265,7 @@ class SuperexFinanceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_special_user(*args, **kwargs):
+	def special_user(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -286,5 +286,5 @@ class SuperexFinanceCustom:
 
 
 if __name__ == '__main__':
-	test_base = SuperexFinanceBase()
+	test_base = SuperexFinance()
 	test_custom = SuperexFinanceCustom()

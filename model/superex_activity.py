@@ -3,7 +3,7 @@
 from utils.database.mysql_control import SqlTools
 
 
-class SuperexActivityBase:
+class SuperexActivity:
 	"""
 	@ 基础数据库查询方法
 	@ 此类方法由脚本[generate_model_file.py]生成，不允许新增或者修改
@@ -13,7 +13,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_ieo_config(*args, **kwargs):
+	def ieo_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -22,7 +22,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_ieo_content(*args, **kwargs):
+	def ieo_content(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -31,7 +31,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_ieo_currency_config(*args, **kwargs):
+	def ieo_currency_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -40,7 +40,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_ieo_distribution(*args, **kwargs):
+	def ieo_distribution(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -49,7 +49,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_ieo_operation_error_log(*args, **kwargs):
+	def ieo_operation_error_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -58,7 +58,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_ieo_order(*args, **kwargs):
+	def ieo_order(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -67,7 +67,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_ieo_rule(*args, **kwargs):
+	def ieo_rule(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -76,7 +76,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_ieo_stages(*args, **kwargs):
+	def ieo_stages(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -85,7 +85,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_ieo_vip_limit(*args, **kwargs):
+	def ieo_vip_limit(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -94,7 +94,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_mall_banner(*args, **kwargs):
+	def mall_banner(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -103,7 +103,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_mall_config(*args, **kwargs):
+	def mall_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -112,7 +112,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_mall_order_winner(*args, **kwargs):
+	def mall_order_winner(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -121,7 +121,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_mall_order_winner_imgs(*args, **kwargs):
+	def mall_order_winner_imgs(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -130,7 +130,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_mall_order_winner_memos(*args, **kwargs):
+	def mall_order_winner_memos(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -139,7 +139,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_mall_prize(*args, **kwargs):
+	def mall_prize(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -148,7 +148,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_mall_prize_lottery(*args, **kwargs):
+	def mall_prize_lottery(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -157,7 +157,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_mall_prize_memos(*args, **kwargs):
+	def mall_prize_memos(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -166,7 +166,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_mall_prize_order(*args, **kwargs):
+	def mall_prize_order(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -175,7 +175,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_mall_product(*args, **kwargs):
+	def mall_product(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -184,7 +184,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_mall_product_banner(*args, **kwargs):
+	def mall_product_banner(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -193,7 +193,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_mall_product_description_language(*args, **kwargs):
+	def mall_product_description_language(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -202,7 +202,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_mall_product_memos(*args, **kwargs):
+	def mall_product_memos(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -211,7 +211,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_mall_product_title_language(*args, **kwargs):
+	def mall_product_title_language(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -220,7 +220,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_mall_service_language(*args, **kwargs):
+	def mall_service_language(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -229,7 +229,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_operation_config(*args, **kwargs):
+	def operation_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -238,7 +238,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_operation_content(*args, **kwargs):
+	def operation_content(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -247,7 +247,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_operation_user_log(*args, **kwargs):
+	def operation_user_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -256,7 +256,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_task_award_log(*args, **kwargs):
+	def task_award_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -265,7 +265,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_task_data(*args, **kwargs):
+	def task_data(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -274,7 +274,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_task_et_rewards(*args, **kwargs):
+	def task_et_rewards(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -283,7 +283,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_task_et_rewards_config(*args, **kwargs):
+	def task_et_rewards_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -292,7 +292,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_task_language(*args, **kwargs):
+	def task_language(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -301,7 +301,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_task_push(*args, **kwargs):
+	def task_push(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -310,7 +310,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_task_reward(*args, **kwargs):
+	def task_reward(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -319,7 +319,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_task_rule(*args, **kwargs):
+	def task_rule(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -328,7 +328,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_task_template(*args, **kwargs):
+	def task_template(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -337,7 +337,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_task_title(*args, **kwargs):
+	def task_title(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -346,7 +346,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_task_user_progress(*args, **kwargs):
+	def task_user_progress(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -355,7 +355,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_task_version_config(*args, **kwargs):
+	def task_version_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -364,7 +364,7 @@ class SuperexActivityBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_task_version_info(*args, **kwargs):
+	def task_version_info(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -385,6 +385,5 @@ class SuperexActivityCustom:
 
 
 if __name__ == '__main__':
-	test_base = SuperexActivityBase()
+	test_base = SuperexActivity()
 	test_custom = SuperexActivityCustom()
-

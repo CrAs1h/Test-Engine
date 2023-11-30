@@ -3,7 +3,7 @@
 from utils.database.mysql_control import SqlTools
 
 
-class SuperexOtcBase:
+class SuperexOtc:
 	"""
 	@ 基础数据库查询方法
 	@ 此类方法由脚本[generate_model_file.py]生成，不允许新增或者修改
@@ -13,7 +13,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_ad(*args, **kwargs):
+	def otc_ad(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -22,7 +22,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_appeal(*args, **kwargs):
+	def otc_appeal(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -31,7 +31,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_config_system(*args, **kwargs):
+	def otc_config_system(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -40,7 +40,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_finance_record(*args, **kwargs):
+	def otc_finance_record(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -49,7 +49,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_market_rate(*args, **kwargs):
+	def otc_market_rate(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -58,7 +58,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_merchant(*args, **kwargs):
+	def otc_merchant(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -67,7 +67,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_merchant_apply(*args, **kwargs):
+	def otc_merchant_apply(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -76,7 +76,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_merchant_asterisk(*args, **kwargs):
+	def otc_merchant_asterisk(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -85,7 +85,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_merchant_remove(*args, **kwargs):
+	def otc_merchant_remove(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -94,7 +94,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_order(*args, **kwargs):
+	def otc_order(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -103,7 +103,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_order_detail(*args, **kwargs):
+	def otc_order_detail(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -112,7 +112,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_payment(*args, **kwargs):
+	def otc_payment(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -121,7 +121,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_payment_field(*args, **kwargs):
+	def otc_payment_field(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -130,7 +130,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_payment_international(*args, **kwargs):
+	def otc_payment_international(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -139,7 +139,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_rule_exchange_currency(*args, **kwargs):
+	def otc_rule_exchange_currency(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -148,7 +148,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_rule_exchange_fiat(*args, **kwargs):
+	def otc_rule_exchange_fiat(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -157,7 +157,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_rule_punish(*args, **kwargs):
+	def otc_rule_punish(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -166,7 +166,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_rule_transaction(*args, **kwargs):
+	def otc_rule_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -175,7 +175,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_rule_transaction_tn(*args, **kwargs):
+	def otc_rule_transaction_tn(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -184,7 +184,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_rule_transfer(*args, **kwargs):
+	def otc_rule_transfer(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -193,7 +193,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_socket_message(*args, **kwargs):
+	def otc_socket_message(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -202,7 +202,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_socket_message_mark(*args, **kwargs):
+	def otc_socket_message_mark(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -211,7 +211,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_transfer_order(*args, **kwargs):
+	def otc_transfer_order(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -220,7 +220,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_user_assets(*args, **kwargs):
+	def otc_user_assets(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -229,7 +229,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_user_auth(*args, **kwargs):
+	def otc_user_auth(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -238,7 +238,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_user_auth_config(*args, **kwargs):
+	def otc_user_auth_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -247,7 +247,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_user_auth_config_log(*args, **kwargs):
+	def otc_user_auth_config_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -256,7 +256,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_user_auth_log(*args, **kwargs):
+	def otc_user_auth_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -265,7 +265,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_user_data(*args, **kwargs):
+	def otc_user_data(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -274,7 +274,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_user_face_log(*args, **kwargs):
+	def otc_user_face_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -283,7 +283,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_user_favorability(*args, **kwargs):
+	def otc_user_favorability(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -292,7 +292,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_user_payment(*args, **kwargs):
+	def otc_user_payment(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -301,7 +301,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_third_supplier_api_config(*args, **kwargs):
+	def third_supplier_api_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -310,7 +310,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_third_supplier_config(*args, **kwargs):
+	def third_supplier_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -319,7 +319,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_third_supplier_currency(*args, **kwargs):
+	def third_supplier_currency(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -328,7 +328,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_third_supplier_currency_chain(*args, **kwargs):
+	def third_supplier_currency_chain(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -337,7 +337,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_third_supplier_fiat(*args, **kwargs):
+	def third_supplier_fiat(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -346,7 +346,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_third_supplier_payment(*args, **kwargs):
+	def third_supplier_payment(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -355,7 +355,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_third_supplier_ref(*args, **kwargs):
+	def third_supplier_ref(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -364,7 +364,7 @@ class SuperexOtcBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_undo_log(*args, **kwargs):
+	def undo_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -385,5 +385,5 @@ class SuperexOtcCustom:
 
 
 if __name__ == '__main__':
-	test_base = SuperexOtcBase()
+	test_base = SuperexOtc()
 	test_custom = SuperexOtcCustom()

@@ -16,14 +16,14 @@ Custom类，由开发人员自定义去创建方法，一般只有组合查询�
 
 | 类型           | 命名规则                           | 示例 | 返回数据   |
 | ------------------ | ---------------------------------- | ---------- | ---------- |
-| 基础类 | [query_] + [表名]              | query_life_member(*args, **kwargs)         | list       |
+| 基础类 | [表名]              | life_member(*args, **kwargs)         | list       |
 | 自定义类型 | [filter_] + [表名称] + [修饰关键词]    |   filter_life_third_taxis_member_addr(member_id)       | 自定义 |
 
 #### 通用方法调用示例 1
 
 ```python
-from model.db_order import OrderBase
-order_result_list = OrderBase.query_life_order_order(
+from model.db_order import Order
+order_result_list = Order.query_life_order_order(
     type='estate_earnest',
     close_time='is not null',
     order_by='id desc',
@@ -46,8 +46,8 @@ hotel_list = ThirdBase.query_life_third_hotels(
 #### 通用方法调用示例 3
 
 ```python
-from model.db_order import OrderBase
-order_result_list = OrderBase.query_life_order_order(
+from model.db_order import Order
+order_result_list = Order.query_life_order_order(
     member_id='>3'
 )
 order_result = order_result_list[0]

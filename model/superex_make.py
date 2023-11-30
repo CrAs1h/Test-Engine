@@ -3,7 +3,7 @@
 from utils.database.mysql_control import SqlTools
 
 
-class SuperexMakeBase:
+class SuperexMake:
 	"""
 	@ 基础数据库查询方法
 	@ 此类方法由脚本[generate_model_file.py]生成，不允许新增或者修改
@@ -13,7 +13,7 @@ class SuperexMakeBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_spot_index(*args, **kwargs):
+	def spot_index(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -22,7 +22,7 @@ class SuperexMakeBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_spot_maker(*args, **kwargs):
+	def spot_maker(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -31,7 +31,7 @@ class SuperexMakeBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_spot_platform(*args, **kwargs):
+	def spot_platform(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -52,5 +52,5 @@ class SuperexMakeCustom:
 
 
 if __name__ == '__main__':
-	test_base = SuperexMakeBase()
+	test_base = SuperexMake()
 	test_custom = SuperexMakeCustom()

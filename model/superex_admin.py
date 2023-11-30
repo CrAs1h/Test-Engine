@@ -3,7 +3,7 @@
 from utils.database.mysql_control import SqlTools
 
 
-class SuperexAdminBase:
+class SuperexAdmin:
 	"""
 	@ 基础数据库查询方法
 	@ 此类方法由脚本[generate_model_file.py]生成，不允许新增或者修改
@@ -13,7 +13,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_admin(*args, **kwargs):
+	def admin(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -22,7 +22,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_admin_menu(*args, **kwargs):
+	def admin_menu(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -31,7 +31,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_admin_menu_copy1(*args, **kwargs):
+	def admin_menu_copy1(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -40,7 +40,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_admin_menu_copy1_copy1(*args, **kwargs):
+	def admin_menu_copy1_copy1(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -49,7 +49,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_admin_role(*args, **kwargs):
+	def admin_role(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -58,7 +58,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_admin_role_menu(*args, **kwargs):
+	def admin_role_menu(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -67,7 +67,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_admin_user_role(*args, **kwargs):
+	def admin_user_role(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -76,7 +76,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_api_key(*args, **kwargs):
+	def api_key(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -85,7 +85,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_finance_admin(*args, **kwargs):
+	def finance_admin(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -94,7 +94,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_finance_menu(*args, **kwargs):
+	def finance_menu(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -103,7 +103,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_finance_menu_content(*args, **kwargs):
+	def finance_menu_content(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -112,7 +112,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_finance_role(*args, **kwargs):
+	def finance_role(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -121,7 +121,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_finance_role_menu(*args, **kwargs):
+	def finance_role_menu(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -130,7 +130,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_finance_user_role(*args, **kwargs):
+	def finance_user_role(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -139,7 +139,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_mailgun_email_image(*args, **kwargs):
+	def mailgun_email_image(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -148,7 +148,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_mailgun_email_sending_records(*args, **kwargs):
+	def mailgun_email_sending_records(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -157,7 +157,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_notification_message(*args, **kwargs):
+	def notification_message(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -166,7 +166,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_private_admin_menu(*args, **kwargs):
+	def private_admin_menu(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -175,7 +175,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_private_admin_role(*args, **kwargs):
+	def private_admin_role(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -184,7 +184,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_private_admin_role_menu(*args, **kwargs):
+	def private_admin_role_menu(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -193,7 +193,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_private_admin_user_role(*args, **kwargs):
+	def private_admin_user_role(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -202,7 +202,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_send_message_log(*args, **kwargs):
+	def send_message_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -211,7 +211,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_service_admin(*args, **kwargs):
+	def service_admin(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -220,7 +220,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_service_menu(*args, **kwargs):
+	def service_menu(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -229,7 +229,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_service_menu_content(*args, **kwargs):
+	def service_menu_content(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -238,7 +238,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_service_role(*args, **kwargs):
+	def service_role(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -247,7 +247,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_service_role_menu(*args, **kwargs):
+	def service_role_menu(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -256,7 +256,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_service_user_role(*args, **kwargs):
+	def service_user_role(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -265,7 +265,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_system_configure(*args, **kwargs):
+	def system_configure(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -274,7 +274,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tenant(*args, **kwargs):
+	def tenant(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -283,7 +283,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tenant_admin(*args, **kwargs):
+	def tenant_admin(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -292,7 +292,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tenant_group(*args, **kwargs):
+	def tenant_group(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -301,7 +301,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tenant_group_menu(*args, **kwargs):
+	def tenant_group_menu(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -310,7 +310,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tenant_menu(*args, **kwargs):
+	def tenant_menu(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -319,7 +319,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tenant_role(*args, **kwargs):
+	def tenant_role(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -328,7 +328,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tenant_role_menu(*args, **kwargs):
+	def tenant_role_menu(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -337,7 +337,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tenant_user_group(*args, **kwargs):
+	def tenant_user_group(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -346,7 +346,7 @@ class SuperexAdminBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tenant_user_role(*args, **kwargs):
+	def tenant_user_role(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -367,5 +367,5 @@ class SuperexAdminCustom:
 
 
 if __name__ == '__main__':
-	test_base = SuperexAdminBase()
+	test_base = SuperexAdmin()
 	test_custom = SuperexAdminCustom()

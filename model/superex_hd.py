@@ -3,7 +3,7 @@
 from utils.database.mysql_control import SqlTools
 
 
-class SuperexHdBase:
+class SuperexHd:
 	"""
 	@ 基础数据库查询方法
 	@ 此类方法由脚本[generate_model_file.py]生成，不允许新增或者修改
@@ -13,7 +13,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_avalanchec_address(*args, **kwargs):
+	def avalanchec_address(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -22,7 +22,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_avalanchec_address_transaction(*args, **kwargs):
+	def avalanchec_address_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -31,7 +31,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_avalanchec_balance(*args, **kwargs):
+	def avalanchec_balance(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -40,7 +40,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_avalanchec_token(*args, **kwargs):
+	def avalanchec_token(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -49,7 +49,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_avalanchec_transaction(*args, **kwargs):
+	def avalanchec_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -58,7 +58,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_bitcoin_btc_address(*args, **kwargs):
+	def bitcoin_btc_address(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -67,7 +67,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_bitcoin_btc_asset(*args, **kwargs):
+	def bitcoin_btc_asset(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -76,7 +76,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_bitcoin_btc_branch(*args, **kwargs):
+	def bitcoin_btc_branch(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -85,7 +85,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_bitcoin_btc_transaction(*args, **kwargs):
+	def bitcoin_btc_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -94,7 +94,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_bitcoin_btc_transaction_details(*args, **kwargs):
+	def bitcoin_btc_transaction_details(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -103,7 +103,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_bsc_address(*args, **kwargs):
+	def bsc_address(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -112,7 +112,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_bsc_address_transaction(*args, **kwargs):
+	def bsc_address_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -121,7 +121,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_bsc_balance(*args, **kwargs):
+	def bsc_balance(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -130,7 +130,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_bsc_token(*args, **kwargs):
+	def bsc_token(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -139,7 +139,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_bsc_transaction(*args, **kwargs):
+	def bsc_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -148,7 +148,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_btc_series_symbol(*args, **kwargs):
+	def btc_series_symbol(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -157,7 +157,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_chain_config(*args, **kwargs):
+	def chain_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -166,7 +166,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_dappradar_category(*args, **kwargs):
+	def dappradar_category(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -175,7 +175,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_dappradar_chain(*args, **kwargs):
+	def dappradar_chain(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -184,7 +184,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_dappradar_chain_category_desc(*args, **kwargs):
+	def dappradar_chain_category_desc(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -193,7 +193,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_dappradar_chain_desc_topn(*args, **kwargs):
+	def dappradar_chain_desc_topn(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -202,7 +202,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_dappradar_desc_language(*args, **kwargs):
+	def dappradar_desc_language(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -211,7 +211,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_dappradar_description(*args, **kwargs):
+	def dappradar_description(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -220,7 +220,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_doge_balance(*args, **kwargs):
+	def doge_balance(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -229,7 +229,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_doge_transaction(*args, **kwargs):
+	def doge_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -238,7 +238,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_doge_transaction_details(*args, **kwargs):
+	def doge_transaction_details(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -247,7 +247,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_eth_address(*args, **kwargs):
+	def eth_address(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -256,7 +256,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_eth_address_transaction(*args, **kwargs):
+	def eth_address_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -265,7 +265,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_eth_balance(*args, **kwargs):
+	def eth_balance(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -274,7 +274,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_eth_token(*args, **kwargs):
+	def eth_token(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -283,7 +283,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_eth_transaction(*args, **kwargs):
+	def eth_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -292,7 +292,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_omni_address_transaction(*args, **kwargs):
+	def omni_address_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -301,7 +301,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_omni_transaction(*args, **kwargs):
+	def omni_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -310,7 +310,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_polygon_address(*args, **kwargs):
+	def polygon_address(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -319,7 +319,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_polygon_address_transaction(*args, **kwargs):
+	def polygon_address_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -328,7 +328,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_polygon_balance(*args, **kwargs):
+	def polygon_balance(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -337,7 +337,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_polygon_token(*args, **kwargs):
+	def polygon_token(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -346,7 +346,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_polygon_transaction(*args, **kwargs):
+	def polygon_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -355,7 +355,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_scs_address(*args, **kwargs):
+	def scs_address(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -364,7 +364,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_scs_address_transaction(*args, **kwargs):
+	def scs_address_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -373,7 +373,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_scs_balance(*args, **kwargs):
+	def scs_balance(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -382,7 +382,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_scs_token(*args, **kwargs):
+	def scs_token(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -391,7 +391,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_scs_transaction(*args, **kwargs):
+	def scs_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -400,7 +400,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tron_address(*args, **kwargs):
+	def tron_address(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -409,7 +409,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tron_asset(*args, **kwargs):
+	def tron_asset(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -418,7 +418,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tron_token(*args, **kwargs):
+	def tron_token(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -427,7 +427,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tron_token_nile(*args, **kwargs):
+	def tron_token_nile(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -436,7 +436,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tron_transaction(*args, **kwargs):
+	def tron_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -445,7 +445,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tscs_address(*args, **kwargs):
+	def tscs_address(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -454,7 +454,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tscs_address_transaction(*args, **kwargs):
+	def tscs_address_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -463,7 +463,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tscs_balance(*args, **kwargs):
+	def tscs_balance(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -472,7 +472,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tscs_token(*args, **kwargs):
+	def tscs_token(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -481,7 +481,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_tscs_transaction(*args, **kwargs):
+	def tscs_transaction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -490,7 +490,7 @@ class SuperexHdBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_web3j_address(*args, **kwargs):
+	def web3j_address(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -511,5 +511,5 @@ class SuperexHdCustom:
 
 
 if __name__ == '__main__':
-	test_base = SuperexHdBase()
+	test_base = SuperexHd()
 	test_custom = SuperexHdCustom()

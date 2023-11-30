@@ -3,7 +3,7 @@
 from utils.database.mysql_control import SqlTools
 
 
-class SuperexBrokerBase:
+class SuperexBroker:
 	"""
 	@ 基础数据库查询方法
 	@ 此类方法由脚本[generate_model_file.py]生成，不允许新增或者修改
@@ -13,7 +13,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker(*args, **kwargs):
+	def broker(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -22,7 +22,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_audit(*args, **kwargs):
+	def broker_audit(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -31,7 +31,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_audit_history(*args, **kwargs):
+	def broker_audit_history(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -40,7 +40,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_level_log(*args, **kwargs):
+	def broker_level_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -49,7 +49,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_log(*args, **kwargs):
+	def broker_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -58,7 +58,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_money_log(*args, **kwargs):
+	def broker_money_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -67,7 +67,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_channel(*args, **kwargs):
+	def channel(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -76,7 +76,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_correction(*args, **kwargs):
+	def correction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -85,7 +85,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_correction_record(*args, **kwargs):
+	def correction_record(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -94,7 +94,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_normal_correction(*args, **kwargs):
+	def normal_correction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -103,7 +103,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_normal_money_log(*args, **kwargs):
+	def normal_money_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -112,7 +112,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_normal_spot_record(*args, **kwargs):
+	def normal_spot_record(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -121,7 +121,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_normal_spot_reports_detail(*args, **kwargs):
+	def normal_spot_reports_detail(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -130,7 +130,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_normal_spot_reports_invitee_all(*args, **kwargs):
+	def normal_spot_reports_invitee_all(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -139,7 +139,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_normal_spot_reports_invitee_day(*args, **kwargs):
+	def normal_spot_reports_invitee_day(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -148,7 +148,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_normal_spot_reports_inviter_all(*args, **kwargs):
+	def normal_spot_reports_inviter_all(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -157,7 +157,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_normal_spot_reports_inviter_day(*args, **kwargs):
+	def normal_spot_reports_inviter_day(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -166,7 +166,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_normal_swap_record(*args, **kwargs):
+	def normal_swap_record(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -175,7 +175,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_normal_swap_reports_detail(*args, **kwargs):
+	def normal_swap_reports_detail(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -184,7 +184,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_normal_swap_reports_invitee_all(*args, **kwargs):
+	def normal_swap_reports_invitee_all(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -193,7 +193,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_normal_swap_reports_invitee_day(*args, **kwargs):
+	def normal_swap_reports_invitee_day(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -202,7 +202,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_normal_swap_reports_inviter_all(*args, **kwargs):
+	def normal_swap_reports_inviter_all(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -211,7 +211,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_normal_swap_reports_inviter_day(*args, **kwargs):
+	def normal_swap_reports_inviter_day(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -220,7 +220,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_normal_user_assets(*args, **kwargs):
+	def normal_user_assets(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -229,7 +229,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_spot_record(*args, **kwargs):
+	def spot_record(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -238,7 +238,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_spot_record_copy1(*args, **kwargs):
+	def spot_record_copy1(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -247,7 +247,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_spot_reports_broker_all(*args, **kwargs):
+	def spot_reports_broker_all(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -256,7 +256,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_spot_reports_broker_day(*args, **kwargs):
+	def spot_reports_broker_day(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -265,7 +265,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_spot_reports_detail(*args, **kwargs):
+	def spot_reports_detail(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -274,7 +274,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_spot_reports_user_all(*args, **kwargs):
+	def spot_reports_user_all(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -283,7 +283,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_spot_reports_user_day(*args, **kwargs):
+	def spot_reports_user_day(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -292,7 +292,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_spread_type(*args, **kwargs):
+	def spread_type(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -301,7 +301,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_spread_type_language(*args, **kwargs):
+	def spread_type_language(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -310,7 +310,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_swap_record(*args, **kwargs):
+	def swap_record(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -319,7 +319,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_swap_reports_broker_all(*args, **kwargs):
+	def swap_reports_broker_all(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -328,7 +328,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_swap_reports_broker_day(*args, **kwargs):
+	def swap_reports_broker_day(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -337,7 +337,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_swap_reports_detail(*args, **kwargs):
+	def swap_reports_detail(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -346,7 +346,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_swap_reports_user_all(*args, **kwargs):
+	def swap_reports_user_all(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -355,7 +355,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_swap_reports_user_day(*args, **kwargs):
+	def swap_reports_user_day(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -364,7 +364,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_undo_log(*args, **kwargs):
+	def undo_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -373,7 +373,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_assets(*args, **kwargs):
+	def user_assets(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -382,7 +382,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_invitation(*args, **kwargs):
+	def user_invitation(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -391,7 +391,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_invitation_config(*args, **kwargs):
+	def user_invitation_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -400,7 +400,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_invitation_profit(*args, **kwargs):
+	def user_invitation_profit(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -409,7 +409,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_invitation_record(*args, **kwargs):
+	def user_invitation_record(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -418,7 +418,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_money_log(*args, **kwargs):
+	def user_money_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -427,7 +427,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_reports_all(*args, **kwargs):
+	def user_reports_all(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -436,7 +436,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_reports_day(*args, **kwargs):
+	def user_reports_day(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -445,7 +445,7 @@ class SuperexBrokerBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_vip_level(*args, **kwargs):
+	def vip_level(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -466,7 +466,5 @@ class SuperexBrokerCustom:
 
 
 if __name__ == '__main__':
-	test_base = SuperexBrokerBase()
+	test_base = SuperexBroker()
 	test_custom = SuperexBrokerCustom()
-	a = test_base.query_broker()
-	print(a)

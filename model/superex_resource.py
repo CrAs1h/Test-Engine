@@ -3,7 +3,7 @@
 from utils.database.mysql_control import SqlTools
 
 
-class SuperexResourceBase:
+class SuperexResource:
 	"""
 	@ 基础数据库查询方法
 	@ 此类方法由脚本[generate_model_file.py]生成，不允许新增或者修改
@@ -13,7 +13,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_activity_award_log(*args, **kwargs):
+	def activity_award_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -22,7 +22,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_activity_config(*args, **kwargs):
+	def activity_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -31,7 +31,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_activity_inviter_trade_num(*args, **kwargs):
+	def activity_inviter_trade_num(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -40,7 +40,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_activity_inviter_trade_total(*args, **kwargs):
+	def activity_inviter_trade_total(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -49,7 +49,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_activity_inviter_trade_total_copy1(*args, **kwargs):
+	def activity_inviter_trade_total_copy1(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -58,7 +58,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_activity_rules(*args, **kwargs):
+	def activity_rules(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -67,7 +67,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_activity_task_config(*args, **kwargs):
+	def activity_task_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -76,7 +76,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_activity_task_data(*args, **kwargs):
+	def activity_task_data(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -85,7 +85,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_activity_task_push(*args, **kwargs):
+	def activity_task_push(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -94,7 +94,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_activity_user_rewards(*args, **kwargs):
+	def activity_user_rewards(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -103,7 +103,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_activity_user_rewards_copy1(*args, **kwargs):
+	def activity_user_rewards_copy1(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -112,7 +112,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_activity_user_rewards_log(*args, **kwargs):
+	def activity_user_rewards_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -121,7 +121,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_activity_user_rewards_log_copy1(*args, **kwargs):
+	def activity_user_rewards_log_copy1(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -130,7 +130,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_app_version(*args, **kwargs):
+	def app_version(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -139,7 +139,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_app_version_description(*args, **kwargs):
+	def app_version_description(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -148,7 +148,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_banner(*args, **kwargs):
+	def banner(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -157,7 +157,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_college_article(*args, **kwargs):
+	def college_article(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -166,7 +166,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_college_article_category(*args, **kwargs):
+	def college_article_category(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -175,7 +175,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_college_language(*args, **kwargs):
+	def college_language(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -184,7 +184,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_college_video(*args, **kwargs):
+	def college_video(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -193,7 +193,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_contact(*args, **kwargs):
+	def contact(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -202,7 +202,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_currency_info(*args, **kwargs):
+	def currency_info(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -211,7 +211,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_currency_info_content(*args, **kwargs):
+	def currency_info_content(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -220,7 +220,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_dao_area(*args, **kwargs):
+	def dao_area(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -229,7 +229,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_dao_member(*args, **kwargs):
+	def dao_member(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -238,7 +238,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_dao_member_contact(*args, **kwargs):
+	def dao_member_contact(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -247,7 +247,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_dao_member_profile(*args, **kwargs):
+	def dao_member_profile(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -256,7 +256,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_draw_config(*args, **kwargs):
+	def draw_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -265,7 +265,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_draw_prize(*args, **kwargs):
+	def draw_prize(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -274,7 +274,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_draw_prize_detail(*args, **kwargs):
+	def draw_prize_detail(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -283,7 +283,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_draw_rules(*args, **kwargs):
+	def draw_rules(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -292,7 +292,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_draw_user_detail(*args, **kwargs):
+	def draw_user_detail(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -301,7 +301,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_draw_user_log(*args, **kwargs):
+	def draw_user_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -310,7 +310,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_draw_user_total(*args, **kwargs):
+	def draw_user_total(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -319,7 +319,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_event_award_config(*args, **kwargs):
+	def event_award_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -328,7 +328,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_event_config(*args, **kwargs):
+	def event_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -337,7 +337,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_event_language_config(*args, **kwargs):
+	def event_language_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -346,7 +346,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_event_notice_config(*args, **kwargs):
+	def event_notice_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -355,7 +355,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_guide(*args, **kwargs):
+	def guide(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -364,7 +364,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_guide_info(*args, **kwargs):
+	def guide_info(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -373,7 +373,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_link_address(*args, **kwargs):
+	def link_address(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -382,7 +382,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_link_address_language(*args, **kwargs):
+	def link_address_language(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -391,7 +391,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_notice_language_config(*args, **kwargs):
+	def notice_language_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -400,7 +400,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_popup_config(*args, **kwargs):
+	def popup_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -409,7 +409,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_popup_content(*args, **kwargs):
+	def popup_content(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -418,7 +418,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_popup_direction(*args, **kwargs):
+	def popup_direction(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -427,7 +427,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_sign_config(*args, **kwargs):
+	def sign_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -436,7 +436,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_sign_config_rule(*args, **kwargs):
+	def sign_config_rule(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -445,7 +445,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_sign_countersign(*args, **kwargs):
+	def sign_countersign(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -454,7 +454,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_sign_draw_data(*args, **kwargs):
+	def sign_draw_data(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -463,7 +463,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_sign_reward_config(*args, **kwargs):
+	def sign_reward_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -472,7 +472,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_sign_user(*args, **kwargs):
+	def sign_user(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -481,7 +481,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_sign_user_log(*args, **kwargs):
+	def sign_user_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -490,7 +490,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_sign_user_reward(*args, **kwargs):
+	def sign_user_reward(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -499,7 +499,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_system_image(*args, **kwargs):
+	def system_image(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -508,7 +508,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_coupon(*args, **kwargs):
+	def user_coupon(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -517,7 +517,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_coupon_log(*args, **kwargs):
+	def user_coupon_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -526,7 +526,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_coupon_rule(*args, **kwargs):
+	def user_coupon_rule(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -535,7 +535,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_web_banner(*args, **kwargs):
+	def web_banner(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -544,7 +544,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_web_banner_language(*args, **kwargs):
+	def web_banner_language(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -553,7 +553,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_worldcup_bet(*args, **kwargs):
+	def worldcup_bet(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -562,7 +562,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_worldcup_config(*args, **kwargs):
+	def worldcup_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -571,7 +571,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_worldcup_config_content(*args, **kwargs):
+	def worldcup_config_content(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -580,7 +580,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_worldcup_game_config(*args, **kwargs):
+	def worldcup_game_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -589,7 +589,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_worldcup_statistics(*args, **kwargs):
+	def worldcup_statistics(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -598,7 +598,7 @@ class SuperexResourceBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_worldcup_team(*args, **kwargs):
+	def worldcup_team(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -619,5 +619,5 @@ class SuperexResourceCustom:
 
 
 if __name__ == '__main__':
-	test_base = SuperexResourceBase()
+	test_base = SuperexResource()
 	test_custom = SuperexResourceCustom()

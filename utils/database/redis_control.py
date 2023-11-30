@@ -22,12 +22,8 @@ class RedisHandler:
             db=config.redis_db.database
         )
 
-    def set_string(
-            self, name: Text,
-            value, exp_time=None,
-            exp_milliseconds=None,
-            name_not_exist=False,
-            name_exit=False) -> None:
+    def set_string(self, name: Text, value, exp_time=None, exp_milliseconds=None, name_not_exist=False,
+                   name_exit=False):
         """
         缓存中写入 str（单个）
         :param name: 缓存名称
@@ -83,7 +79,7 @@ class RedisHandler:
         try:
             value = self._redis.hget(name, key).decode('utf-8')
         except AttributeError:
-            value = str({"price":'0.0'})
+            value = str({"price": '0.0'})
         return value
 
     def set_many(self, *args, **kwargs):
@@ -115,12 +111,16 @@ class RedisHandler:
     #     self._redis.delete(name)
 
 
+class RedisUtils:
+    def __init__(self):
+        self.redis_handler = RedisHandler()
+
+    def get_usdt_price(self, symbol: str, redis_key='spot:new:price'):
+        redis_data = self.redis_handler.get_hget(redis_key, symbol)
+        return eval(redis_data)['price']
+
+
 if __name__ == '__main__':
     r = RedisHandler()
-    # print(r)
-    # "t".replace('"', '')
-    # print(type(float(r.get_key('finance:minuteBaseApr').replace('"', ''))))
-    # print(r.get_key('spot:new:price'))
-    a = r.get_hget('spot:new:price', "ltc_usdt")
-    print(type(a))
-    print(a)
+    u = RedisUtils()
+    u.get_usdt_price('btc')

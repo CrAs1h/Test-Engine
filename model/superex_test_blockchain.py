@@ -3,7 +3,7 @@
 from utils.database.mysql_control import SqlTools
 
 
-class SuperexTestBlockchainBase:
+class SuperexTestBlockchain:
 	"""
 	@ 基础数据库查询方法
 	@ 此类方法由脚本[generate_model_file.py]生成，不允许新增或者修改
@@ -13,7 +13,7 @@ class SuperexTestBlockchainBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_blockchain(*args, **kwargs):
+	def blockchain(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -22,7 +22,7 @@ class SuperexTestBlockchainBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_blockchain_auth(*args, **kwargs):
+	def blockchain_auth(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -31,7 +31,7 @@ class SuperexTestBlockchainBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_blockchain_category(*args, **kwargs):
+	def blockchain_category(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -40,7 +40,7 @@ class SuperexTestBlockchainBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_blockchain_chain(*args, **kwargs):
+	def blockchain_chain(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -49,7 +49,7 @@ class SuperexTestBlockchainBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_blockchain_config_protocol(*args, **kwargs):
+	def blockchain_config_protocol(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -58,7 +58,7 @@ class SuperexTestBlockchainBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_blockchain_copy1(*args, **kwargs):
+	def blockchain_copy1(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -67,7 +67,7 @@ class SuperexTestBlockchainBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_blockchain_currency(*args, **kwargs):
+	def blockchain_currency(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -76,7 +76,7 @@ class SuperexTestBlockchainBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_blockchain_monitor_address(*args, **kwargs):
+	def blockchain_monitor_address(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -85,7 +85,7 @@ class SuperexTestBlockchainBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_blockchain_node_server(*args, **kwargs):
+	def blockchain_node_server(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -94,7 +94,7 @@ class SuperexTestBlockchainBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_blockchain_webhook(*args, **kwargs):
+	def blockchain_webhook(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -103,7 +103,7 @@ class SuperexTestBlockchainBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_blockchain_webhook_history(*args, **kwargs):
+	def blockchain_webhook_history(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -124,5 +124,5 @@ class SuperexTestBlockchainCustom:
 
 
 if __name__ == '__main__':
-	test_base = SuperexTestBlockchainBase()
+	test_base = SuperexTestBlockchain()
 	test_custom = SuperexTestBlockchainCustom()

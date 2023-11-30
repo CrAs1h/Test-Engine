@@ -3,7 +3,7 @@
 from utils.database.mysql_control import SqlTools
 
 
-class SuperexUsercenterBase:
+class SuperexUsercenter:
 	"""
 	@ 基础数据库查询方法
 	@ 此类方法由脚本[generate_model_file.py]生成，不允许新增或者修改
@@ -13,7 +13,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_bank(*args, **kwargs):
+	def bank(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -22,7 +22,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_banner(*args, **kwargs):
+	def banner(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -31,7 +31,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker(*args, **kwargs):
+	def broker(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -40,7 +40,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_level(*args, **kwargs):
+	def broker_level(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -49,7 +49,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_menu(*args, **kwargs):
+	def broker_menu(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -58,7 +58,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_move_log(*args, **kwargs):
+	def broker_move_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -67,7 +67,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_path(*args, **kwargs):
+	def broker_path(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -76,7 +76,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_rebate_history(*args, **kwargs):
+	def broker_rebate_history(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -85,7 +85,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_super_order(*args, **kwargs):
+	def broker_super_order(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -94,7 +94,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_super_position_config(*args, **kwargs):
+	def broker_super_position_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -103,7 +103,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_super_rebate(*args, **kwargs):
+	def broker_super_rebate(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -112,7 +112,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_super_rebate_detail(*args, **kwargs):
+	def broker_super_rebate_detail(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -121,7 +121,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_super_rebate_history(*args, **kwargs):
+	def broker_super_rebate_history(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -130,7 +130,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_swap_order(*args, **kwargs):
+	def broker_swap_order(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -139,7 +139,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_swap_rebate(*args, **kwargs):
+	def broker_swap_rebate(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -148,7 +148,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_swap_rebate_detail(*args, **kwargs):
+	def broker_swap_rebate_detail(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -157,7 +157,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_swap_rebate_history(*args, **kwargs):
+	def broker_swap_rebate_history(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -166,7 +166,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_broker_user(*args, **kwargs):
+	def broker_user(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -175,7 +175,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_gift_config(*args, **kwargs):
+	def gift_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -184,7 +184,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_gift_invite(*args, **kwargs):
+	def gift_invite(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -193,7 +193,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_gift_log(*args, **kwargs):
+	def gift_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -202,7 +202,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_gift_register(*args, **kwargs):
+	def gift_register(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -211,7 +211,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_internal_message(*args, **kwargs):
+	def internal_message(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -220,7 +220,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_internal_message_content(*args, **kwargs):
+	def internal_message_content(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -229,7 +229,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_internal_message_log(*args, **kwargs):
+	def internal_message_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -238,7 +238,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_internal_message_push_log(*args, **kwargs):
+	def internal_message_push_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -247,7 +247,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_internal_message_status(*args, **kwargs):
+	def internal_message_status(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -256,7 +256,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_merchant(*args, **kwargs):
+	def otc_merchant(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -265,7 +265,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_poster(*args, **kwargs):
+	def poster(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -274,7 +274,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_quick_area_config(*args, **kwargs):
+	def quick_area_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -283,7 +283,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_quick_area_title(*args, **kwargs):
+	def quick_area_title(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -292,7 +292,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_recommend_config(*args, **kwargs):
+	def recommend_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -301,7 +301,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user(*args, **kwargs):
+	def user(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -310,7 +310,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_auth_config(*args, **kwargs):
+	def user_auth_config(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -319,7 +319,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_ban_log(*args, **kwargs):
+	def user_ban_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -328,7 +328,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_cancel_log(*args, **kwargs):
+	def user_cancel_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -337,7 +337,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_collect(*args, **kwargs):
+	def user_collect(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -346,7 +346,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_copy1(*args, **kwargs):
+	def user_copy1(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -355,7 +355,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_device(*args, **kwargs):
+	def user_device(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -364,7 +364,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_face_log(*args, **kwargs):
+	def user_face_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -373,7 +373,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_intermediate_auth(*args, **kwargs):
+	def user_intermediate_auth(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -382,7 +382,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_invitation(*args, **kwargs):
+	def user_invitation(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -391,7 +391,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_invitation_copy1(*args, **kwargs):
+	def user_invitation_copy1(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -400,7 +400,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_invitation_copy2(*args, **kwargs):
+	def user_invitation_copy2(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -409,7 +409,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_invitation_record(*args, **kwargs):
+	def user_invitation_record(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -418,7 +418,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_login_log(*args, **kwargs):
+	def user_login_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -427,7 +427,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_oauth(*args, **kwargs):
+	def user_oauth(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -436,7 +436,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_primary_auth(*args, **kwargs):
+	def user_primary_auth(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -445,7 +445,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_region_status(*args, **kwargs):
+	def user_region_status(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -454,7 +454,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_register_statistics(*args, **kwargs):
+	def user_register_statistics(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -463,7 +463,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_safe_log(*args, **kwargs):
+	def user_safe_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -472,7 +472,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_safe_operation_log(*args, **kwargs):
+	def user_safe_operation_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -481,7 +481,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_unique_email(*args, **kwargs):
+	def user_unique_email(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -490,7 +490,7 @@ class SuperexUsercenterBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_wallet_authorization(*args, **kwargs):
+	def wallet_authorization(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -511,5 +511,5 @@ class SuperexUsercenterCustom:
 
 
 if __name__ == '__main__':
-	test_base = SuperexUsercenterBase()
+	test_base = SuperexUsercenter()
 	test_custom = SuperexUsercenterCustom()

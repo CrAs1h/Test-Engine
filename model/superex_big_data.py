@@ -3,7 +3,7 @@
 from utils.database.mysql_control import SqlTools
 
 
-class SuperexBigDataBase:
+class SuperexBigData:
 	"""
 	@ 基础数据库查询方法
 	@ 此类方法由脚本[generate_model_file.py]生成，不允许新增或者修改
@@ -13,7 +13,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_api_key(*args, **kwargs):
+	def api_key(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -22,7 +22,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_country_code(*args, **kwargs):
+	def country_code(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -31,7 +31,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_day_behavior_statistics(*args, **kwargs):
+	def day_behavior_statistics(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -40,7 +40,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_day_deposit_statistics(*args, **kwargs):
+	def day_deposit_statistics(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -49,7 +49,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_day_first_behavior_statistics(*args, **kwargs):
+	def day_first_behavior_statistics(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -58,7 +58,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_day_trade_statistics(*args, **kwargs):
+	def day_trade_statistics(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -67,7 +67,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_deposit_sum(*args, **kwargs):
+	def deposit_sum(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -76,7 +76,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_k_line_day_price(*args, **kwargs):
+	def k_line_day_price(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -85,7 +85,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_otc_order(*args, **kwargs):
+	def otc_order(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -94,7 +94,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_active_user(*args, **kwargs):
+	def platform_active_user(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -103,7 +103,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_fee_sum(*args, **kwargs):
+	def platform_fee_sum(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -112,7 +112,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_statistics(*args, **kwargs):
+	def platform_statistics(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -121,7 +121,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_statistics_rebate_cashback(*args, **kwargs):
+	def platform_statistics_rebate_cashback(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -130,7 +130,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_statistics_trade_spot(*args, **kwargs):
+	def platform_statistics_trade_spot(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -139,7 +139,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_statistics_trade_spot_symbol(*args, **kwargs):
+	def platform_statistics_trade_spot_symbol(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -148,7 +148,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_statistics_trade_swap(*args, **kwargs):
+	def platform_statistics_trade_swap(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -157,7 +157,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_statistics_trade_swap_symbol(*args, **kwargs):
+	def platform_statistics_trade_swap_symbol(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -166,7 +166,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_platform_user_login_log(*args, **kwargs):
+	def platform_user_login_log(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -175,7 +175,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_snapshoot_platform_assets_statistics(*args, **kwargs):
+	def snapshoot_platform_assets_statistics(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -184,7 +184,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_snapshoot_user_assets_statistics(*args, **kwargs):
+	def snapshoot_user_assets_statistics(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -193,7 +193,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_spot_order(*args, **kwargs):
+	def spot_order(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -202,7 +202,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_spot_order_record(*args, **kwargs):
+	def spot_order_record(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -211,7 +211,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_spot_user_assets_statistics(*args, **kwargs):
+	def spot_user_assets_statistics(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -220,7 +220,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_swap_front_finance_record(*args, **kwargs):
+	def swap_front_finance_record(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -229,7 +229,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_swap_front_order(*args, **kwargs):
+	def swap_front_order(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -238,7 +238,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_swap_front_order_record(*args, **kwargs):
+	def swap_front_order_record(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -247,7 +247,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_currency_order(*args, **kwargs):
+	def user_currency_order(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -256,7 +256,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_first_deposit_time(*args, **kwargs):
+	def user_first_deposit_time(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -265,7 +265,7 @@ class SuperexBigDataBase:
 
 	@staticmethod
 	@SqlTools.table_custom_condition
-	def query_user_tag(*args, **kwargs):
+	def user_tag(*args, **kwargs):
 		"""
 		:return:
 		"""
@@ -286,5 +286,5 @@ class SuperexBigDataCustom:
 
 
 if __name__ == '__main__':
-	test_base = SuperexBigDataBase()
+	test_base = SuperexBigData()
 	test_custom = SuperexBigDataCustom()

@@ -50,7 +50,7 @@ class GenerateModelFile:
                 db_name = [str(t).capitalize() for t in database_name.split("_")]
                 for temp in db_name:
                     class_name += temp
-                f.write(f"class {class_name}Base:\n")
+                f.write(f"class {class_name}:\n")
                 f.write('\t"""\n')
                 f.write('\t@ 基础数据库查询方法\n')
                 f.write('\t@ 此类方法由脚本[generate_model_file.py]生成，不允许新增或者修改\n')
@@ -68,7 +68,7 @@ class GenerateModelFile:
                     if tb_name not in []:
                         f.write("\n\t@staticmethod\n")
                         f.write("\t@SqlTools.table_custom_condition\n")
-                        f.write(f"\tdef query_{tb_name}(*args, **kwargs):\n")
+                        f.write(f"\tdef {tb_name}(*args, **kwargs):\n")
                         f.write('\t\t"""\n')
                         f.write('\t\t:return:\n')
                         f.write('\t\t"""\n')
@@ -86,7 +86,7 @@ class GenerateModelFile:
                 f.write("\tdef filter_tb_name():\n")
                 f.write("\t\tpass\n\n\n")
                 f.write("if __name__ == '__main__':\n")
-                f.write(f"\ttest_base = {class_name}Base()\n")
+                f.write(f"\ttest_base = {class_name}()\n")
                 f.write(f"\ttest_custom = {class_name}Custom()\n")
                 f.close()
                 tb_conn.close()
