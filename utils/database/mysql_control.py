@@ -1,17 +1,19 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 import ast
+from functools import wraps
 import datetime
 import decimal
 from warnings import filterwarnings
-import pymysql
 from typing import List, Union, Text, Dict
+
+import pymysql
+
 from utils import config
 from utils.logging.log_control import ERROR
 from utils.read_files_tools.regular_control import sql_regular
 from utils.read_files_tools.regular_control import cache_regular
 from utils.other.exceptions import DataAcquisitionFailed, ValueTypeError
-
 from utils.logging.log_decorator import INFO
 
 # 忽略 Mysql 告警信息
@@ -49,13 +51,14 @@ class MysqlDB:
             except AttributeError as error:
                 ERROR.logger.error("数据库连接失败，失败原因 %s", error)
 
-        def query(self, sql, state="all",is_print=True):
+        def query(self, sql, state="all", is_print=True):
             """
-                查询
-                :param sql:
-                :param state:  all 是默认查询全部
-                :return:
-                """
+            查询
+            :param sql:
+            :param state:  all 是默认查询全部
+            :param is_print: 是否打印查询结果
+            :return:
+            """
             try:
                 if is_print:
                     INFO.logger.info('执行SQL:  ' + sql)
@@ -83,10 +86,10 @@ class MysqlDB:
 
         def execute(self, sql: Text):
             """
-                更新 、 删除、 新增
-                :param sql:
-                :return:
-                """
+            更新 、 删除、 新增
+            :param sql:
+            :return:
+            """
             try:
                 # 使用 execute 操作 sql
                 rows = self.cur.execute(sql)
@@ -179,6 +182,93 @@ class AssertExecution(MysqlDB):
             raise error_data
 
 
+class SqlTools:
+    @staticmethod
+    def table_custom_condition(func):
+        """
+        多个条件用 And 查找，不支持其他逻辑表达式
+        自定义条件的查询方法，适用于单表 + 组合条件
+        兼容 is null   is not null  <   >   <>  这几种条件方式，
+        使用方法 key = '< 555' ;  key = 'is null'
+        可使用 order_by limit
+        不适用与多表或者聚合联查、高级函数、多次判断相同的字段
+        :return: 查询集合 list
+        """
+
+        @wraps(func)
+        def sql_transfer(*args, **kwargs):
+            my_db = MysqlDB()
+            # 条件
+            condition = ""
+            # 排序方式
+            order_by = ''
+            # 条数
+            limit = 0
+            for key, value in kwargs.items():
+                if key == 'order_by':
+                    order_by = ' order by ' + value
+                elif str(value).lower().lstrip(' ').rstrip(' ') in ['is null', 'is not null']:
+                    condition += ' and ' + str(key) + ' ' + str(value) + ' '
+                elif str(value).strip(' ')[:1] in ['<', '>'] or str(value).strip(' ')[:1] == '<>':
+                    condition += ' and ' + str(key) + str(value) + ' '
+                elif key == 'limit':
+                    limit = value
+                else:
+                    condition += ' and ' + str(key) + "='" + str(value) + "'"
+            sql = func(*args, **kwargs)
+            if condition == '':
+                sql = sql + condition[4:] + order_by
+            else:
+                sql = sql + ' where' + condition[4:] + order_by
+
+            if limit != 0:
+                sql = sql + ' limit ' + str(limit)
+
+            result = my_db.query(sql)
+
+            return result
+
+        return sql_transfer
+
+    @staticmethod
+    def custom_sql(func):
+        """
+        自定义任意SQL语句
+        :return 查询集合 list
+        """
+
+        @wraps(func)
+        def sql_transfer(*args, **kwargs):
+            my_db = MysqlDB()
+            print(args)
+            sql = func(*args, **kwargs)
+            result = my_db.query(sql)
+
+            return result
+
+        return sql_transfer
+
+    @staticmethod
+    def update_sql(func):
+        """
+        更新SQL语句
+        :return 查询集合 list
+        """
+
+        @wraps(func)
+        def sql_transfer(*args, **kwargs):
+            my_db = MysqlDB()
+            print(args)
+            sql = func(*args, **kwargs)[0]
+            result = my_db.execute(sql)
+
+            return result
+
+        return sql_transfer
+
+
 if __name__ == '__main__':
     a = MysqlDB()
-    t = a.query('select * from `superex_finance`.deposit where product_id = 21')
+    t = a.query('select * from `superex_finance`.deposit ')
+    print(t)
+    # t = a.execute_select('select * from `superex_finance`.deposit ')
