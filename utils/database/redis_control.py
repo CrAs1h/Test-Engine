@@ -5,7 +5,7 @@ from typing import Text, Any
 import redis
 
 from utils import config
-
+from utils.logging.log_decorator import INFO
 
 class RedisHandler:
     """

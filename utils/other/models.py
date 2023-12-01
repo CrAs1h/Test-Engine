@@ -150,6 +150,13 @@ class MySqlDB(BaseModel):
     port: Union[int, None] = 3306
 
 
+class MongoDB(BaseModel):
+    host: Union[Text, None] = None
+    user: Union[Text, None] = None
+    password: Union[Text, None] = None
+    port: Union[int, None] = None
+
+
 class RedisDB(BaseModel):
     host: Union[Text, None] = None
     port: Union[Text, None] = 6379
@@ -177,6 +184,7 @@ class Config(BaseModel):
     notification_type: int = 0
     excel_report: bool
     ding_talk: "DingTalk"
+    mongo_db: "MongoDB"
     mysql_db: "MySqlDB"
     redis_db: 'RedisDB'
     mirror_source: Text

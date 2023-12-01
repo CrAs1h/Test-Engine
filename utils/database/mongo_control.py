@@ -4,38 +4,79 @@
 # Describe:
 import pymongo
 
+from utils import config
+from pymongo import ASCENDING, DESCENDING
+
+"""
+使用方法见 MongoDB.md
+https://www.php.cn/faq/550996.html
+"""
+
 
 class MongoDB:
 
-    def __init__(self, collection_name: str = 'flexibleProfitLog'):
-        self._conn = pymongo.MongoClient('mongodb://root:TS_mongo245@192.168.10.245:27017')
-        self._database = self._conn.get_database('superex_finance_test')
+    def __init__(self, database: str, collection_name: str):
+        url = f'{config.mongo_db.user}:{config.mongo_db.password}@{config.mongo_db.host}:{config.mongo_db.port}'
+        self._conn = pymongo.MongoClient('mongodb://' + url)
+        # 选择数据库以及集合
+        self._database = self._conn.get_database(database)
         self._collection = self._database.get_collection(collection_name)
 
-    def get_one(self, **kwargs) -> dict:
-        data = self._collection.find_one(kwargs)
+    def find_one(self, condition: dict) -> dict:
+        """
+        查询最新结果
+        :param condition:
+        :return:
+        """
+        data = self._collection.find_one(condition)
         return data
 
-    def get_many_data(self, **kwargs):
+    def find(self, condition: dict) -> list:
         """
-           $lt ：小于
-           $lte：小于等于
-           $gt：大于
-           $gte：大于等于
-           $ne：不等于
-           $in：在范围内
-           $nin：不在范围内
-           """
-        pass
+        查询多个结果
+        :param condition: {'age': {'$gt': 12}}, {'stu_name': 1, 'class_name': 1, 'age': 1}
+        :return:
+        """
+        data = [temp for temp in self._collection.find(condition)]
+        return data
+
+    def find_and_sort(self, find_condition: dict, sort_condition: [tuple, list]) -> list:
+        """
+        查询后再排序
+        :param find_condition: {'age': {'$gt': 12}}, {'stu_name': 1, 'class_name': 1, 'age': 1}
+        :param sort_condition: sort([('age', DESCENDING),("grade.score", DESCENDING),]
+        :return:
+        """
+        # ACS:1   DESC: -1
+        # sort("grade.score", DESCENDING)
+        # sort([('age', DESCENDING),("grade.score", DESCENDING),]
+        if type(sort_condition) == tuple:
+            data = [temp for temp in self._collection.find(find_condition).sort(*sort_condition)]
+            return data
+        elif type(sort_condition) == list:
+            data = [temp for temp in self._collection.find(find_condition).sort(sort_condition)]
+            return data
+        else:
+            raise TypeError("sort_condition 应该是元组或者列表")
 
     def insert_one(self, dic: dict):
+        """
+        插入文档，请使用MongoDb支持的数据类型
+        :param dic:
+        :return:
+        """
         self._collection.insert_one(dic)
 
     def del_many(self, dic: dict):
+        """
+        删除文档
+        :param dic:
+        :return:
+        """
         self._collection.delete_many(dic)
 
 
 if __name__ == '__main__':
-    m = MongoDB('flexibleProfitLog')
-    a = m.del_many()
+    mongo_db = MongoDB('superex', 'assets_statistics_day')
+    a = mongo_db.find_and_sort({"userId": 20220984}, [('window_start', ASCENDING)])
     print(a)
