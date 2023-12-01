@@ -53,6 +53,12 @@ redis_db:
   user:
   password: TSredis78
 
+redshift:
+  host: ts-dev.060545224571.ap-southeast-1.redshift-serverless.amazonaws.com
+  port: 5439
+  database: dev
+  user: admin
+  password: Admin123456
 # 镜像源
 mirror_source: http://mirrors.aliyun.com/pypi/simple/
 

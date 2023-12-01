@@ -126,10 +126,10 @@ class SetUpMySQL(MysqlDB):
 
     def setup_sql_data(self, sql: Union[List, None]) -> Dict:
         """
-            处理前置请求sql
-            :param sql:
-            :return:
-            """
+        处理前置请求sql
+        :param sql:
+        :return:
+        """
         sql = ast.literal_eval(cache_regular(str(sql)))
         try:
             data = {}

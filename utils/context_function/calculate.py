@@ -4,7 +4,7 @@
 # Describe:
 from decimal import Decimal
 
-from utils.database.redis_control import RedisUtils
+from utils.database.redis import RedisUtils
 
 
 class Calculate:

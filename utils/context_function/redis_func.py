@@ -7,7 +7,7 @@
 class RedisUtils:
 
     def __init__(self):
-        from utils.database.redis_control import RedisHandler
+        from utils.database.redis import RedisHandler
         self._redis = RedisHandler()
 
     def get_email_verify_code(self, email: str) -> str:
