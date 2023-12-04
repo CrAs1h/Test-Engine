@@ -80,3 +80,6 @@ if __name__ == '__main__':
     mongo_db = MongoDB('superex', 'assets_statistics_day')
     a = mongo_db.find_and_sort({"userId": 20220984}, [('window_start', ASCENDING)])
     print(a)
+    from datetime import datetime
+    a = mongo_db.find({"userId": 20220113, "window_start": datetime.strptime('2023-09-14 16:00:00','%Y-%m-%d %H:%M:%S')})
+    print(a)

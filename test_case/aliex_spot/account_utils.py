@@ -82,11 +82,11 @@ def get_swap_position_amount(user_id):
     usdt_amount = Decimal('0.0')
     btc_amount = Decimal('0.0')
     earnings_result = get(url=base_url + f'/swap/position/all', headers=header).json()
-    earnings = Decimal(str(earnings_result['data'][0]['profit']))
-    # USDT 价格
-    usdt_amount += Calculate().change_usdt_amount(earnings, 'usdt')
-    # BTC 价格
-    btc_amount += Calculate().change_btc_amount(earnings, 'usdt')
+    for item in earnings_result['data']:
+        # USDT 价格
+        usdt_amount += Calculate().change_usdt_amount(item['profit'], 'usdt')
+        # BTC 价格
+        btc_amount += Calculate().change_btc_amount(item['profit'], 'usdt')
 
     INFO.logger.warning(f'合约 未实现盈亏USDT总额：{usdt_amount}')
     INFO.logger.warning(f'合约 未实现盈亏BTC总额：{btc_amount}')
@@ -198,11 +198,106 @@ def get_scs_amount(user_id):
     INFO.logger.warning(f'SCS奖励 BTC总额：{btc_amount}')
     return usdt_amount, btc_amount
 
-def get_charge_amount(user_id):
-    amount = 0
-    for item in SuperexTrade.user_currency_order(user_id=user_id,type=)
-def get_transfer_amount(user_id):
-    pass
+
+def get_charge_amount(user_id, create_time='') -> Decimal:
+    """
+    获取充值订单金额
+    :param user_id:
+    :param create_time:
+    :return:
+    """
+    amount = Decimal('0.0')
+    if create_time:
+        data = SuperexTrade.user_currency_order(user_id=user_id, type='in (1,11)', status='in (4,6)',
+                                                create_time=f">='{create_time}'")
+    else:
+        data = SuperexTrade.user_currency_order(user_id=user_id, type='in (1,11)', status='in (4,6)')
+
+    for item in data:
+        amount += item['amount'] * item['new_price']
+    INFO.logger.warning(f'充值 USDT总额：{amount}')
+    return amount
+
+
+def get_withdraw_amount(user_id, create_time="") -> Decimal:
+    """
+    获取提现订单金额
+    :param user_id:
+    :param create_time:
+    :return:
+    """
+    amount = Decimal('0.0')
+    if create_time:
+        data = SuperexTrade.user_currency_order(user_id=user_id, type='in (1,11)', status='in (4,6)',
+                                                create_time=f">='{create_time}'")
+    else:
+        data = SuperexTrade.user_currency_order(user_id=user_id, type='in (1,11)', status='in (4,6)')
+    for item in data:
+        amount += item['amount'] * item['new_price']
+    INFO.logger.warning(f'提现 USDT总额：{amount}')
+    return amount
+
+
+def get_transfer_in_amount(user_id, create_time, transfer_type='all') -> Decimal:
+    """
+    获取转入订单
+    :param user_id:
+    :param create_time:
+    :param transfer_type: all、spot、swap、p2p
+    :return:
+    """
+    amount = Decimal('0.0')
+    if transfer_type == 'all':
+        temp_type = '(1,2,3,4,5,6,7,8)'
+    elif transfer_type == 'spot':
+        temp_type = '(2,4,6,8)'
+    elif transfer_type == 'swap':
+        temp_type = '(3,5,7)'
+    else:
+        raise ValueError('transfer_type 请输入正确的类型')
+    data = SuperexTrade.user_currency_order(
+        user_id=user_id,
+        status=2,
+        is_exception='0',
+        create_time=f">= '{create_time}'",
+        type=f'in {temp_type}'
+    )
+    for item in data:
+        amount += item['amount'] * item['new_price']
+    INFO.logger.warning(f'转入 USDT总额：{amount}')
+    return amount
+
+
+def get_transfer_out_amount(user_id, create_time, transfer_type='all') -> Decimal:
+    """
+    获取转出订单
+    :param user_id:
+    :param create_time:
+    :param transfer_type: all、spot、swap、p2p
+    :return:
+    """
+    amount = Decimal('0.0')
+    if transfer_type == 'all':
+        temp_type = '(1,2,3,4,5,6,7,8)'
+    elif transfer_type == 'spot':
+        temp_type = '(1,3,5,7)'
+    elif transfer_type == 'swap':
+        temp_type = '(4,6,8)'
+    else:
+        raise ValueError('transfer_type 请输入正确的类型')
+    data = SuperexTrade.user_currency_order(
+        user_id=user_id,
+        status=2,
+        is_exception='0',
+        create_time=f">= '{create_time}'",
+        type=f'in {temp_type}'
+    )
+    for item in data:
+        amount += item['amount'] * item['new_price']
+    INFO.logger.warning(f'转入 USDT总额：{amount}')
+    return amount
+
+
 def get_current_spot_account(user_id):
     # 现货
     spot_usdt_amount, spot_btc_amount = get_spot_amount(user_id)
@@ -210,6 +305,30 @@ def get_current_spot_account(user_id):
     et_rewards_usdt_amount, et_rewards_btc_amount = get_et_rewards_amount(user_id)
     # Scs奖励资产
     scs_usdt_amount, scs_btc_amount = get_scs_amount(user_id)
-
     usdt_total = (spot_usdt_amount + et_rewards_usdt_amount + scs_usdt_amount)
     btc_total = (spot_btc_amount + + et_rewards_btc_amount + scs_btc_amount)
+    return usdt_total, btc_total
+
+
+def get_wallet_account(user_id):
+    # 现货
+    spot_usdt_amount, spot_btc_amount = get_spot_amount(user_id)
+    # 合约
+    swap_usdt_amount, swap_btc_amount = get_swap_amount(user_id)
+    # 合约未实现盈亏
+    swap_earnings_usdt_amount, swap_earnings_btc_amount = get_swap_position_amount(user_id)
+    # P2P资产
+    p2p_usdt_amount, p2p_btc_amount = get_p2p_amount(user_id)
+    # 理财-利息资产
+    finance_interest_usdt_amount, finance_interest_btc_amount = get_finance_amount(user_id)
+    # 理财-持仓资产
+    finance_deposit_usdt_amount, finance_deposit_btc_amount = get_finance_deposit_amount(user_id)
+    # ET奖励资产 涵活动赠送的SCS
+    et_rewards_usdt_amount, et_rewards_btc_amount = get_et_rewards_amount(user_id)
+    # Scs奖励资产
+    scs_usdt_amount, scs_btc_amount = get_scs_amount(user_id)
+
+    usdt_total = (spot_usdt_amount + swap_usdt_amount + swap_earnings_usdt_amount + p2p_usdt_amount +
+                  finance_deposit_usdt_amount + finance_interest_usdt_amount + et_rewards_usdt_amount +
+                  scs_usdt_amount)
+    return usdt_total

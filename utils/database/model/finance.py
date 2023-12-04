@@ -123,7 +123,7 @@ class ModelFinance:
 class ModelMongoFinance:
 
     def __init__(self):
-        self._md = MongoDB('flexibleProfitLog')
+        self._md = MongoDB('superex_finance', 'flexibleProfitLog')
         self._t = TimeUtils()
 
     def insert_flexible_mongo_data(self, user_id: int, balance: str, apr: str, profit: str, state: int,

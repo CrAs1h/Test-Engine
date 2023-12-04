@@ -188,8 +188,8 @@ class SqlTools:
         """
         多个条件用 And 查找，不支持其他逻辑表达式
         自定义条件的查询方法，适用于单表 + 组合条件
-        兼容 is null   is not null  <   >   <>  这几种条件方式，
-        使用方法 key = '< 555' ;  key = 'is null'
+        兼容 is null   is not null  <   >   <>  in 这几种条件方式，
+        使用方法 key = '< 555' ;  key = 'is null'    key = "in (1,2,3)"
         可使用 order_by limit
         不适用与多表或者聚合联查、高级函数、多次判断相同的字段
         :return: 查询集合 list
@@ -206,15 +206,17 @@ class SqlTools:
             limit = 0
             for key, value in kwargs.items():
                 if key == 'order_by':
-                    order_by = ' order by ' + value
-                elif str(value).lower().lstrip(' ').rstrip(' ') in ['is null', 'is not null']:
-                    condition += ' and ' + str(key) + ' ' + str(value) + ' '
+                    order_by = f' order by {value}'
+                elif str(value).lower().strip(' ') in ['is null', 'is not null']:
+                    condition += f' and {key} {value}'
                 elif str(value).strip(' ')[:1] in ['<', '>'] or str(value).strip(' ')[:1] == '<>':
-                    condition += ' and ' + str(key) + str(value) + ' '
-                elif key == 'limit':
+                    condition += f' and {key}{value}'
+                elif str(value).lower()[:2] == "in":
+                    condition += f' and {key} {value}'
+                elif key == ' limit':
                     limit = value
                 else:
-                    condition += ' and ' + str(key) + "='" + str(value) + "'"
+                    condition += f" and {key}='{value}'"
             sql = func(*args, **kwargs)
             if condition == '':
                 sql = sql + condition[4:] + order_by

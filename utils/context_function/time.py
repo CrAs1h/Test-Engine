@@ -183,4 +183,6 @@ if __name__ == '__main__':
     # print(flat_time)
     # print(TimeUtils().calculate_datetime(datetime.now(), minutes=1))
     t = TimeUtils()
-    print(t.calculate_later_datetime(hours=-1))
+    a = t.get_current_datetime('s')
+    print(a)
+    print(t.calculate_later_datetime(days=-7)[:11]+'00:00:00')
