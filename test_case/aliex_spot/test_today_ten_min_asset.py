@@ -3,10 +3,12 @@
 # Author:   Otter.Lin
 # Describe:
 from decimal import Decimal
+from time import sleep
 
 import allure
+from requests import get
+from json import dumps
 
-from utils.logging.log_decorator import INFO
 from utils.context_function.time import TimeUtils
 from utils.database.mongo_control import MongoDB
 from test_case.aliex_spot.account_utils import *
@@ -16,12 +18,42 @@ from test_case.aliex_spot.account_utils import *
 @allure.feature("今日资产10分钟趋势")
 @allure.severity("normal")
 class TestTodayTenMinAsset:
-    # TODO 更换集合名称
-    mongo_db = MongoDB('superex', 'assets_statistics_day')
+    base_url = 'http://192.168.10.223:51102'
+    mongo_db = MongoDB('superex', 'assets_statistics_ten')
+
+    def _request(self):
+        # time = TimeUtils().get_current_datetime('s')
+        time = '2023-12-05 21:50:00'
+        INFO.logger.error('请求时间：' + time)
+        sleep_time = 0.5
+        result = get(url=self.base_url + f'/v3/private/assets/init/swap/user/ten?time={time}').json()
+        INFO.logger.info(result)
+        sleep(sleep_time)
+        result = get(url=self.base_url + f'/v3/private/assets/init/swap/position/ten?time={time}').json()
+        INFO.logger.info(result)
+        sleep(sleep_time)
+        result = get(url=self.base_url + f'/v3/private/assets/init/spot/user/ten?time={time}').json()
+        INFO.logger.info(result)
+        sleep(sleep_time)
+        result = get(url=self.base_url + f'/v3/private/assets/init/scs/init/ten?time={time}').json()
+        INFO.logger.info(result)
+        sleep(sleep_time)
+        result = get(url=self.base_url + f'/v3/private/assets/init/otc/user/ten?time={time}').json()
+        INFO.logger.info(result)
+        sleep(sleep_time)
+        result = get(url=self.base_url + f'/v3/private/assets/init/finance/deposit/ten?time={time}').json()
+        INFO.logger.info(result)
+        sleep(sleep_time)
+        result = get(url=self.base_url + f'/v3/private/assets/init/finance/account/ten?time={time}').json()
+        INFO.logger.info(result)
+        sleep(sleep_time)
+        result = get(url=self.base_url + f'/v3/private/assets/init/activity/init/ten?time={time}').json()
+        INFO.logger.info(result)
 
     @allure.story("断言数据准确性")
     def test_spot_backups(self):
-        user_id = 20221043
+        self._request()
+        user_id = 20221021
         # 现货
         spot_usdt_amount, spot_btc_amount = get_spot_amount(user_id)
         # 合约
@@ -51,11 +83,14 @@ class TestTodayTenMinAsset:
         # 获取当前时间段
         INFO.logger.warning(f"{TimeUtils().get_current_datetime('s')}")
         # 通过user_id 获取用户信息
+        sleep(4)
         mongo_data = self.mongo_db.find_and_sort({"userId": user_id}, ('window_start', -1))
-
-        INFO.logger.error(f"以下为MongoDB查询结果  {mongo_data[0]['window_start']}")
-        INFO.logger.error(f"【USDT】   {mongo_data[0]['usdtPrice']}")
-        INFO.logger.error(f"【btc】   {mongo_data[0]['btcAmount']}")
+        if len(mongo_data):
+            INFO.logger.error(f"以下为MongoDB查询结果  {mongo_data[0]['_id']}")
+            INFO.logger.error(f"【USDT】   {mongo_data[0]['usdtPrice']}")
+            INFO.logger.error(f"【btc】   {mongo_data[0]['btcAmount']}")
+        else:
+            INFO.logger.error('没有发现该用户的数据信息')
 
 
 if __name__ == '__main__':

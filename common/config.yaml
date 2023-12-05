@@ -2,7 +2,6 @@ project_name: 自动化测试
 env: 开发环境
 tester_name: test
 
-#host: http://api-dev.shall-buy.top
 app_host: https://test-api.superex.bike
 host: https://test-api.superex.bike
 # 语言 zh-CN,en,ja,ko,zhTC,ru,fa,uk,es,vi,fr
@@ -19,25 +18,21 @@ excel_report: False
 mysql_db:
   switch: True
   # 测试
-#  host: 192.168.10.251
+  #  host: 192.168.10.251
   # 开发
   host: 192.168.10.79
-  # 开发 2
-  #  host: 192.168.10.245
-
 
 mongo_db:
-  host: 192.168.10.245
-  port: 27017
-  user: root
-  password: TS_mongo245
+  #  测试
+  #  host: 192.168.10.245
+  #  开发
+  host: 192.168.10.243
 
 redis_db:
-  host: 192.168.10.78
-  port: 6379
-  database: 0
-  user:
-  password: TSredis78
+  #  测试
+  #  host: 192.168.10.78
+  # 开发
+  host: 192.168.10.79
 
 redshift:
   host: ts-dev.060545224571.ap-southeast-1.redshift-serverless.amazonaws.com

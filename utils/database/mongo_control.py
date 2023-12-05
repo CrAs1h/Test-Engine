@@ -16,11 +16,21 @@ https://www.php.cn/faq/550996.html
 class MongoDB:
 
     def __init__(self, database: str, collection_name: str):
-        url = f'{config.mongo_db.user}:{config.mongo_db.password}@{config.mongo_db.host}:{config.mongo_db.port}'
+        user, password, port = self._get_connect(config.mongo_db.host)
+        url = f'{user}:{password}@{config.mongo_db.host}:{port}'
         self._conn = pymongo.MongoClient('mongodb://' + url)
         # 选择数据库以及集合
         self._database = self._conn.get_database(database)
         self._collection = self._database.get_collection(collection_name)
+
+    @staticmethod
+    def _get_connect(host):
+        if host == '192.168.10.245':
+            return 'root', 'TS_mongo245', 27017
+        elif host == '192.168.10.243':
+            return 'mongodb', 'TS_mongod888', 27017
+        else:
+            raise ValueError('请配置连接信息')
 
     def find_one(self, condition: dict) -> dict:
         """
@@ -81,5 +91,7 @@ if __name__ == '__main__':
     a = mongo_db.find_and_sort({"userId": 20220984}, [('window_start', ASCENDING)])
     print(a)
     from datetime import datetime
-    a = mongo_db.find({"userId": 20220113, "window_start": datetime.strptime('2023-09-14 16:00:00','%Y-%m-%d %H:%M:%S')})
+
+    a = mongo_db.find(
+        {"userId": 20220113, "window_start": datetime.strptime('2023-09-14 16:00:00', '%Y-%m-%d %H:%M:%S')})
     print(a)

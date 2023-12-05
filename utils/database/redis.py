@@ -15,13 +15,24 @@ class RedisHandler:
 
     def __init__(self):
         self.charset = 'UTF-8'
+        host = config.redis_db.host
+        port, db, password = self._get_connect(host)
         self._redis = redis.Redis(
-            host=config.redis_db.host,
-            port=config.redis_db.port,
-            password=config.redis_db.password,
+            host=host,
+            port=port,
+            password=password,
             # decode_responses=True,
-            db=config.redis_db.database
+            db=db
         )
+
+    @staticmethod
+    def _get_connect(host):
+        if host == '192.168.10.78':
+            return 6379, 0, 'TSredis78'
+        elif host == '192.168.10.79':
+            return 36379, 0, 'TS_redis123'
+        else:
+            raise ValueError('host 配置未填写')
 
     def set_string(self, name: Text, value, exp_time=None, exp_milliseconds=None, name_not_exist=False,
                    name_exit=False):

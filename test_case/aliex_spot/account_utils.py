@@ -11,6 +11,7 @@ from model.superex_otc import SuperexOtc
 from model.superex_activity import SuperexActivity
 from model.superex_finance import SuperexFinance
 from model.superex_resource import SuperexResource
+from model.superex_big_data import SuperexBigData
 from utils.logging.log_decorator import INFO
 from utils.context_function.calculate import Calculate
 
@@ -73,7 +74,8 @@ def get_swap_position_amount(user_id):
     :param user_id:
     :return:
     """
-    base_url = 'http://swap.test.svc.cluster.local'
+    # base_url = 'http://swap.test.svc.cluster.local'
+    base_url = 'http://192.168.10.218:51019/'
     header = {
         "language": "zh-TC",
         'userId': str(user_id)
@@ -332,3 +334,53 @@ def get_wallet_account(user_id):
                   finance_deposit_usdt_amount + finance_interest_usdt_amount + et_rewards_usdt_amount +
                   scs_usdt_amount)
     return usdt_total
+
+
+def avg_price(user_id, _amount, currency):
+    """
+    计算币种的最新价,
+    :param user_id:
+    :param _amount: 交易钱的资产
+    :param currency:
+    :return:
+    """
+
+    amount = _amount
+    # 获取当前的最新价
+    result = SuperexBigData.user_currency_avg(user_id=user_id, currency=currency)
+    if result:
+        last_avg_price = result[0]['avg_usdt']
+    else:
+        last_avg_price = Calculate().change_usdt_amount(1, str(currency))
+
+    # 交易订单部分
+    order_data = SuperexTrade.spot_order_record(user_id=user_id, symbol=f"like '%{currency}%'")
+    for order in order_data:
+        total_currency = order['total_currency']
+        number = order['trade_number']
+
+        if total_currency == 'usdt':
+            current_price = order['price']
+        else:
+            current_price = Calculate().change_usdt_amount(order['price'], total_currency)
+        #  计算品均价
+        last_avg_price = (last_avg_price * amount + current_price * number) / (amount + number)
+        # 累计资金
+        amount += number
+
+    # 充值订单部分
+    charge_order = SuperexTrade.user_currency_order(user_id=user_id, currency=currency, type='1', status='in (2,6)')
+    for _charge_order in charge_order:
+        total_currency = _charge_order['currency']
+        number = _charge_order['amount']
+
+        if total_currency == 'usdt':
+            # 不处理USDT
+            continue
+        else:
+            current_price = _charge_order['new_price']
+        #  计算品均价
+        last_avg_price = (last_avg_price * amount + current_price * number) / (amount + number)
+        # 累计资金
+        amount += number
+    return last_avg_price

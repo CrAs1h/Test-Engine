@@ -17,6 +17,21 @@ class Calculate:
         else:
             return amount
 
+    # def change_btc_amount(self, amount, currency):
+    #     if currency not in ['btc', 'usdt']:
+    #         btc_price = Decimal(str(RedisUtils().get_usdt_price(currency + '_btc')))
+    #         if btc_price == 0:
+    #             change_amount = amount * Decimal(str(self._r.get_usdt_price(currency + '_usdt')))
+    #             return change_amount / Decimal(str(self._r.get_usdt_price('btc_usdt')))
+    #         else:
+    #             return amount * Decimal(str(self._r.get_usdt_price(currency + '_btc')))
+    #     elif currency == 'btc':
+    #         return amount
+    #     elif currency == 'usdt':
+    #         return amount / Decimal(str(self._r.get_usdt_price('btc_usdt')))
+    #     else:
+    #         raise ValueError('error')
+
     def change_btc_amount(self, amount, currency):
         if currency not in ['btc', 'usdt']:
             btc_price = Decimal(str(RedisUtils().get_usdt_price(currency + '_btc')))
@@ -27,7 +42,7 @@ class Calculate:
                 return amount * Decimal(str(self._r.get_usdt_price(currency + '_btc')))
         elif currency == 'btc':
             return amount
-        elif currency == 'usdt':
+        if currency == 'btc':
             return amount / Decimal(str(self._r.get_usdt_price('btc_usdt')))
         else:
             raise ValueError('error')

@@ -149,9 +149,6 @@ class MySqlDB(BaseModel):
 
 class MongoDB(BaseModel):
     host: Union[Text, None] = None
-    user: Union[Text, None] = None
-    password: Union[Text, None] = None
-    port: Union[int, None] = None
 
 
 class RedisDB(BaseModel):

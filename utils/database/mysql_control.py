@@ -21,17 +21,21 @@ filterwarnings("ignore", category=pymysql.Warning)
 
 
 class MysqlDB:
-
     if config.mysql_db.switch:
 
-        def __init__(self):
+        def __init__(self, special=False):
 
             try:
-                # 根据连接地址获取账号密码
-                user, password, port = self.get_connect_info(config.mysql_db.host)
+                host = config.mysql_db.host
+                if special and host == '192.168.10.79':
+                    # 如果是测试环境的地址,且是特殊的数据库,采用分连接的方式进行连接
+                    host, user, password, port = '192.168.10.245', 'superex', 'TS_superex245', 3306
+                else:
+                    # 根据连接地址获取账号密码
+                    user, password, port = self.get_connect_info(host)
                 # 建立数据库连接
                 self.conn = pymysql.connect(
-                    host=config.mysql_db.host,
+                    host=host,
                     user=user,
                     password=password,
                     port=port
@@ -61,8 +65,6 @@ class MysqlDB:
                 return 'root', 'TS_mysql251', 3306
             elif host == '192.168.10.79':
                 return 'dev_nova', 'TSmysql123', 3336
-            elif host == '192.168.10.245':
-                return 'superex', 'TS_superex245', 3306
             else:
                 raise ValueTypeError('请前往mysql_control 配置账号密码')
 
@@ -203,8 +205,8 @@ class SqlTools:
         """
         多个条件用 And 查找，不支持其他逻辑表达式
         自定义条件的查询方法，适用于单表 + 组合条件
-        兼容 is null   is not null  <   >   <>  in 这几种条件方式，
-        使用方法 key = '< 555' ;  key = 'is null'    key = "in (1,2,3)"
+        兼容 is null   is not null  <   >   <>  in like 这几种条件方式，
+        使用方法 key = '< 555' ;  key = 'is null'    key = "in (1,2,3)"     'like *value*'
         可使用 order_by limit
         不适用与多表或者聚合联查、高级函数、多次判断相同的字段
         :return: 查询集合 list
@@ -212,7 +214,7 @@ class SqlTools:
 
         @wraps(func)
         def sql_transfer(*args, **kwargs):
-            my_db = MysqlDB()
+
             # 条件
             condition = ""
             # 排序方式
@@ -228,6 +230,9 @@ class SqlTools:
                     condition += f' and {key}{value}'
                 elif str(value).lower()[:2] == "in":
                     condition += f' and {key} {value}'
+                elif str(value).lower()[:4] == "like":
+                    condition += f' and {key} {value}'
+
                 elif key == ' limit':
                     limit = value
                 else:
@@ -240,6 +245,13 @@ class SqlTools:
 
             if limit != 0:
                 sql = sql + ' limit ' + str(limit)
+
+            # 因为开发环境采用多库连接,而测试环境没有,这边通过标记数据库名称来选择开发环境的连接
+            database_name = sql[sql.find('`') + 1:sql.find('`.')]
+            if database_name in ['superex_otc', 'superex_activity']:
+                my_db = MysqlDB(special=True)
+            else:
+                my_db = MysqlDB()
 
             result = my_db.query(sql)
 
@@ -285,7 +297,12 @@ class SqlTools:
 
 
 if __name__ == '__main__':
-    a = MysqlDB()
-    t = a.query('select * from `superex_finance`.deposit ')
-    print(t)
+    # a = MysqlDB()
+    # t = a.query('select * from `superex_finance`.deposit ')
+    # print(t)
     # t = a.execute_select('select * from `superex_finance`.deposit ')
+    from model.superex_trade import SuperexTrade
+    from model.superex_otc import SuperexOtc
+
+    SuperexTrade().currency()
+    SuperexOtc().otc_user_assets(user_id=1)
