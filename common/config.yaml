@@ -16,29 +16,15 @@ real_time_update_test_cases: True
 excel_report: False
 
 # 数据库相关配置
-# 测试
 mysql_db:
   switch: True
-  host: 192.168.10.251
-  user: root
-  password: TS_mysql251
-  port: 3306
+  # 测试
+#  host: 192.168.10.251
+  # 开发
+  host: 192.168.10.79
+  # 开发 2
+  #  host: 192.168.10.245
 
-# 开发
-#mysql_db:
-#  switch: True
-#  host: 192.168.10.79
-#  user: dev_nova
-#  password: TSmysql123
-#  port: 3336
-
-# 开发 2
-#mysql_db:
-#  switch: True
-#  host: 192.168.10.245
-#  user: superex
-#  password: TS_superex245
-#  port: 3306
 
 mongo_db:
   host: 192.168.10.245
@@ -59,6 +45,7 @@ redshift:
   database: dev
   user: admin
   password: Admin123456
+
 # 镜像源
 mirror_source: http://mirrors.aliyun.com/pypi/simple/
 

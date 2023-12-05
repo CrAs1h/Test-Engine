@@ -145,9 +145,6 @@ class DingTalk(BaseModel):
 class MySqlDB(BaseModel):
     switch: bool = False
     host: Union[Text, None] = None
-    user: Union[Text, None] = None
-    password: Union[Text, None] = None
-    port: Union[int, None] = 3306
 
 
 class MongoDB(BaseModel):

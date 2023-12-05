@@ -21,22 +21,21 @@ filterwarnings("ignore", category=pymysql.Warning)
 
 
 class MysqlDB:
-    """
-    database 封装，支持 增、删、改、查
-    """
+
     if config.mysql_db.switch:
 
         def __init__(self):
 
             try:
+                # 根据连接地址获取账号密码
+                user, password, port = self.get_connect_info(config.mysql_db.host)
                 # 建立数据库连接
                 self.conn = pymysql.connect(
                     host=config.mysql_db.host,
-                    user=config.mysql_db.user,
-                    password=config.mysql_db.password,
-                    port=config.mysql_db.port
+                    user=user,
+                    password=password,
+                    port=port
                 )
-
                 # 使用 cursor 方法获取操作游标，得到一个可以执行sql语句，并且操作结果为字典返回的游标
                 self.cur = self.conn.cursor(cursor=pymysql.cursors.DictCursor)
             except AttributeError as error:
@@ -50,6 +49,22 @@ class MysqlDB:
                 self.conn.close()
             except AttributeError as error:
                 ERROR.logger.error("数据库连接失败，失败原因 %s", error)
+
+        @staticmethod
+        def get_connect_info(host):
+            """
+            # 根据连接地址获取账号密码
+            :param host:
+            :return:
+            """
+            if host == '192.168.10.251':
+                return 'root', 'TS_mysql251', 3306
+            elif host == '192.168.10.79':
+                return 'dev_nova', 'TSmysql123', 3336
+            elif host == '192.168.10.245':
+                return 'superex', 'TS_superex245', 3306
+            else:
+                raise ValueTypeError('请前往mysql_control 配置账号密码')
 
         def query(self, sql, state="all", is_print=True):
             """
@@ -152,7 +167,7 @@ class AssertExecution(MysqlDB):
 
     def assert_execution(self, sql: list, resp) -> dict:
         """
-         执行 sql, 负责处理 yaml 文件中的断言需要执行多条 sql 的场景，最终会将所有数据以对象形式返回
+        执行 sql, 负责处理 yaml 文件中的断言需要执行多条 sql 的场景，最终会将所有数据以对象形式返回
         :param resp: 接口响应数据
         :param sql: sql
         :return:
