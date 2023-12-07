@@ -56,7 +56,6 @@ class TestNormalSettleCenter:
         print(_list)
 
 
-
 if __name__ == '__main__':
     pytest.main([
         'test_v3_public_finance_product.py',

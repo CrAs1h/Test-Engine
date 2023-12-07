@@ -1,4 +1,4 @@
-import redshift_connector
+import psycopg2
 
 from utils import config
 from utils.logging.log_decorator import INFO, ERROR
@@ -6,7 +6,7 @@ from utils.logging.log_decorator import INFO, ERROR
 
 class RedShift:
     def __init__(self):
-        self._conn = redshift_connector.connect(
+        self._conn = psycopg2.connect(
             host=config.redshift.host,
             database=config.redshift.database,
             port=config.redshift.port,
@@ -33,7 +33,6 @@ class RedShift:
             if is_print:
                 INFO.logger.info('执行SQL:  ' + sql)
             self._cur.execute(sql)
-
             if state == "all":
                 # 查询全部
                 data = self.change_dict(self._cur.description, self._cur.fetchall())
@@ -63,14 +62,15 @@ class RedShift:
         :param data:
         :return:
         """
-        if type(data) == list:
-            # 转成元组列表
-            data = (data,)
+        # if type(data) == list:
+        #     转成元组列表
+            # data = (data,)
+
         result_data = list()
         for item in data:
             temp = dict()
             for desc in description:
-                temp[desc[0]] = item[list(description).index(desc)]
+                temp[desc.name] = item[list(description).index(desc)]
             result_data.append(temp)
         return result_data
 
@@ -78,9 +78,5 @@ class RedShift:
 if __name__ == '__main__':
     test = RedShift()
     import time
-
-    start = time.time()
-    for _ in range(203):
-        a = test.query("select * from warehouse.assets_detail limit 1000")
-    end = time.time()
-    print('程序运行时间为: %s Seconds' % (end - start))
+    a = test.query("select * from warehouse.assets_detail where user_id=20221021 and currency='btc' and operation=1")
+    print(a)

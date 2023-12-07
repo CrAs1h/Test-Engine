@@ -54,7 +54,6 @@ class OperatorExcel:
     def read_all_excel(self, sheet_name):
         """
         读取Excel表格中的内容
-        :param file_name: 目标Excel路径
         :param sheet_name: 对应的sheet页
         :return: 二维数组；Excel表中所有数据【不包括第一行，标题行】
         """

@@ -6,10 +6,9 @@
 """
 # 基础使用教程
 https://oollxianluo.blog.csdn.net/article/details/133297479?spm=1001.2101.3001.6650.3&utm_medium=distribute.pc_relevant.none-task-blog-2%7Edefault%7EYuanLiJiHua%7EPosition-3-133297479-blog-82222854.235%5Ev39%5Epc_relevant_default_base&depth_1-utm_source=distribute.pc_relevant.none-task-blog-2%7Edefault%7EYuanLiJiHua%7EPosition-3-133297479-blog-82222854.235%5Ev39%5Epc_relevant_default_base&utm_relevant_index=4
-ps : 可以绕过安装浏览器驱动部分，因为现在的PYTHON 包自己就带了驱动
+ps : 可以绕过安装浏览器驱动部分，因为现在的 PYTHON 包自己就带了驱动
 """
 import time
-
 from selenium.common.exceptions import WebDriverException
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -58,28 +57,17 @@ class Demo:
 
     @staticmethod
     def get_driver():
-        options = webdriver.EdgeOptions()
+        options = webdriver.ChromeOptions()
         # 解决selenium无法访问https的问题
         options.add_argument("--ignore-certificate-errors")
         # 允许忽略localhost上的TLS/SSL错误
         options.add_argument("--allow-insecure-localhost")
-        # 设置为无痕模式
-        options.add_argument("--incognito")
-        # 设置为无头模式
-        # options.add_argument("--headless")
-        # 解决卡顿
-        options.add_argument("--disable-gpu")
-        options.add_argument("--no-sandbox")
-        options.add_argument("--disable-dev-shm-usage")
-        driver = webdriver.Edge()
+        # 设置成用户自己的数据目录
+        options.add_argument("--user-data-dir="+r"C:/Users/Administrator/AppData/Local/Google/Chrome/User Data")
+        driver = webdriver.Chrome(options=options)
         # 设置窗口大小，设置为1920*1080
-        driver.set_window_rect(0, 0, 1980, 1080)
-        # 当前ChromeDriver驱动版本过低，无法正常使用。需要降低chrome版本
-        # driver = webdriver.Chrome(ChromeDriverManager(url="https://registry.npmmirror.com/-/binary/chromedriver",
-        #                                               latest_release_url="https://registry.npmmirror.com/-/binary/chromedriver/LATEST_RELEASE",
-        #                                               version="114.0.5735.90",
-        #                                               cache_valid_range=365).install(),
-        #                           options=options)
+        driver.set_window_rect(0, 0, 1090, 720)
+        driver.launch_app()
         return driver
 
     @staticmethod

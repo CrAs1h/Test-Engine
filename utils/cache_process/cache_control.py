@@ -96,4 +96,4 @@ class CacheHandler:
 if __name__ == '__main__':
     # cache = CacheHandler()
     ca = Cache('user_id')
-    ca.set_cache('dsdsd',3232)
+    ca.set_cache('dsdsd', 3232)

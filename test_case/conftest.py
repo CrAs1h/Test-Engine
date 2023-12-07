@@ -120,7 +120,6 @@ def pytest_configure(config):
     config.addinivalue_line("markers", '回归测试')
 
 
-
 @pytest.fixture(scope="function", autouse=True)
 def case_skip(in_data=None):
     """处理跳过用例"""
@@ -139,6 +138,7 @@ def case_skip(in_data=None):
         # 自定义类
         # todo 自定义类的写入报告数据
         pass
+
 
 def pytest_terminal_summary(terminalreporter):
     """

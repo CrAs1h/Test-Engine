@@ -19,7 +19,7 @@ from utils.context_function.time import TimeUtils
 class TestSpotDaysIncome:
     # TODO 更换集合名称
     mongo_db = MongoDB('superex', 'assets_statistics_day')
-    user_id = 20220984
+    user_id = 20221021
     # 今日
     today_earnings = Decimal('0.0')
     today_time = TimeUtils.get_current_datetime('D') + ' 00:00:00'

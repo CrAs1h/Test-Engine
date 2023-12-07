@@ -14,17 +14,23 @@ from model.superex_resource import SuperexResource
 from model.superex_big_data import SuperexBigData
 from utils.logging.log_decorator import INFO
 from utils.context_function.calculate import Calculate
+from utils.database.redis import RedisUtils
+
+c = Calculate()
+r = RedisUtils()
 
 
-def get_spot_amount(user_id):
+def get_spot_amount(user_id, is_account=True):
     """
     获取现货的资产总值
     :param user_id:
+    :param is_account:
     :return:
     """
     # 获取现货当前资产
     spot_account_list = SuperexTrade().spot_user_assets(user_id=user_id)
-
+    # 币种数据
+    coin_list = dict()
     # 现货折算
     spot_usdt_amount = Decimal('0.0')
     spot_btc_amount = Decimal('0.0')
@@ -39,17 +45,32 @@ def get_spot_amount(user_id):
         # BTC 价格
         spot_btc_amount += Calculate().change_btc_amount(total, currency)
 
-    INFO.logger.warning(f'现货 USDT总额：{spot_usdt_amount}')
-    INFO.logger.warning(f'现货 BTC总额：{spot_btc_amount}')
-    return spot_usdt_amount, spot_btc_amount
+        if not coin_list.__contains__(str(currency)):
+            coin_list[currency] = dict()
+            coin_list[currency]['amount'] = Decimal('0.0')
+            coin_list[currency]['usdt'] = Decimal('0.0')
+            coin_list[currency]['btc'] = Decimal('0.0')
+
+        coin_list[currency]['amount'] = total
+        coin_list[currency]['usdt'] = coin_list[currency]['usdt'] + c.change_usdt_amount(total, currency)
+        coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_amount(total, currency)
+
+    if is_account:
+        INFO.logger.warning(f'现货 USDT总额：{spot_usdt_amount}')
+        INFO.logger.warning(f'现货 BTC总额：{spot_btc_amount}')
+        return spot_usdt_amount, spot_btc_amount
+    else:
+        return coin_list
 
 
-def get_swap_amount(user_id):
+def get_swap_amount(user_id, is_account=True):
     """
     获取合约的资产总值
     :param user_id:
+    :param is_account:
     :return:
     """
+    coin_list = dict()
     # 获取合约当前资产
     account_list = SuperexTrade().swap_front_user_assets(user_id=user_id)
     # 折算
@@ -62,10 +83,22 @@ def get_swap_amount(user_id):
         usdt_amount += Calculate().change_usdt_amount(available, currency)
         # BTC 价格
         btc_amount += Calculate().change_btc_amount(available, currency)
+        if not coin_list.__contains__(str(currency)):
+            coin_list[currency] = dict()
+            coin_list[currency]['amount'] = Decimal('0.0')
+            coin_list[currency]['usdt'] = Decimal('0.0')
+            coin_list[currency]['btc'] = Decimal('0.0')
 
-    INFO.logger.warning(f'合约 USDT总额：{usdt_amount}')
-    INFO.logger.warning(f'合约 BTC总额：{btc_amount}')
-    return usdt_amount, btc_amount
+        coin_list[currency]['amount'] = available
+        coin_list[currency]['usdt'] = coin_list[currency]['usdt'] + c.change_usdt_amount(available, currency)
+        coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_amount(available, currency)
+
+    if is_account:
+        INFO.logger.warning(f'合约 USDT总额：{usdt_amount}')
+        INFO.logger.warning(f'合约 BTC总额：{btc_amount}')
+        return usdt_amount, btc_amount
+    else:
+        return coin_list
 
 
 def get_swap_position_amount(user_id):
@@ -84,20 +117,62 @@ def get_swap_position_amount(user_id):
     usdt_amount = Decimal('0.0')
     btc_amount = Decimal('0.0')
     earnings_result = get(url=base_url + f'/swap/position/all', headers=header).json()
+    INFO.logger.warning(earnings_result)
     for item in earnings_result['data']:
         # USDT 价格
-        usdt_amount += Calculate().change_usdt_amount(item['profit'], 'usdt')
+        usdt_amount += Decimal(item['profit'])
         # BTC 价格
-        btc_amount += Calculate().change_btc_amount(item['profit'], 'usdt')
+        btc_amount += Calculate().change_btc_amount(Decimal(item['profit']), 'usdt')
 
     INFO.logger.warning(f'合约 未实现盈亏USDT总额：{usdt_amount}')
     INFO.logger.warning(f'合约 未实现盈亏BTC总额：{btc_amount}')
     return usdt_amount, btc_amount
 
 
-def get_p2p_amount(user_id):
-    # 获取合约当前资产
+def get_swap_position_amount_db(user_id):
+    """
+    获取盈亏 - 数据库版本
+    :param user_id:
+    :return:
+    """
+    # 币种数据
+    coin_list = dict()
+    data = SuperexTrade.swap_front_position(user_id=user_id)
+    for item in data:
+        # 获取当前最新价
+        symbol = item['symbol']
+        new_price = Decimal(str(r.get_usdt_price(symbol)))
+        temp = item['cost_open'] * item['volume'] * item['contract_size']
+        if item['direction'] == 1:
+            usdt_er = (new_price - item['cost_open']) / temp
+        elif item['direction'] == 2:
+            usdt_er = (new_price - item['cost_open']) / temp
+        else:
+            raise ValueError('方向错误')
+        if not coin_list.__contains__('usdt'):
+            coin_list['usdt'] = dict()
+            coin_list['usdt']['amount'] = Decimal('0.0')
+            coin_list['usdt']['usdt'] = Decimal('0.0')
+            coin_list['usdt']['btc'] = Decimal('0.0')
+
+        coin_list['usdt']['amount'] = coin_list['usdt']['amount'] + usdt_er
+        coin_list['usdt']['usdt'] = coin_list['usdt']['usdt'] + usdt_er
+        coin_list['usdt']['btc'] = coin_list['usdt']['btc'] + c.change_btc_amount(usdt_er, 'usdt')
+
+    return coin_list
+
+
+def get_p2p_amount(user_id, is_account=True):
+    """
+    获取P2P资产
+    :param user_id:
+    :param is_account:
+    :return:
+    """
+    # 获取P2P当前资产
     account_list = SuperexOtc().otc_user_assets(user_id=user_id)
+    # 币种数据
+    coin_list = dict()
     # 折算
     usdt_amount = Decimal('0.0')
     btc_amount = Decimal('0.0')
@@ -113,14 +188,34 @@ def get_p2p_amount(user_id):
         # BTC 价格
         btc_amount += Calculate().change_btc_amount(total, currency)
 
-    INFO.logger.warning(f'P2P USDT总额：{usdt_amount}')
-    INFO.logger.warning(f'P2P BTC总额：{btc_amount}')
-    return usdt_amount, btc_amount
+        if not coin_list.__contains__(str(currency)):
+            coin_list[currency] = dict()
+            coin_list[currency]['amount'] = Decimal('0.0')
+            coin_list[currency]['usdt'] = Decimal('0.0')
+            coin_list[currency]['btc'] = Decimal('0.0')
+
+        coin_list[currency]['amount'] = total
+        coin_list[currency]['usdt'] = coin_list[currency]['usdt'] + c.change_usdt_amount(total, currency)
+        coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_amount(total, currency)
+
+    if is_account:
+        INFO.logger.warning(f'P2P USDT总额：{usdt_amount}')
+        INFO.logger.warning(f'P2P BTC总额：{btc_amount}')
+        return usdt_amount, btc_amount
+    else:
+        return coin_list
 
 
-def get_finance_amount(user_id):
+def get_finance_amount(user_id, is_account=True):
+    """
+    :param user_id:
+    :param is_account:
+    :return:
+    """
     # 获取当前资产
     account_list = SuperexFinance().account(user_id=user_id)
+    # 币种数据
+    coin_list = dict()
     # 折算
     usdt_amount = Decimal('0.0')
     btc_amount = Decimal('0.0')
@@ -133,33 +228,70 @@ def get_finance_amount(user_id):
         # BTC 价格
         btc_amount += Calculate().change_btc_amount(balance, currency)
 
-    INFO.logger.warning(f'理财-利息 USDT总额：{usdt_amount}')
-    INFO.logger.warning(f'理财-利息 BTC总额：{btc_amount}')
-    return usdt_amount, btc_amount
+        if not coin_list.__contains__(str(currency)):
+            coin_list[currency] = dict()
+            coin_list[currency]['amount'] = Decimal('0.0')
+            coin_list[currency]['usdt'] = Decimal('0.0')
+            coin_list[currency]['btc'] = Decimal('0.0')
+
+        coin_list[currency]['amount'] = balance
+        coin_list[currency]['usdt'] = coin_list[currency]['usdt'] + c.change_usdt_amount(balance, currency)
+        coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_amount(balance, currency)
+
+    if is_account:
+        INFO.logger.warning(f'理财-利息 USDT总额：{usdt_amount}')
+        INFO.logger.warning(f'理财-利息 BTC总额：{btc_amount}')
+        return usdt_amount, btc_amount
+    else:
+        return coin_list
 
 
-def get_finance_deposit_amount(user_id):
+def get_finance_deposit_amount(user_id, is_account=True):
+    """
+        获取现货的资产总值
+        :param user_id:
+        :param is_account:
+        :return:
+        """
     # 获取当前资产
     account_list = SuperexFinance().deposit(user_id=user_id, state=1)
+    # 币种数据
+    coin_list = dict()
     # 折算
     usdt_amount = Decimal('0.0')
     btc_amount = Decimal('0.0')
     for account in account_list:
         currency = str(account['currency'])
         amount = account['amount']
-        frozen = account['frozen']
-        total = amount + frozen
         # USDT 价格
-        usdt_amount += Calculate().change_usdt_amount(total, currency)
+        usdt_amount += Calculate().change_usdt_amount(amount, currency)
         # BTC 价格
-        btc_amount += Calculate().change_btc_amount(total, currency)
+        btc_amount += Calculate().change_btc_amount(amount, currency)
+        if not coin_list.__contains__(str(currency)):
+            coin_list[currency] = dict()
+            coin_list[currency]['amount'] = Decimal('0.0')
+            coin_list[currency]['usdt'] = Decimal('0.0')
+            coin_list[currency]['btc'] = Decimal('0.0')
 
-    INFO.logger.warning(f'理财-持仓 USDT总额：{usdt_amount}')
-    INFO.logger.warning(f'理财-持仓 BTC总额：{btc_amount}')
-    return usdt_amount, btc_amount
+        coin_list[currency]['amount'] = amount
+        coin_list[currency]['usdt'] = coin_list[currency]['usdt'] + c.change_usdt_amount(amount, currency)
+        coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_amount(amount, currency)
+
+    if is_account:
+        INFO.logger.warning(f'理财-持仓 USDT总额：{usdt_amount}')
+        INFO.logger.warning(f'理财-持仓 BTC总额：{btc_amount}')
+        return usdt_amount, btc_amount
+    else:
+        return coin_list
 
 
-def get_et_rewards_amount(user_id):
+def get_et_rewards_amount(user_id, is_account=True):
+    """
+    :param user_id:
+    :param is_account:
+    :return:
+    """
+    coin_list = dict()
     # 获取当前资产
     account_list = SuperexActivity().task_et_rewards(user_id=user_id)
     # 折算
@@ -169,18 +301,36 @@ def get_et_rewards_amount(user_id):
         currency = str(account['currency'])
         total_freeze = account['total_freeze']
         unfreeze = account['unfreeze']
-        total = total_freeze + unfreeze
+        total = total_freeze - unfreeze
         # USDT 价格
         usdt_amount += Calculate().change_usdt_amount(total, currency)
         # BTC 价格
         btc_amount += Calculate().change_btc_amount(total, currency)
+        if not coin_list.__contains__(str(currency)):
+            coin_list[currency] = dict()
+            coin_list[currency]['amount'] = Decimal('0.0')
+            coin_list[currency]['usdt'] = Decimal('0.0')
+            coin_list[currency]['btc'] = Decimal('0.0')
 
-    INFO.logger.warning(f'ET奖励 USDT总额：{usdt_amount}')
-    INFO.logger.warning(f'ET奖励 BTC总额：{btc_amount}')
-    return usdt_amount, btc_amount
+        coin_list[currency]['amount'] = total
+        coin_list[currency]['usdt'] = coin_list[currency]['usdt'] + c.change_usdt_amount(total, currency)
+        coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_amount(total, currency)
+
+    if is_account:
+        INFO.logger.warning(f'ET奖励 USDT总额：{usdt_amount}')
+        INFO.logger.warning(f'ET奖励 BTC总额：{btc_amount}')
+        return usdt_amount, btc_amount
+    else:
+        return coin_list
 
 
-def get_scs_amount(user_id):
+def get_scs_amount(user_id, is_account=True):
+    """
+    :param user_id:
+    :param is_account:
+    :return:
+    """
+    coin_list = dict()
     # 获取当前资产
     account_list = SuperexResource().activity_user_rewards(user_id=user_id)
     # 折算
@@ -190,114 +340,189 @@ def get_scs_amount(user_id):
         currency = str(account['currency'])
         total_freeze = account['total_freeze']
         unfreeze = account['unfreeze']
-        total = total_freeze + unfreeze
+        total = total_freeze - unfreeze
         # USDT 价格
         usdt_amount += Calculate().change_usdt_amount(total, currency)
         # BTC 价格
         btc_amount += Calculate().change_btc_amount(total, currency)
+        if not coin_list.__contains__(str(currency)):
+            coin_list[currency] = dict()
+            coin_list[currency]['amount'] = Decimal('0.0')
+            coin_list[currency]['usdt'] = Decimal('0.0')
+            coin_list[currency]['btc'] = Decimal('0.0')
 
-    INFO.logger.warning(f'SCS奖励 USDT总额：{usdt_amount}')
-    INFO.logger.warning(f'SCS奖励 BTC总额：{btc_amount}')
-    return usdt_amount, btc_amount
+        coin_list[currency]['amount'] = total
+        coin_list[currency]['usdt'] = coin_list[currency]['usdt'] + c.change_usdt_amount(total, currency)
+        coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_amount(total, currency)
+
+    if is_account:
+        INFO.logger.warning(f'SCS奖励 USDT总额：{usdt_amount}')
+        INFO.logger.warning(f'SCS奖励 BTC总额：{btc_amount}')
+        return usdt_amount, btc_amount
+    else:
+        return coin_list
 
 
-def get_charge_amount(user_id, create_time='') -> Decimal:
+def get_charge_amount(user_id, update_time='', is_account=True):
     """
     获取充值订单金额
     :param user_id:
-    :param create_time:
+    :param update_time:
+    :param is_account:
     :return:
     """
+    coin_list = dict()
     amount = Decimal('0.0')
-    if create_time:
-        data = SuperexTrade.user_currency_order(user_id=user_id, type='in (1,11)', status='in (4,6)',
-                                                create_time=f">='{create_time}'")
+    if update_time:
+        data = SuperexTrade.user_currency_order(user_id=user_id, type='in (1,11)', status='in (2)',
+                                                update_time=f">='{update_time}'")
     else:
-        data = SuperexTrade.user_currency_order(user_id=user_id, type='in (1,11)', status='in (4,6)')
+        data = SuperexTrade.user_currency_order(user_id=user_id, type='in (1,11)', status='in (2)')
 
     for item in data:
+        currency = item['currency']
         amount += item['amount'] * item['new_price']
-    INFO.logger.warning(f'充值 USDT总额：{amount}')
-    return amount
+
+        if not coin_list.__contains__(str(currency)):
+            coin_list[currency] = dict()
+            coin_list[currency]['amount'] = Decimal('0.0')
+            coin_list[currency]['usdt'] = Decimal('0.0')
+            coin_list[currency]['btc'] = Decimal('0.0')
+
+        coin_list[currency]['amount'] = amount
+        coin_list[currency]['usdt'] = amount
+        coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_amount(amount, currency)
+
+    if is_account:
+        INFO.logger.warning(f'充值 USDT总额：{amount}')
+        return amount
+    else:
+        return coin_list
 
 
-def get_withdraw_amount(user_id, create_time="") -> Decimal:
+def get_withdraw_amount(user_id, update_time="", is_account=True):
     """
     获取提现订单金额
     :param user_id:
-    :param create_time:
+    :param update_time:
+    :param is_account:
     :return:
     """
+    coin_list = dict()
     amount = Decimal('0.0')
-    if create_time:
-        data = SuperexTrade.user_currency_order(user_id=user_id, type='in (1,11)', status='in (4,6)',
-                                                create_time=f">='{create_time}'")
+    if update_time:
+        data = SuperexTrade.user_currency_order(user_id=user_id, type='in (2,12)', status='in (2)',
+                                                update_time=f">='{update_time}'")
     else:
-        data = SuperexTrade.user_currency_order(user_id=user_id, type='in (1,11)', status='in (4,6)')
+        data = SuperexTrade.user_currency_order(user_id=user_id, type='in (2,12)', status='in (2)')
     for item in data:
+        currency = item['currency']
         amount += item['amount'] * item['new_price']
-    INFO.logger.warning(f'提现 USDT总额：{amount}')
-    return amount
+        if not coin_list.__contains__(str(currency)):
+            coin_list[currency] = dict()
+            coin_list[currency]['amount'] = Decimal('0.0')
+            coin_list[currency]['usdt'] = Decimal('0.0')
+            coin_list[currency]['btc'] = Decimal('0.0')
+
+        coin_list[currency]['amount'] = amount
+        coin_list[currency]['usdt'] = amount
+        coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_amount(amount, currency)
+
+    if is_account:
+        INFO.logger.warning(f'提现 USDT总额：{amount}')
+        return amount
+    else:
+        return coin_list
 
 
-def get_transfer_in_amount(user_id, create_time, transfer_type='all') -> Decimal:
+def get_transfer_in_amount(user_id, update_time, transfer_type='all', is_account=True):
     """
     获取转入订单
     :param user_id:
-    :param create_time:
+    :param update_time:
     :param transfer_type: all、spot、swap、p2p
+    :param is_account
     :return:
     """
+    coin_list = dict()
     amount = Decimal('0.0')
     if transfer_type == 'all':
-        temp_type = '(1,2,3,4,5,6,7,8)'
+        temp_type = '(2,3,4,5,6,7,8,10)'
     elif transfer_type == 'spot':
-        temp_type = '(2,4,6,8)'
+        temp_type = '(2,4,6,8,10)'
     elif transfer_type == 'swap':
         temp_type = '(3,5,7)'
     else:
         raise ValueError('transfer_type 请输入正确的类型')
-    data = SuperexTrade.user_currency_order(
+    data = SuperexTrade.transfer_order(
         user_id=user_id,
         status=2,
-        is_exception='0',
-        create_time=f">= '{create_time}'",
+        update_time=f">= '{update_time}'",
         type=f'in {temp_type}'
     )
     for item in data:
+        currency = item['currency']
         amount += item['amount'] * item['new_price']
-    INFO.logger.warning(f'转入 USDT总额：{amount}')
-    return amount
+        if not coin_list.__contains__(str(currency)):
+            coin_list[currency] = dict()
+            coin_list[currency]['amount'] = Decimal('0.0')
+            coin_list[currency]['usdt'] = Decimal('0.0')
+            coin_list[currency]['btc'] = Decimal('0.0')
+
+        coin_list[currency]['amount'] = amount
+        coin_list[currency]['usdt'] = amount
+        coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_amount(amount, currency)
+
+    if is_account:
+        INFO.logger.warning(f'转入 USDT总额：{amount}')
+        return amount
+    else:
+        return coin_list
 
 
-def get_transfer_out_amount(user_id, create_time, transfer_type='all') -> Decimal:
+def get_transfer_out_amount(user_id, update_time, transfer_type='all', is_account=True):
     """
     获取转出订单
     :param user_id:
-    :param create_time:
+    :param update_time:
     :param transfer_type: all、spot、swap、p2p
+    :param is_account:
     :return:
     """
+    coin_list = dict()
     amount = Decimal('0.0')
     if transfer_type == 'all':
-        temp_type = '(1,2,3,4,5,6,7,8)'
+        temp_type = '(1,3,4,5,6,7,8,9)'
     elif transfer_type == 'spot':
-        temp_type = '(1,3,5,7)'
+        temp_type = '(1,3,5,7,9)'
     elif transfer_type == 'swap':
         temp_type = '(4,6,8)'
     else:
         raise ValueError('transfer_type 请输入正确的类型')
-    data = SuperexTrade.user_currency_order(
+    data = SuperexTrade.transfer_order(
         user_id=user_id,
         status=2,
-        is_exception='0',
-        create_time=f">= '{create_time}'",
+        update_time=f">= '{update_time}'",
         type=f'in {temp_type}'
     )
     for item in data:
+        currency = item['currency']
         amount += item['amount'] * item['new_price']
-    INFO.logger.warning(f'转入 USDT总额：{amount}')
-    return amount
+        if not coin_list.__contains__(str(currency)):
+            coin_list[currency] = dict()
+            coin_list[currency]['amount'] = Decimal('0.0')
+            coin_list[currency]['usdt'] = Decimal('0.0')
+            coin_list[currency]['btc'] = Decimal('0.0')
+
+        coin_list[currency]['amount'] = amount
+        coin_list[currency]['usdt'] = amount
+        coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_amount(amount, currency)
+
+    if is_account:
+        INFO.logger.warning(f'转入 USDT总额：{amount}')
+        return amount
+    else:
+        return coin_list
 
 
 def get_current_spot_account(user_id):
@@ -384,3 +609,69 @@ def avg_price(user_id, _amount, currency):
         # 累计资金
         amount += number
     return last_avg_price
+
+
+def get_coin_account(user_id) -> dict:
+    """
+    获取所有币种的资产和
+    :param user_id:
+    :return:
+    """
+    # 现货
+    spot_list = get_spot_amount(user_id, is_account=False)
+    # 合约
+    swap_list = get_swap_amount(user_id, is_account=False)
+    # 合约未实现盈亏
+    swap_earnings_list = get_swap_position_amount_db(user_id)
+    # P2P资产
+    p2p_list = get_p2p_amount(user_id, is_account=False)
+    # 理财-利息资产
+    finance_interest_list = get_finance_amount(user_id, is_account=False)
+    # 理财-持仓资产
+    finance_deposit_list = get_finance_deposit_amount(user_id, is_account=False)
+    # ET奖励资产 涵活动赠送的SCS
+    et_rewards_list = get_et_rewards_amount(user_id, is_account=False)
+    # Scs奖励资产
+    scs_list = get_scs_amount(user_id, is_account=False)
+    # 该用户的所有币种
+    all_coin_type = spot_list | swap_list | swap_earnings_list | p2p_list | finance_deposit_list | finance_interest_list | et_rewards_list | scs_list
+    # 币种的资产
+    all_coin = dict()
+    # 初始化数据
+    for key in all_coin_type.keys():
+        d = {'amount': Decimal('0.0'), 'usdt': Decimal('0.0'), 'btc': Decimal('0.0')}
+        all_coin[key] = d
+
+    for key, value in spot_list.items():
+        all_coin[key]['amount'] = all_coin[key]['amount'] + value['amount']
+        all_coin[key]['usdt'] = all_coin[key]['usdt'] + value['usdt']
+        all_coin[key]['btc'] = all_coin[key]['btc'] + value['btc']
+    for key, value in swap_list.items():
+        all_coin[key]['amount'] = all_coin[key]['amount'] + value['amount']
+        all_coin[key]['usdt'] = all_coin[key]['usdt'] + value['usdt']
+        all_coin[key]['btc'] = all_coin[key]['btc'] + value['btc']
+    for key, value in swap_earnings_list.items():
+        all_coin[key]['amount'] = all_coin[key]['amount'] + value['amount']
+        all_coin[key]['usdt'] = all_coin[key]['usdt'] + value['usdt']
+        all_coin[key]['btc'] = all_coin[key]['btc'] + value['btc']
+    for key, value in p2p_list.items():
+        all_coin[key]['amount'] = all_coin[key]['amount'] + value['amount']
+        all_coin[key]['usdt'] = all_coin[key]['usdt'] + value['usdt']
+        all_coin[key]['btc'] = all_coin[key]['btc'] + value['btc']
+    for key, value in finance_deposit_list.items():
+        all_coin[key]['amount'] = all_coin[key]['amount'] + value['amount']
+        all_coin[key]['usdt'] = all_coin[key]['usdt'] + value['usdt']
+        all_coin[key]['btc'] = all_coin[key]['btc'] + value['btc']
+    for key, value in finance_interest_list.items():
+        all_coin[key]['amount'] = all_coin[key]['amount'] + value['amount']
+        all_coin[key]['usdt'] = all_coin[key]['usdt'] + value['usdt']
+        all_coin[key]['btc'] = all_coin[key]['btc'] + value['btc']
+    for key, value in et_rewards_list.items():
+        all_coin[key]['amount'] = all_coin[key]['amount'] + value['amount']
+        all_coin[key]['usdt'] = all_coin[key]['usdt'] + value['usdt']
+        all_coin[key]['btc'] = all_coin[key]['btc'] + value['btc']
+    for key, value in scs_list.items():
+        all_coin[key]['amount'] = all_coin[key]['amount'] + value['amount']
+        all_coin[key]['usdt'] = all_coin[key]['usdt'] + value['usdt']
+        all_coin[key]['btc'] = all_coin[key]['btc'] + value['btc']
+    return all_coin
