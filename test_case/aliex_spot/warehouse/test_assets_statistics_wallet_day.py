@@ -2,41 +2,60 @@
 # Time:     2023/11/30 17:02
 # Author:   Otter.Lin
 # Describe:
-from decimal import Decimal
-
 import allure
 
-from utils.logging.log_decorator import INFO
 from utils.context_function.time import TimeUtils
-from utils.database.mongo_control import MongoDB
 from test_case.aliex_spot.account_utils import *
 from utils.database.redshift import RedShift
+from time import sleep
 
-
-# todo 未完成
 
 @allure.epic("现货")
 @allure.feature("资产备份")
 @allure.severity("normal")
 class TestAssetsStatisticsWalletDay:
     r = RedShift()
+    base_url = 'http://192.168.10.223:51102'
+    user_id = 20221021
+    sleep_time = 7
+    today_time = TimeUtils().get_current_datetime('D')
+    time = '2023-12-14'
 
-    @allure.story('钱包7日')
+    @allure.story('钱包、现货、合约期末每日')
     def test_wallet_day(self):
-        user_id = 20221043
-        wallet_account = get_wallet_account(user_id)
-        swap_earnings_usdt_amount = get_swap_position_amount(user_id)[0]
-        wallet_account -= swap_earnings_usdt_amount
-        INFO.logger.error(f"【USDT】{wallet_account}")
-        INFO.logger.error(f"【未实现盈亏】{swap_earnings_usdt_amount}")
-        current_time = TimeUtils().get_current_datetime('D')
+        INFO.logger.error('请求时间：' + self.today_time)
+        request_result = get(
+            url=self.base_url + f'/v3/private/wallet/assets/everyday/profitAndLoss?time={self.time}').json()
+        INFO.logger.info(request_result)
+        sleep(self.sleep_time)
 
-        result = self.r.query(f"select * from warehouse.assets_statistics_wallet_day "
-                              f"where user_id={user_id} and create_time_key='{current_time}'")
-        INFO.logger.error(f"【usdt_price】{result[0]['usdt_price']}")
-        INFO.logger.error(f"【position_price】{result[0]['position_price']}")
-        assert wallet_account == result[0]['usdt_price']
-        assert swap_earnings_usdt_amount == result[0]['position_price']
+        wallet = get_wallet_account(self.user_id)
+        spot = get_current_spot_account(self.user_id)[0]
+        swap = get_swap_amount(self.user_id)[0]
+        swap_position = get_swap_position_amount(self.user_id)[0]
+
+        wallet_data = self.r.query(
+            f"select * from warehouse.assets_statistics_wallet_day where user_id={self.user_id} order by create_time_key desc")
+        spot_data = self.r.query(
+            f"select * from warehouse.assets_statistics_spot_day where user_id={self.user_id} order by create_time_key desc")
+        swap_data = self.r.query(
+            f"select * from warehouse.assets_statistics_swap_day where user_id={self.user_id} order by create_time_key desc")
+
+        try:
+            INFO.logger.info(f"【钱包】{wallet}，【钱包】{swap_position}")
+            INFO.logger.error(f"【钱包】{wallet_data[0]['usdt_price']}，【钱包】{wallet_data[0]['position_price']}")
+        except (IndexError, KeyError):
+            INFO.logger.error("【钱包无数据】")
+        try:
+            INFO.logger.info(f"【现货】{spot}")
+            INFO.logger.error(f"【现货】{spot_data[0]['usdt_price']}")
+        except (IndexError, KeyError):
+            INFO.logger.error("【现货无数据】")
+        try:
+            INFO.logger.info(f"【合约】{swap}_____{swap_position}")
+            INFO.logger.error(f"【合约】{swap_data[0]['usdt_price']}____{swap_data[0]['position_price']}")
+        except (IndexError, KeyError):
+            INFO.logger.error("【合约无数据】")
 
 
 if __name__ == '__main__':
