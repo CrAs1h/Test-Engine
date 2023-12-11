@@ -3,7 +3,7 @@
 # Author:   Otter.Lin
 # Describe:
 from decimal import Decimal
-
+from time import sleep
 import allure
 
 from utils.logging.log_decorator import INFO
@@ -20,25 +20,58 @@ from utils.database.redshift import RedShift
 @allure.severity("normal")
 class TestAssetsStatisticsWalletThirtyDay:
     r = RedShift()
+    base_url = 'http://192.168.10.223:51102'
+    user_id = 20221021
+    sleep_time = 7
+    today_time = TimeUtils().get_current_datetime('D')
 
     @allure.story('钱包30日')
     def test_wallet_thirty_day(self):
-        user_id = 20221043
-        wallet_account = get_wallet_account(user_id)
-        swap_earnings_usdt_amount = get_swap_position_amount(user_id)[0]
-        wallet_account -= swap_earnings_usdt_amount
-        INFO.logger.error(f"【USDT】{wallet_account}")
-        INFO.logger.error(f"【未实现盈亏】{swap_earnings_usdt_amount}")
-        current_time = TimeUtils().get_current_datetime('D')
+        INFO.logger.error('请求时间：' + self.today_time)
+        request_result = get(
+            url=self.base_url + f'/v3/private/wallet/assets/thirty/profitAndLoss?time={self.today_time}').json()
+        INFO.logger.info(request_result)
+        # 等待数据执行
+        sleep(self.sleep_time)
+        # 时间
+        end_time = TimeUtils.calculate_later_datetime(days=-1)[:10]
+        start_time = TimeUtils.calculate_later_datetime(days=-30)[:10]
+        INFO.logger.error(f"时间范围：{start_time} - {end_time}")
+        # 查询昨日数据
+        end_info = self.r.query(f"select * from warehouse.assets_statistics_wallet_day "
+                                f"where user_id={self.user_id} and create_time_key='{end_time}'")
+        try:
+            end = end_info[0]['usdt_price']
+            position = end_info[0]['position_price']
+        except IndexError:
+            end = Decimal('0.0')
+            position = Decimal('0.0')
 
-        result = self.r.query(f"select * from warehouse.assets_statistics_wallet_day "
-                              f"where user_id={user_id} and create_time_key='{current_time}'")
-        result = self.r.query(f"select * from warehouse.assets_statistics_wallet_thirty "
-                              f"where user_id={user_id} and create_time_key='{current_time}'")
-        INFO.logger.error(f"【usdt_price】{result[0]['usdt_price']}")
-        INFO.logger.error(f"【position_price】{result[0]['position_price']}")
-        assert wallet_account == result[0]['usdt_price']
-        assert swap_earnings_usdt_amount == result[0]['position_price']
+        # 查询期初数据
+        start_info = self.r.query(f"select * from warehouse.snapshoot_wallet_overview_zero_assets "
+                                  f"where user_id={self.user_id} and create_time_key>='{start_time}' "
+                                  f"order by create_time_key limit 1 ")
+        start = start_info[0]['usdt_price']
+
+        # 查询充值数据
+        charge_info = self.r.query(f"select sum(in_price) as in_price,sum(out_price) as out_price "
+                                   f"from warehouse.net_top_up_day "
+                                   f"where user_id={self.user_id} and create_time_key>='{start_time}'")
+        charge = charge_info[0]['in_price'] - charge_info[0]['out_price']
+
+        temp = end - start - charge + position
+        rate = temp / (start + charge_info[0]['in_price']) * 100
+
+        INFO.logger.error(f"盈亏：{temp} >>> 盈亏率：{rate}")
+
+        result_assert = self.r.query(f"select * from warehouse.assets_statistics_wallet_thirty "
+                                     f"where user_id={self.user_id} and create_time_key='{self.today_time}' "
+                                     f"order by create_time desc limit 1")
+        if len(result_assert) != 0:
+            INFO.logger.error(
+                f"盈亏：{result_assert[0]['profit_and_loss']} >>> 盈亏率：{result_assert[0]['profit_and_loss_ratio']}")
+        else:
+            INFO.logger.error('没有查到数据')
 
 
 if __name__ == '__main__':

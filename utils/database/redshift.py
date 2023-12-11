@@ -54,6 +54,21 @@ class RedShift:
             ERROR.logger.error("数据库连接失败，失败原因 %s", error_data)
             raise
 
+    def execute(self, sql: str):
+        """
+        更新 、 删除、 新增
+        :param sql:
+        :return:
+        """
+        try:
+            # 使用 execute 操作 sql
+            rows = self._cur.execute(sql)
+            self._conn.commit()
+            return rows
+        except AttributeError as error:
+            ERROR.logger.error("数据库连接失败，失败原因 %s", error)
+            raise
+
     @staticmethod
     def change_dict(description: list, data: [tuple, list]):
         """
@@ -64,7 +79,7 @@ class RedShift:
         """
         # if type(data) == list:
         #     转成元组列表
-            # data = (data,)
+        # data = (data,)
 
         result_data = list()
         for item in data:
@@ -78,5 +93,6 @@ class RedShift:
 if __name__ == '__main__':
     test = RedShift()
     import time
+
     a = test.query("select * from warehouse.assets_detail where user_id=20221021 and currency='btc' and operation=1")
     print(a)
