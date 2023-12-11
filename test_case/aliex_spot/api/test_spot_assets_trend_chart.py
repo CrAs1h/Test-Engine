@@ -30,12 +30,12 @@ class TestWalletAssetsTrendChart:
         result = get(url=self.base_url + f'/v3/user/spot/assets/trend/chart?type=1&page=1&pageSize=10',
                      headers=self.headers).json()
         end = get_current_spot_account(self.user_id)[0]
-        # result_start = self.r.query(f"select * from warehouse.snapshoot_wallet_overview_zero_assets "
-        #                             f"where user_id={self.user_id} and create_time_key='{self.time}'")
+
         result_start = self.r.query(f"select sum(usdt_price) as usdt_price from warehouse.assets_detail "
                                     f"where user_id={self.user_id} and create_time_key='{self.time}' "
                                     f"and operation in(1,7,8)")
-        if len(result_start) == 0:
+
+        if result_start[0]['usdt_price'] is None:
             start = Decimal('0.0')
         else:
             start = result_start[0]['usdt_price']
@@ -43,17 +43,16 @@ class TestWalletAssetsTrendChart:
         charge = get_charge_amount(self.user_id, self.time)
         withdraw = get_withdraw_amount(self.user_id, self.time)
 
-        transfer_in = get_transfer_in_amount(self.user_id, 'spot')
-        transfer_out = get_transfer_out_amount(self.user_id, 'swap')
+        transfer_in = get_transfer_in_amount(self.user_id, self.time, 'spot')
+        transfer_out = get_transfer_out_amount(self.user_id, self.time, 'spot')
 
         temp = end - start - charge + withdraw - transfer_in + transfer_out
         try:
-            rate = temp / (start + charge)
+            rate = temp / (start + charge + transfer_in)
         except DivisionByZero:
             rate = Decimal('0.0')
         INFO.logger.error(f"盈亏：{temp} >>> 盈亏率：{rate} >>> ")
         for item in result['data']:
-            time = TimeUtils().time_conversion(item['windowStart'])
             INFO.logger.error(f"盈亏：{item['profitAndLoss']} >>> "
                               f"盈亏率：{item['profitAndLossRatio']} >>> "
                               f"类型：{item['type']}")

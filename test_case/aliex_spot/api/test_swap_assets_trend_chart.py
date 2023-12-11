@@ -29,22 +29,21 @@ class TestSpotAssetsTrendChart:
     def test_swap(self):
         result = get(url=self.base_url + f'/v3/user/swap/assets/trend/chart?type=1&page=1&pageSize=10',
                      headers=self.headers).json()
-        end = get_wallet_account(self.user_id)
-        # result_start = self.r.query(f"select * from warehouse.snapshoot_wallet_overview_zero_assets "
-        #                             f"where user_id={self.user_id} and create_time_key='{self.time}'")
+        end = get_swap_amount(self.user_id)[0]
+
         result_start = self.r.query(f"select sum(usdt_price) as usdt_price from warehouse.assets_detail "
                                     f"where user_id={self.user_id} and create_time_key='{self.time}' "
                                     f"and operation in(2)")
         position = get_swap_position_amount(self.user_id)[0]
-        if len(result_start) == 0:
+        if result_start[0]['usdt_price'] is None:
             start = Decimal('0.0')
         else:
             start = result_start[0]['usdt_price']
 
-        charge = get_charge_amount(self.user_id, self.time)
-        withdraw = get_withdraw_amount(self.user_id, self.time)
-        print(end)
-        temp = end - start - charge + withdraw - position
+        charge = get_transfer_in_amount(self.user_id, self.time, 'swap')
+        withdraw = get_transfer_out_amount(self.user_id, self.time, 'swap')
+
+        temp = end - start - charge + withdraw + position
         try:
             rate = temp / (start + charge)
         except DivisionByZero:
