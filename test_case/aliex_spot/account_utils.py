@@ -11,7 +11,6 @@ from model.superex_otc import SuperexOtc
 from model.superex_activity import SuperexActivity
 from model.superex_finance import SuperexFinance
 from model.superex_resource import SuperexResource
-from model.superex_big_data import SuperexBigData
 from utils.logging.log_decorator import INFO
 from utils.context_function.calculate import Calculate
 from utils.database.redis import RedisUtils
@@ -374,8 +373,12 @@ def get_charge_amount(user_id, update_time='', is_account=True):
     coin_list = dict()
     amount = Decimal('0.0')
     if update_time:
-        data = SuperexTrade.user_currency_order(user_id=user_id, type='in (1,11)', status='in (2)',
-                                                update_time=f">='{update_time}'")
+        data = SuperexTrade.user_currency_order(
+            user_id=user_id,
+            type='in (1,11)',
+            status='in (2)',
+            update_time=f">='{update_time}'"
+        )
     else:
         data = SuperexTrade.user_currency_order(user_id=user_id, type='in (1,11)', status='in (2)')
 
@@ -389,8 +392,8 @@ def get_charge_amount(user_id, update_time='', is_account=True):
             coin_list[currency]['usdt'] = Decimal('0.0')
             coin_list[currency]['btc'] = Decimal('0.0')
 
-        coin_list[currency]['amount'] = amount
-        coin_list[currency]['usdt'] = amount
+        coin_list[currency]['amount'] = coin_list[currency]['amount'] + item['amount'] * item['new_price']
+        coin_list[currency]['usdt'] = coin_list[currency]['usdt'] + item['amount'] * item['new_price']
         coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_amount(amount, currency)
 
     if is_account:
@@ -424,8 +427,8 @@ def get_withdraw_amount(user_id, update_time="", is_account=True):
             coin_list[currency]['usdt'] = Decimal('0.0')
             coin_list[currency]['btc'] = Decimal('0.0')
 
-        coin_list[currency]['amount'] = amount
-        coin_list[currency]['usdt'] = amount
+        coin_list[currency]['amount'] = coin_list[currency]['usdt'] + item['amount'] * item['new_price']
+        coin_list[currency]['usdt'] = coin_list[currency]['usdt'] + item['amount'] * item['new_price']
         coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_amount(amount, currency)
 
     if is_account:
@@ -469,8 +472,8 @@ def get_transfer_in_amount(user_id, update_time, transfer_type='all', is_account
             coin_list[currency]['usdt'] = Decimal('0.0')
             coin_list[currency]['btc'] = Decimal('0.0')
 
-        coin_list[currency]['amount'] = amount
-        coin_list[currency]['usdt'] = amount
+        coin_list[currency]['amount'] = coin_list[currency]['usdt'] + item['amount'] * item['new_price']
+        coin_list[currency]['usdt'] = coin_list[currency]['usdt'] + item['amount'] * item['new_price']
         coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_amount(amount, currency)
 
     if is_account:
@@ -514,8 +517,8 @@ def get_transfer_out_amount(user_id, update_time, transfer_type='all', is_accoun
             coin_list[currency]['usdt'] = Decimal('0.0')
             coin_list[currency]['btc'] = Decimal('0.0')
 
-        coin_list[currency]['amount'] = amount
-        coin_list[currency]['usdt'] = amount
+        coin_list[currency]['amount'] = coin_list[currency]['usdt'] + item['amount'] * item['new_price']
+        coin_list[currency]['usdt'] = coin_list[currency]['usdt'] + item['amount'] * item['new_price']
         coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_amount(amount, currency)
 
     if is_account:
@@ -561,25 +564,30 @@ def get_wallet_account(user_id):
     return usdt_total
 
 
-def avg_price(user_id, _amount, currency):
+def avg_price(user_id, _amount, last_price, currency, time):
     """
     计算币种的最新价,
     :param user_id:
     :param _amount: 交易钱的资产
+    :param last_price:最后一次平均价
     :param currency:
+    :param time: 订单查询范围
     :return:
     """
-
-    amount = _amount
-    # 获取当前的最新价
-    result = SuperexBigData.user_currency_avg(user_id=user_id, currency=currency)
-    if result:
-        last_avg_price = result[0]['avg_usdt']
-    else:
+    # amount = _amount
+    amount = SuperexTrade.spot_user_assets(user_id=user_id, currency=currency)[0]['available']
+    if last_price == Decimal('0.0'):
         last_avg_price = Calculate().change_usdt_amount(1, str(currency))
+    else:
+        last_avg_price = last_price
 
     # 交易订单部分
-    order_data = SuperexTrade.spot_order_record(user_id=user_id, symbol=f"like '%{currency}%'")
+    order_data = SuperexTrade.spot_order_record(
+        user_id=user_id,
+        symbol=f"like '%{currency}%'",
+        create_time=f">='{time}'",
+        order_by='create_time desc,id desc'
+    )
     for order in order_data:
         total_currency = order['total_currency']
         number = order['trade_number']
@@ -590,11 +598,12 @@ def avg_price(user_id, _amount, currency):
             current_price = Calculate().change_usdt_amount(order['price'], total_currency)
         #  计算品均价
         last_avg_price = (last_avg_price * amount + current_price * number) / (amount + number)
-        # 累计资金
-        amount += number
+        # todo 累计资金
+        # amount += number
 
     # 充值订单部分
-    charge_order = SuperexTrade.user_currency_order(user_id=user_id, currency=currency, type='1', status='in (2,6)')
+    charge_order = SuperexTrade.user_currency_order(user_id=user_id, currency=currency, type='1', status='in (2,6)',
+                                                    create_time=f">='{time}'")
     for _charge_order in charge_order:
         total_currency = _charge_order['currency']
         number = _charge_order['amount']
@@ -606,8 +615,8 @@ def avg_price(user_id, _amount, currency):
             current_price = _charge_order['new_price']
         #  计算品均价
         last_avg_price = (last_avg_price * amount + current_price * number) / (amount + number)
-        # 累计资金
-        amount += number
+        # todo 累计资金
+        # amount += number
     return last_avg_price
 
 
@@ -634,7 +643,8 @@ def get_coin_account(user_id) -> dict:
     # Scs奖励资产
     scs_list = get_scs_amount(user_id, is_account=False)
     # 该用户的所有币种
-    all_coin_type = spot_list | swap_list | swap_earnings_list | p2p_list | finance_deposit_list | finance_interest_list | et_rewards_list | scs_list
+    all_coin_type = (spot_list | swap_list | swap_earnings_list | p2p_list | finance_deposit_list |
+                     finance_interest_list | et_rewards_list | scs_list)
     # 币种的资产
     all_coin = dict()
     # 初始化数据

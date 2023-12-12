@@ -35,7 +35,6 @@ class TestWalletAssetsTrendChart:
         result_start = self.r.query(f"select sum(usdt_price) as usdt_price from warehouse.assets_detail "
                                     f"where user_id={self.user_id} and create_time_key='{self.time}' "
                                     f"and operation in(1,2,4,5,6,7,8)")
-        # position = get_swap_position_amount(self.user_id)[0]
         if result_start[0]['usdt_price'] is None:
             start = Decimal('0.0')
         else:
@@ -54,3 +53,58 @@ class TestWalletAssetsTrendChart:
             INFO.logger.error(f"盈亏：{item['profitAndLoss']} >>> "
                               f"盈亏率：{item['profitAndLossRatio']} >>> "
                               f"类型：{item['type']}")
+
+    @allure.story("钱包7日盈亏")
+    def test_seven_wallet(self):
+        result = get(
+            url=self.base_url + f'/v3/user/wallet/assets/trend/chart?type=7&page=1&pageSize=10',
+            headers=self.headers
+        ).json()
+
+        redshift_data = self.r.query(f"select * from warehouse.assets_statistics_wallet_seven "
+                                     f"where user_id={self.user_id} and create_time_key='{self.time}' limit 1")
+
+        if len(redshift_data) > 0:
+            profit = redshift_data['profit_and_loss']
+            ratio = redshift_data['profit_and_loss_ratio']
+        else:
+            profit = Decimal('0.0')
+            ratio = Decimal('0.0')
+        INFO.logger.error(f"盈亏：{profit} >>> 盈亏率：{ratio} >>> ")
+
+        for item in result['data']:
+            INFO.logger.error(f"盈亏：{item['profitAndLoss']} >>> "
+                              f"盈亏率：{item['profitAndLossRatio']} >>> "
+                              f"类型：{item['type']}")
+
+        assert profit == result['data'][0]['profitAndLoss']
+        assert ratio == result['data'][0]['profitAndLossRatio']
+
+    @allure.story("钱包30日盈亏")
+    def test_swap_thirty(self):
+        result = get(
+            url=self.base_url + f'/v3/user/wallet/assets/trend/chart?type=30&page=1&pageSize=10',
+            headers=self.headers
+        ).json()
+
+        redshift_data = self.r.query(f"select * from warehouse.assets_statistics_wallet_thirty "
+                                     f"where user_id={self.user_id} and create_time_key='{self.time}' limit 1")
+
+        if len(redshift_data) > 0:
+            profit = redshift_data['profit_and_loss']
+            ratio = redshift_data['profit_and_loss_ratio']
+        else:
+            profit = Decimal('0.0')
+            ratio = Decimal('0.0')
+        INFO.logger.error(f"盈亏：{profit} >>> 盈亏率：{ratio} >>> ")
+
+        for item in result['data']:
+            INFO.logger.error(f"盈亏：{item['profitAndLoss']} >>> "
+                              f"盈亏率：{item['profitAndLossRatio']} >>> "
+                              f"类型：{item['type']}")
+        assert profit == result['data'][0]['profitAndLoss']
+        assert ratio == result['data'][0]['profitAndLossRatio']
+
+
+if __name__ == '__main__':
+    pass

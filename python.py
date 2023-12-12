@@ -9,3 +9,6 @@ d = {'eth':2,"ff":1}
 
 t = a | b|c|d
 print(t)
+
+from  decimal import Decimal
+print(Decimal('0.0')/Decimal('2'))

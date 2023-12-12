@@ -2,16 +2,11 @@
 # Time:     2023/11/30 17:02
 # Author:   Otter.Lin
 # Describe:
-from decimal import Decimal
 from time import sleep
 
 import allure
-import pytest
-from requests import get
-from json import dumps
 
 from utils.context_function.time import TimeUtils
-from utils.database.mongo_control import MongoDB
 from test_case.aliex_spot.account_utils import *
 from utils.database.redshift import RedShift
 
@@ -28,7 +23,6 @@ class TestAssetsDetail:
 
     @allure.story('现货')
     def test_assets_detail_spot(self):
-
         INFO.logger.error('请求时间：' + self.time)
         request_result = get(url=self.base_url + f'/v3/private/assets/init/spot/user/everyday?time={self.time}').json()
         INFO.logger.info(request_result)
