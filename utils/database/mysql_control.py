@@ -205,7 +205,7 @@ class SqlTools:
         """
         多个条件用 And 查找，不支持其他逻辑表达式
         自定义条件的查询方法，适用于单表 + 组合条件
-        兼容 is null   is not null  <   >   <>  in like 这几种条件方式，
+        兼容 is null   is not null  <   >   <>  in like between这几种条件方式，
         使用方法 key = '< 555' ;  key = 'is null'    key = "in (1,2,3)"     'like *value*'
         可使用 order_by limit
         不适用与多表或者聚合联查、高级函数、多次判断相同的字段
@@ -232,7 +232,8 @@ class SqlTools:
                     condition += f' and {key} {value}'
                 elif str(value).lower()[:4] == "like":
                     condition += f' and {key} {value}'
-
+                elif str(value).lower()[:7] == "between":
+                    condition += f' and {key} {value}'
                 elif key == ' limit':
                     limit = value
                 else:

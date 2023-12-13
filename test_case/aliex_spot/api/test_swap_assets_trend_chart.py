@@ -26,6 +26,7 @@ class TestSwapAssetsTrendChart:
     time = TimeUtils().get_current_datetime('D')
     # 充值划转用
     _time = TimeUtils().get_current_datetime('D') + ' 00:00:00'
+
     @allure.story("合约今日盈亏")
     def test_swap_today(self):
         result = get(url=self.base_url + f'/v3/user/swap/assets/trend/chart?type=1&page=1&pageSize=10',

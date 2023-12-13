@@ -4,7 +4,6 @@
 # Describe:
 import allure
 
-from utils.context_function.time import TimeUtils
 from test_case.aliex_spot.account_utils import *
 from utils.database.redshift import RedShift
 from time import sleep
@@ -19,10 +18,10 @@ class TestAssetsStatisticsWalletDay:
     user_id = 20221021
     sleep_time = 7
     today_time = TimeUtils().get_current_datetime('D')
-    # todo 这个时间需要一直往前推
-    # todo 这个时间需要一直往前推
-    # todo 这个时间需要一直往前推
-    time = '2023-12-25'
+    # 这个时间需要一直往前推
+    # 这个时间需要一直往前推
+    # 这个时间需要一直往前推
+    time = '2023-12-26'
 
     @allure.story('钱包、现货、合约期末每日')
     def test_wallet_day(self):
@@ -36,16 +35,20 @@ class TestAssetsStatisticsWalletDay:
         swap_position = get_swap_position_amount(self.user_id)[0]
         # 这里要提出盈亏，以免重复计算
         wallet = get_wallet_account(self.user_id) - swap_position
+
         spot = get_current_spot_account(self.user_id)[0]
         swap = get_swap_amount(self.user_id)[0]
 
         # 断言数据
         wallet_data = self.r.query(
-            f"select * from warehouse.assets_statistics_wallet_day where user_id={self.user_id} and create_time_key={self.time}")
+            f"select * from warehouse.assets_statistics_wallet_day "
+            f"where user_id={self.user_id} and create_time_key={self.time}")
         spot_data = self.r.query(
-            f"select * from warehouse.assets_statistics_spot_day where user_id={self.user_id} and create_time_key={self.time}")
+            f"select * from warehouse.assets_statistics_spot_day "
+            f"where user_id={self.user_id} and create_time_key={self.time}")
         swap_data = self.r.query(
-            f"select * from warehouse.assets_statistics_swap_day where user_id={self.user_id} and create_time_key={self.time}")
+            f"select * from warehouse.assets_statistics_swap_day "
+            f"where user_id={self.user_id} and create_time_key={self.time}")
 
         try:
             INFO.logger.info(f"【钱包】{wallet}，【钱包，盈亏】{swap_position}")

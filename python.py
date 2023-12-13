@@ -11,4 +11,6 @@ t = a | b|c|d
 print(t)
 
 from  decimal import Decimal
-print(Decimal('0.0')/Decimal('2'))
+a= Decimal('0.001111')
+# 保留 10 位小数
+print( Decimal("{:.3f}".format(a)))

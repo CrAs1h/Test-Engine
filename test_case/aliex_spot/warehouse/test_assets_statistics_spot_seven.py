@@ -41,9 +41,11 @@ class TestAssetsStatisticSevenSpotDay:
 
         # 查询期初数据
         start_info = self.r.query(f"select * from warehouse.snapshoot_spot_overview_zero_assets "
-                                  f"where user_id={self.user_id} and create_time_key>='{start_time}' "
-                                  f"order by create_time_key limit 1 ")
-        start = start_info[0]['usdt_price']
+                                  f"where user_id={self.user_id} and create_time_key='{start_time}' limit 1 ")
+        try:
+            start = Decimal('0.0')
+        except IndexError:
+            start = start_info[0]['usdt_price']
 
         # 查询充值数据
         charge_info = self.r.query(f"select sum(in_price) as in_price,sum(out_price) as out_price "
@@ -52,13 +54,22 @@ class TestAssetsStatisticSevenSpotDay:
         charge = charge_info[0]['in_price'] - charge_info[0]['out_price']
 
         # 查询划转数据
-        transfer_info = self.r.query(f"select sum(in_price) as in_price,sum(out_price) as out_price "
-                                     f"from warehouse.spot_net_transfer_in_day "
+        transfer_info = self.r.query(f"select sum(in_price) as in_price,sum(out_price) as out_price"
+                                     f" from warehouse.spot_net_transfer_in_day "
                                      f"where user_id={self.user_id} and create_time_key>='{start_time}'")
-        transfer = transfer_info[0]['in_price'] - transfer_info[0]['out_price']
+        if transfer_info[0]['in_price'] is None:
+            transfer_in = Decimal('0.0')
+        else:
+            transfer_in = transfer_info[0]['in_price']
+
+        if transfer_info[0]['out_price'] is None:
+            transfer_out = Decimal('0.0')
+        else:
+            transfer_out = transfer_info[0]['out_price']
+        transfer = transfer_in - transfer_out
 
         temp = end - start - charge - transfer
-        rate = temp / (start + charge_info[0]['in_price'] + transfer_info[0]['in_price']) * 100
+        rate = temp / (start + charge_info[0]['in_price'] + transfer_in) * 100
 
         INFO.logger.error(f"盈亏：{temp} >>> 盈亏率：{rate}")
 
