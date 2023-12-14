@@ -18,7 +18,7 @@ excel_report: False
 mysql_db:
   switch: True
   # 测试
-  #  host: 192.168.10.251
+#  host: 192.168.10.251
   # 开发
   host: 192.168.10.79
 
@@ -30,7 +30,7 @@ mongo_db:
 
 redis_db:
   #  测试
-  #  host: 192.168.10.78
+#    host: 192.168.10.78
   # 开发
   host: 192.168.10.79
 

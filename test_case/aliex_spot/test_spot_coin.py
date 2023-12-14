@@ -5,9 +5,7 @@
 from decimal import DivisionByZero, InvalidOperation
 
 import allure
-from requests import get
 
-from utils.context_function.time import TimeUtils
 from test_case.aliex_spot.account_utils import *
 from model.superex_big_data import SuperexBigData
 from utils.database.redshift import RedShift
@@ -20,10 +18,11 @@ class TestSpotCoinIncome:
     r = RedShift()
     user_id = 20221021
     # 需要补充这些信息
-    currency = 'okb'
+    currency = 'btc'
+    # base_url = 'http://172.16.85.217:51102'
     base_url = 'http://192.168.10.223:51102'
-    before_amount = Decimal('100')
-    before_avg_price = Decimal('1')
+    before_amount = Decimal('1')
+    before_avg_price = Decimal('50000.00000000000000000000')
     header = {
         "userId": str(user_id),
         "language": 'zh-TC'
@@ -43,18 +42,18 @@ class TestSpotCoinIncome:
         _avg_price = avg_price(self.user_id, self.before_amount, self.before_avg_price, self.currency,
                                self.yesterday_time)
         INFO.logger.error(f'当前平均价：{_avg_price}')
-        INFO.logger.error(f'数据平均价：{db_avg}')
+        INFO.logger.warning(f'数据平均价：{db_avg}')
 
-        earnings = (self.current_price - db_avg) * current_number
+        earnings = (self.current_price - _avg_price) * current_number
         INFO.logger.error(f'累计收益：{earnings}')
-        ratio = (self.current_price - db_avg) / db_avg
+        ratio = (self.current_price - _avg_price) / _avg_price
         INFO.logger.error(f"累计收益率：{ratio * Decimal('100.00')} %")
 
         result = get(url=self.base_url + '/v3/user/spot/currency/assets/trend/chart', headers=self.header).json()
         for item in result['data']:
             if item['currency'] == self.currency:
-                INFO.logger.error(f"累计收益：{item['profitAndLoss']}")
-                INFO.logger.error(f"累计收益率：{item['profitAndLossRatio']} %")
+                INFO.logger.warning(f"累计收益：{item['profitAndLoss']}")
+                INFO.logger.warning(f"累计收益率：{item['profitAndLossRatio']} %")
                 INFO.logger.warning(str(item))
 
     def test_all_coin(self):

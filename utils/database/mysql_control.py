@@ -137,6 +137,17 @@ class MysqlDB:
                     data[key] = value
             return data
 
+        def async_for_update(self, sql_text):
+            """
+            异步事务测试专用
+            :param sql_text: 查询语句，只能执行查询
+            """
+            # 创建指针
+            self.cur.execute(sql_text)
+            result = self.cur.fetchall()
+
+            return result
+
 
 class SetUpMySQL(MysqlDB):
     """ 处理前置sql """
@@ -302,8 +313,15 @@ if __name__ == '__main__':
     # t = a.query('select * from `superex_finance`.deposit ')
     # print(t)
     # t = a.execute_select('select * from `superex_finance`.deposit ')
-    from model.superex_trade import SuperexTrade
-    from model.superex_otc import SuperexOtc
+    # from model.superex_trade import SuperexTrade
+    # from model.superex_otc import SuperexOtc
+    #
+    # SuperexTrade().currency()
+    # SuperexOtc().otc_user_assets(user_id=1)
 
-    SuperexTrade().currency()
-    SuperexOtc().otc_user_assets(user_id=1)
+    from time import  sleep
+    test = MysqlDB()
+    sql = "select * from `superex_trade`.spot_user_assets where user_id='20221021' and currency='btc' for update "
+    test.async_for_update(sql)
+    sleep(15)
+

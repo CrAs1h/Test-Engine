@@ -6,7 +6,6 @@ from time import sleep
 
 import allure
 
-from utils.context_function.time import TimeUtils
 from test_case.aliex_spot.account_utils import *
 from utils.database.redshift import RedShift
 
@@ -41,6 +40,7 @@ class TestSnapShootSpotOverviewZeroAssets:
 
         result = self.r.query(f"select * from warehouse.snapshoot_spot_overview_zero_assets "
                               f"where user_id={self.user_id} and create_time_key='{self.today_time}'")
+
         if len(result) == 0:
             INFO.logger.error('null')
         else:

@@ -6,7 +6,6 @@ from decimal import DivisionByZero
 
 import allure
 
-from utils.context_function.time import TimeUtils
 from test_case.aliex_spot.account_utils import *
 from utils.database.redshift import RedShift
 
@@ -17,7 +16,9 @@ from utils.database.redshift import RedShift
 class TestSpotAssetsTrendChart:
     r = RedShift()
     base_url = 'http://192.168.10.223:51102'
+    # base_url = 'http://172.16.85.217:51102'
     user_id = 20221021
+    # user_id = 20220113
     headers = {
         'userId': str(user_id),
         'language': 'zh-TC'
