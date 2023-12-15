@@ -9,6 +9,7 @@ import allure
 from utils.context_function.time import TimeUtils
 from test_case.aliex_spot.account_utils import *
 from utils.database.redshift import RedShift
+from utils.context_function.calculate import round_
 
 
 @allure.epic("现货")
@@ -67,8 +68,8 @@ class TestSwapAssetsTrendChart:
                                      f"where user_id={self.user_id} and create_time_key='{self.time}' limit 1")
 
         if len(redshift_data) > 0:
-            profit = redshift_data['profit_and_loss']
-            ratio = redshift_data['profit_and_loss_ratio']
+            profit = Decimal(str(round_(redshift_data[0]['profit_and_loss'], 13)))
+            ratio = Decimal(str(round_(redshift_data[0]['profit_and_loss_ratio'], 13)))
         else:
             profit = Decimal('0.0')
             ratio = Decimal('0.0')
@@ -79,8 +80,8 @@ class TestSwapAssetsTrendChart:
                               f"盈亏率：{item['profitAndLossRatio']} >>> "
                               f"类型：{item['type']}")
 
-        assert profit == result['data'][0]['profitAndLoss']
-        assert ratio == result['data'][0]['profitAndLossRatio']
+        assert profit == Decimal(str(result['data'][0]['profitAndLoss']))
+        assert ratio == Decimal(str(result['data'][0]['profitAndLossRatio']))
 
     @allure.story("现货30日盈亏")
     def test_swap_thirty(self):
@@ -93,8 +94,8 @@ class TestSwapAssetsTrendChart:
                                      f"where user_id={self.user_id} and create_time_key='{self.time}' limit 1")
 
         if len(redshift_data) > 0:
-            profit = redshift_data['profit_and_loss']
-            ratio = redshift_data['profit_and_loss_ratio']
+            profit = Decimal(str(round_(redshift_data[0]['profit_and_loss'], 13,2)))
+            ratio = Decimal(str(round_(redshift_data[0]['profit_and_loss_ratio'], 13,2)))
         else:
             profit = Decimal('0.0')
             ratio = Decimal('0.0')
@@ -104,8 +105,8 @@ class TestSwapAssetsTrendChart:
             INFO.logger.error(f"盈亏：{item['profitAndLoss']} >>> "
                               f"盈亏率：{item['profitAndLossRatio']} >>> "
                               f"类型：{item['type']}")
-        assert profit == result['data'][0]['profitAndLoss']
-        assert ratio == result['data'][0]['profitAndLossRatio']
+        assert profit == Decimal(str(result['data'][0]['profitAndLoss']))
+        assert ratio == Decimal(str(result['data'][0]['profitAndLossRatio']))
 
 
 if __name__ == '__main__':

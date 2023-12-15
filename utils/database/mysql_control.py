@@ -277,13 +277,12 @@ class SqlTools:
         自定义任意SQL语句
         :return 查询集合 list
         """
-
         @wraps(func)
         def sql_transfer(*args, **kwargs):
             my_db = MysqlDB()
-            print(args)
-            sql = func(*args, **kwargs)
-            result = my_db.query(sql)
+            INFO.logger.info(args)
+            _sql = func(*args, **kwargs)
+            result = my_db.query(_sql)
 
             return result
 
@@ -295,13 +294,12 @@ class SqlTools:
         更新SQL语句
         :return 查询集合 list
         """
-
         @wraps(func)
         def sql_transfer(*args, **kwargs):
             my_db = MysqlDB()
-            print(args)
-            sql = func(*args, **kwargs)[0]
-            result = my_db.execute(sql)
+            INFO.logger.info(args)
+            _sql = func(*args, **kwargs)[0]
+            result = my_db.execute(_sql)
 
             return result
 
@@ -319,9 +317,9 @@ if __name__ == '__main__':
     # SuperexTrade().currency()
     # SuperexOtc().otc_user_assets(user_id=1)
 
-    from time import  sleep
+    from time import sleep
+
     test = MysqlDB()
     sql = "select * from `superex_trade`.spot_user_assets where user_id='20221021' and currency='btc' for update "
     test.async_for_update(sql)
     sleep(15)
-

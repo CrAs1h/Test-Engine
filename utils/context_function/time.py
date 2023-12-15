@@ -176,6 +176,8 @@ class TimeUtils:
         _time_after_week = (date.today() + timedelta(days=+6)).strftime("%Y-%m-%d") + " 00:00:00"
         return _time_after_week
 
+    # todo 加入一个类，专门生成不同格式的时间
+
 
 if __name__ == '__main__':
     # flat_time = TimeUtils().now_time()
@@ -185,7 +187,7 @@ if __name__ == '__main__':
     t = TimeUtils()
     a = t.get_current_datetime('s')
     print(a)
-    print(t.calculate_later_datetime(days=-7)[:11]+'00:00:00')
+    print(t.calculate_later_datetime(days=-7)[:11] + '00:00:00')
     print(t.time_conversion(1701835200000))
     print(TimeUtils.get_current_datetime('D'))
-    print(t.calculate_later_datetime(days=-8)[:11] )
+    print(t.calculate_later_datetime(days=-8)[:11])

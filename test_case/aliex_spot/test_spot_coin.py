@@ -18,11 +18,11 @@ class TestSpotCoinIncome:
     r = RedShift()
     user_id = 20221021
     # 需要补充这些信息
-    currency = 'btc'
+    currency = 'trx'
     # base_url = 'http://172.16.85.217:51102'
     base_url = 'http://192.168.10.223:51102'
     before_amount = Decimal('1')
-    before_avg_price = Decimal('50000.00000000000000000000')
+    before_avg_price = Decimal('1')
     header = {
         "userId": str(user_id),
         "language": 'zh-TC'

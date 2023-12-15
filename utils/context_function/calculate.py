@@ -43,7 +43,7 @@ class Calculate:
                 return change_amount / Decimal(str(self._r.get_usdt_price('btc_usdt')))
 
 
-def _round(number: (Decimal, float), _round: int, _type: int = 1):
+def round_(number: (Decimal, float), _round: int, _type: int = 1):
     """
     小数精度处理工具类
     :param number:
@@ -70,7 +70,7 @@ def _round(number: (Decimal, float), _round: int, _type: int = 1):
                 temp += '0'
             temp += '9'
 
-            temp = str(Decimal(number) + Decimal(temp)).split('.')
+            temp = str(Decimal(abs(number)) + Decimal(temp)).split('.')
             left = temp[0]
             right = temp[1]
             return Decimal(f"{left}.{right[:_round]}")
@@ -79,4 +79,4 @@ def _round(number: (Decimal, float), _round: int, _type: int = 1):
 
 
 if __name__ == '__main__':
-    print(_round(Decimal('6545.278109162872000000000000'), 10, 3))
+    print(round_(Decimal('-12.345678'), 3, 3))

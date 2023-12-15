@@ -4,7 +4,7 @@
 # Describe:
 import allure
 
-from utils.context_function.calculate import _round
+from utils.context_function.calculate import round_
 from test_case.aliex_spot.account_utils import *
 from utils.database.redshift import RedShift
 
@@ -38,9 +38,9 @@ class TestSwapNetTransferInDay:
         INFO.logger.error(f"D出金：{result[0]['out_price']}")
 
         # 保留 10 位小数
-        assert _round(in_out, 10, 2) == result[0]['usdt_price']
-        assert _round(in_amount, 10, 2) == result[0]['in_price']
-        assert _round(out_amount, 10, 2) == result[0]['out_price']
+        assert round_(in_out, 10, 2) == result[0]['usdt_price']
+        assert round_(in_amount, 10, 2) == result[0]['in_price']
+        assert round_(out_amount, 10, 2) == result[0]['out_price']
 
 
 if __name__ == '__main__':

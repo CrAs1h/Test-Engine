@@ -617,8 +617,8 @@ def avg_price(user_id, _amount, last_price, currency, time):
     :param time: 订单查询范围
     :return:
     """
-    # amount = _amount
-    amount = SuperexTrade.spot_user_assets(user_id=user_id, currency=currency)[0]['available']
+    amount = _amount
+    # amount = SuperexTrade.spot_user_assets(user_id=user_id, currency=currency)[0]['available']
     if last_price == Decimal('0.0'):
         last_avg_price = Calculate().change_usdt_amount(1, str(currency))
     else:
@@ -641,8 +641,8 @@ def avg_price(user_id, _amount, last_price, currency, time):
             current_price = Calculate().change_usdt_amount(order['price'], total_currency)
         #  计算品均价
         last_avg_price = (last_avg_price * amount + current_price * number) / (amount + number)
-        # todo 累计资金
-        # amount += number
+
+        amount += number
 
     # 充值订单部分
     charge_order = SuperexTrade.user_currency_order(
@@ -664,8 +664,8 @@ def avg_price(user_id, _amount, last_price, currency, time):
             current_price = _charge_order['new_price']
         #  计算品均价
         last_avg_price = (last_avg_price * amount + current_price * number) / (amount + number)
-        # todo 累计资金
-        # amount += number
+
+        amount += number
     return last_avg_price
 
 
