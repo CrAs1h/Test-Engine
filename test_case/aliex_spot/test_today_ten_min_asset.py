@@ -2,14 +2,9 @@
 # Time:     2023/11/30 17:02
 # Author:   Otter.Lin
 # Describe:
-from decimal import Decimal
 from time import sleep
 
 import allure
-from requests import get
-from json import dumps
-
-from utils.context_function.time import TimeUtils
 from utils.database.mongo_control import MongoDB
 from test_case.aliex_spot.account_utils import *
 
@@ -25,7 +20,7 @@ class TestTodayTenMinAsset:
 
     def _request(self):
         # time = TimeUtils().get_current_datetime('s')
-        time = '2023-12-18 17:10:00'
+        time = '2023-12-24 20:20:00'
         INFO.logger.error('请求时间：' + time)
         sleep_time = 0
         result = get(url=self.base_url + f'/v3/private/assets/init/swap/user/ten?time={time}').json()

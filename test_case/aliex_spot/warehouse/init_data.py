@@ -2,10 +2,6 @@
 # Time:     2023/12/11 17:37
 # Author:   Otter.Lin
 # Describe:
-# _*_ coding: utf-8 _*_
-# Time:     2023/11/30 17:02
-# Author:   Otter.Lin
-# Describe:
 import random
 
 import allure
