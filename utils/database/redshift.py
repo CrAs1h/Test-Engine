@@ -21,7 +21,7 @@ class RedShift:
         # 关闭连接
         self._conn.close()
 
-    def query(self, sql: str, state="all", is_print: bool = True):
+    def query(self, sql: str, state="all", is_print: bool = False):
         """
         查询
         :param sql:

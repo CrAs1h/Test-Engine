@@ -274,6 +274,15 @@ class SuperexBigData:
 
     @staticmethod
     @SqlTools.table_custom_condition
+    def user_hotspot(*args, **kwargs):
+        """
+        :return:
+        """
+        sql = "select * from `superex_big_data`.user_hotspot"
+        return sql
+
+    @staticmethod
+    @SqlTools.table_custom_condition
     def user_tag(*args, **kwargs):
         """
         :return:

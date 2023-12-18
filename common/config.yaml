@@ -17,22 +17,16 @@ excel_report: False
 # 数据库相关配置
 mysql_db:
   switch: True
-  # 测试
-#  host: 192.168.10.251
-  # 开发
-  host: 192.168.10.79
+  #  host: 192.168.10.251   # 测试
+  host: 192.168.10.79   # 开发
 
 mongo_db:
-  #  测试
-  #  host: 192.168.10.245
-  #  开发
-  host: 192.168.10.243
+  #  host: 192.168.10.245    #  测试
+  host: 192.168.10.243   #  开发
 
 redis_db:
-  #  测试
-#    host: 192.168.10.78
-  # 开发
-  host: 192.168.10.79
+  #    host: 192.168.10.78    #  测试
+  host: 192.168.10.79   # 开发
 
 redshift:
   host: ts-dev.060545224571.ap-southeast-1.redshift-serverless.amazonaws.com

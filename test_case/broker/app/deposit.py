@@ -2,21 +2,17 @@
 # Time:     2023/10/19 10:07
 # Author:   Otter.Lin
 # Describe:
-
-
 from time import sleep
 from decimal import Decimal
 
 from json import dumps
 from requests import post
 import allure
-import pytest
 
-from utils.database.model.spot import ModelSpot
 from utils.database.model.otc import ModelOtc
 from utils.database.model.trade import ModelTrade
 from utils.logging.log_decorator import INFO
-from utils.database.redis_control import RedisHandler
+from utils.database.redis import RedisHandler
 from datetime import datetime
 
 

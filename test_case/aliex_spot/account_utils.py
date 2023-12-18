@@ -734,3 +734,5 @@ def get_coin_account(user_id) -> dict:
         all_coin[key]['usdt'] = all_coin[key]['usdt'] + value['usdt']
         all_coin[key]['btc'] = all_coin[key]['btc'] + value['btc']
     return all_coin
+
+print(get_wallet_account(20220113))
