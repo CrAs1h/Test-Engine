@@ -7,6 +7,7 @@ from time import sleep
 import allure
 from utils.database.mongo_control import MongoDB
 from test_case.aliex_spot.account_utils import *
+from utils.context_function.time import *
 
 
 @allure.epic("现货")
@@ -16,6 +17,7 @@ class TestTodayTenMinAsset:
     base_url = 'http://192.168.10.223:51102'
     mongo_db = MongoDB('superex', 'assets_statistics_ten')
     user_id = 20221021
+
     # user_id = 20220113
 
     def _request(self):
@@ -97,8 +99,8 @@ class TestTodayTenMinAsset:
         }
         result = get(url='http://192.168.10.223:51102/v3/user/assets/trend/chart?type=1&page=1', headers=headers).json()
         for item in result['data']:
-            time = TimeUtils().time_conversion(item['windowStart'])
-            print(f"时间：{time}，  USDT金额：{item['usdtPrice']}，  BTC金额：{item['btcAmount']}")
+            _time = timestamp_convert(item['windowStart'])
+            print(f"时间：{_time}，  USDT金额：{item['usdtPrice']}，  BTC金额：{item['btcAmount']}")
 
 
 if __name__ == '__main__':

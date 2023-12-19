@@ -17,7 +17,7 @@ from utils.database.model.broker import ModelBroker, BrokerReport
 from utils.database.model.user_center import ModelUserCenter
 from utils.database.model.broker_withdraw import ModelBrokerWithDraw
 from utils.logging.log_decorator import INFO
-from utils.database.redis_control import RedisHandler
+from utils.database.redis import RedisHandler
 from utils.context_function.time import TimeUtils
 
 

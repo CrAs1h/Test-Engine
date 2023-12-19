@@ -1,193 +1,138 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 # @Author: linlvfei2008@126.com
-# @Date: 2023/9/2  22:11
+# @Date: 2023/12/19  15:11
 # @Describe:
-import time
-import datetime
-from datetime import date, timedelta, datetime
-from typing import Text
+from time import time, localtime, strftime, mktime
+from datetime import timedelta, datetime
+
+"""
+时间工具类
+"""
 
 
 class TimeUtils:
-
     @staticmethod
-    def calculate_datetime(before_time, days=0, hours=0, minutes=0, seconds=0):
+    def _time_format(time_format: str = 's') -> str:
         """
-        计算几天后的日期
-        :param: before_time
-        :param: to_day 几天后或几天前的时间，传入 整数
-        :return: string 类型时间
-        """
-        d = (before_time + timedelta(
-            days=days, hours=hours, minutes=minutes, seconds=seconds)
-             ).strftime("%Y-%m-%d %H:%M:%S")
-        return d
-
-    @staticmethod
-    def calculate_later_datetime(weeks=0, days=0, hours=0, minutes=0, seconds=0) -> str:
-        """
-        计算未来 的时间
-        :param weeks:
-        :param days:
-        :param hours:
-        :param minutes:
-        :param seconds:
+        获取时间格式
+        :param time_format:
         :return:
         """
-        d = (datetime.now() + timedelta(
-            weeks=weeks, days=days, hours=hours, minutes=minutes, seconds=seconds)
-             ).strftime("%Y-%m-%d %H:%M:%S")
-        return d
-
-    @staticmethod
-    def calculate_datetime_dt(weeks=0, days=0, hours=0, minutes=0, seconds=0) -> datetime:
-        """
-        计算时间
-        :param weeks:
-        :param days:
-        :param hours:
-        :param minutes:
-        :param seconds:
-        :return:
-        """
-        d = (datetime.now() + timedelta(
-            weeks=weeks, days=days, hours=hours, minutes=minutes, seconds=seconds)
-             )
-        return d
-
-    @classmethod
-    def count_milliseconds(cls):
-        """
-        计算时间
-        :return:
-        """
-        access_start = datetime.now()
-        access_end = datetime.now()
-        access_delta = (access_end - access_start).seconds * 1000
-        return access_delta
-
-    @classmethod
-    def timestamp_conversion(cls, time_str: Text) -> int:
-        """
-        时间戳转换，将日期格式转换成时间戳
-        :param time_str: 时间
-        :return:
-        """
-
-        try:
-            datetime_format = datetime.strptime(str(time_str), "%Y-%m-%d %H:%M:%S")
-            timestamp = int(
-                time.mktime(datetime_format.timetuple()) * 1000.0
-                + datetime_format.microsecond / 1000.0
-            )
-            return timestamp
-        except ValueError as exc:
-            raise ValueError('日期格式错误, 需要传入得格式为 "%Y-%m-%d %H:%M:%S" ') from exc
-
-    @classmethod
-    def time_conversion(cls, time_num: int):
-        """
-        时间戳转换成日期
-        :param time_num:
-        :return:
-        """
-        if isinstance(time_num, int):
-            time_stamp = float(time_num / 1000)
-            time_array = time.localtime(time_stamp)
-            other_style_time = time.strftime("%Y-%m-%d %H:%M:%S", time_array)
-            return other_style_time
-
-    @classmethod
-    def get_current_datetime(cls, time_type='s') -> str:
-        """
-        :param: time_type s:年-月-日 时:分:秒  m:年-月-日 时:分   D:年-月-日  M:年-月 Y:年
-        :return: string 类型时间
-        """
-        date_tuple = time.localtime()  # 将时间戳生成时间元组
-        if time_type == 's':
-            d = time.strftime("%Y-%m-%d %H:%M:%S", date_tuple)
-        elif time_type == 'm':
-            d = time.strftime("%Y-%m-%d %H:%M", date_tuple)
-        elif time_type == 'h':
-            d = time.strftime("%Y-%m-%d %H", date_tuple)
-        elif time_type == 'D':
-            d = time.strftime("%Y-%m-%d", date_tuple)
-        elif time_type == 'M':
-            d = time.strftime("%Y-%m", date_tuple)
-        elif time_type == 'Y':
-            d = time.strftime("%Y", date_tuple)
+        if time_format == 's':
+            _format = "%Y-%m-%d %H:%M:%S"
+        elif time_format == 'm':
+            _format = "%Y-%m-%d %H:%M"
+        elif time_format == 'h':
+            _format = "%Y-%m-%d %H"
+        elif time_format == 'D':
+            _format = "%Y-%m-%d"
+        elif time_format == 'M':
+            _format = "%Y-%m"
+        elif time_format == 'Y':
+            _format = "%Y"
         else:
-            raise ValueError('输入的类型错误，注意区分大小写！')
+            raise ValueError('输入time_format错误，注意区分大小写，可选：s/m/h/D/M/Y')
+        return _format
+
+    @staticmethod
+    def get_now_timestamp(time_type: int = 1) -> int:
+        """
+        获取 utf+8 的时间戳
+        :param time_type: 1:不精确到毫秒 2：精确到毫秒
+        :return: int 型的时间戳
+        """
+        if time_type == 1:
+            return int(time())
+        elif time_type == 2:
+            return int(time() * 100)
+        else:
+            raise ValueError('time_type in (1,2)')
+
+    @staticmethod
+    def get_now_time(time_format: str = 's', time_type: str = 'str') -> (str, datetime):
+        """
+        获取当前时间，可选字符型或者日期型
+        :param: time_format 时间格式，精确到哪个点，s/m/h/D/M/Y
+        :param: time_type 时间类型，决定返回的时间格式 str，datatime，默认字符串
+        :return: 返回两种可选类型： str / datatime , 如果是日期型，会清空后面的值 例如： 2023-01-01 00:00:00
+        """
+        # 将时间戳生成时间元组
+        date_tuple = localtime()
+        # 获取想要的格式
+        _format = TimeUtils()._time_format(time_format)
+
+        if time_type == 'str':
+            d = strftime(_format, date_tuple)
+        elif time_type == 'datetime':
+            d = datetime.strptime(strftime(_format, date_tuple), _format)
+        else:
+            raise ValueError('输入time_type错误，可选：str / datatime')
         return d
 
-    @classmethod
-    def now_time(cls):
+    @staticmethod
+    def calculate_time(_time: (datetime, None) = None, time_format: str = 's', time_type: str = 'str',
+                       weeks=0, days=0, hours=0, minutes=0, seconds=0, microseconds=0, milliseconds=0
+                       ) -> (str, datetime):
         """
-        获取当前时间, 日期格式: 2021-12-11 12:39:25
-        :return:
+        计算时间工具类
+        :param _time: 需要计算的时间   或   (不传)当前时间
+        :param time_format: 时间格式，精确到哪个点，s/m/h/D/M/Y
+        :param time_type: 时间类型，决定返回的时间格式 str，datatime，默认字符串
+        :param weeks:
+        :param days:
+        :param hours:
+        :param minutes:
+        :param seconds:
+        :param microseconds:
+        :param milliseconds:
+        :return: 字符型的时间
         """
-        localtime = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
-        return localtime
+        # 获取想要的格式
+        _format = TimeUtils()._time_format(time_format)
 
-    @classmethod
-    def now_time_day(cls):
-        """
-        获取当前时间, 日期格式: 2021-12-11
-        :return:
-        """
-        localtime = time.strftime("%Y-%m-%d", time.localtime())
-        return localtime
+        if _time is None:
+            _time = TimeUtils().get_now_time(time_type='datetime')
+        d = (_time + timedelta(
+            days=days,
+            seconds=seconds,
+            microseconds=microseconds,
+            milliseconds=milliseconds,
+            minutes=minutes,
+            hours=hours,
+            weeks=weeks
+        )).strftime(_format)
 
-    @classmethod
-    def get_time_for_min(cls, minute: int) -> int:
-        """
-        获取几分钟后的时间戳
-        @param minute: 分钟
-        @return: N分钟后的时间戳
-        """
-        return int(time.time() + 60 * minute) * 1000
+        if time_type == 'str':
+            return d
+        elif time_type == 'datetime':
+            return datetime.strptime(d, _format)
+        else:
+            raise ValueError('输入time_type错误，可选：str / datatime')
 
-    @classmethod
-    def get_now_time(cls) -> int:
+    @staticmethod
+    def timestamp_convert(_time: (str, datetime), time_type: int = 1) -> int:
         """
-        获取当前时间戳, 整形
-        @return: 当前时间戳
+        时间转换成时间戳
+        :param _time: 时间
+        :param time_type: 1:不精确到毫秒 2：精确到毫秒
+        :return: int 型的时间戳
         """
-        return int(time.time()) * 1000
-
-    @classmethod
-    def get_time(cls) -> str:
-        """
-        :return:计算当前时间
-        """
-        now_time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        return now_time
-
-    @classmethod
-    def today_date(cls):
-        """获取今日0点整时间"""
-        _today = date.today().strftime("%Y-%m-%d") + " 00:00:00"
-        return str(_today)
-
-    @classmethod
-    def time_after_week(cls):
-        """获取一周后12点整的时间"""
-        _time_after_week = (date.today() + timedelta(days=+6)).strftime("%Y-%m-%d") + " 00:00:00"
-        return _time_after_week
-
-    # todo 加入一个类，专门生成不同格式的时间
+        if isinstance(_time, str):
+            datetime_format = datetime.strptime(_time, "%Y-%m-%d %H:%M:%S")
+            timestamp = int(mktime(datetime_format.timetuple()))
+        elif isinstance(_time, datetime):
+            timestamp = int(mktime(_time.timetuple()))
+        else:
+            raise ValueError('时间类型错误，只接受 str,datetime')
+        # 判断需要的类型
+        if time_type == 1:
+            return timestamp
+        elif time_type == 2:
+            return timestamp * 1000
+        else:
+            raise ValueError('time_type in (1,2)')
 
 
 if __name__ == '__main__':
-    # flat_time = TimeUtils().now_time()
-    # datetime.now()
-    # print(flat_time)
-    # print(TimeUtils().calculate_datetime(datetime.now(), minutes=1))
-    t = TimeUtils()
-    a = t.get_current_datetime('s')
-    print(a)
-    print(t.calculate_later_datetime(days=-7)[:11] + '00:00:00')
-    print(t.time_conversion(1701835200000))
-    print(TimeUtils.get_current_datetime('D'))
-    print(t.calculate_later_datetime(days=-8)[:11])
+    pass

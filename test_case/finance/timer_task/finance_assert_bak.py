@@ -9,8 +9,8 @@ from utils.logging.log_decorator import INFO
 
 from unittest import TestCase, main, skip
 from utils.database.mysql_control import MysqlDB
-from utils.database.redis_control import RedisHandler
-from utils.context_function.time import TimeUtils
+from utils.database.redis import RedisHandler
+from utils.context_function.time import *
 
 
 class FinanceAssert(TestCase):
@@ -549,7 +549,7 @@ class FinanceAssert(TestCase):
             # 期限
             day_limit = _deposit['day_limit']
             # 到期时间
-            end_time = ti.calculate_datetime(_deposit['create_time'], days=day_limit)
+            end_time = calculate_datetime(_deposit['create_time'], days=day_limit)
             if self.current_min_end < end_time:
                 # 未到期不进行操作
                 continue

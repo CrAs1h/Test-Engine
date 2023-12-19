@@ -26,7 +26,7 @@ def clear_report():
 
 
 @pytest.fixture(scope="session", autouse=True)
-def applet_login():
+def login():
     """
     获取登录的token
     :return:
@@ -34,7 +34,7 @@ def applet_login():
     with open(ensure_path_sep("/cache/app_0001_token"), "r", encoding="utf-8") as f:
         t = f.read()
     CacheHandler.update_cache(cache_name='pc_token', value=t)
-    return
+    # return
     url = config.host + '/aliex-user/login-without-code'
 
     data = dict()
@@ -42,7 +42,7 @@ def applet_login():
     data['password'] = 'Aa123456'
     data['client'] = 1
     data['language'] = config.language
-    data['behaviorToken'] = '6d144f8b-425d-489e-921b-e38f8156e09d'
+    data['behaviorToken'] = '7d0fe0ea-ca60-4789-b15f-99b700dfeeee'
 
     headers = dict()
     headers['Content-Type'] = 'application/x-www-form-urlencoded'
@@ -165,5 +165,5 @@ def pytest_terminal_summary(terminalreporter):
 
 
 if __name__ == '__main__':
-    member_detail()
+    login()
     # applet_member_detail()
