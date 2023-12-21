@@ -193,6 +193,15 @@ class SuperexBigData:
 
     @staticmethod
     @SqlTools.table_custom_condition
+    def spot_marketer_statistics(*args, **kwargs):
+        """
+        :return:
+        """
+        sql = "select * from `superex_big_data`.spot_marketer_statistics"
+        return sql
+
+    @staticmethod
+    @SqlTools.table_custom_condition
     def spot_order(*args, **kwargs):
         """
         :return:

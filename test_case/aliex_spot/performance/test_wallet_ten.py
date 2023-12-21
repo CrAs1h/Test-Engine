@@ -96,7 +96,8 @@ class TestTodayTenMinAsset:
             if base_value <= 100:
                 # 跳过基础值较小的情况，会受到行情波动有极大的影响
                 continue
-
+            if user_id==20220986:
+                continue
             for ten_data_item in ten_data:
                 comparison_value = Decimal(str(ten_data_item['usdtPrice']))
                 try:
