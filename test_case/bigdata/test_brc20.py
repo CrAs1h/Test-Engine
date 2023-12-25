@@ -13,12 +13,14 @@ from model.superex_make import SuperexMake
 from utils.logging.log_decorator import INFO
 from utils.context_function.calculate import round_
 from utils.context_function.calculate import Calculate
+from utils.database.redis import RedisUtils
 
 
 @allure.epic("大数据")
 @allure.feature("行情")
 @allure.severity("critical")
 class TestBrc20:
+    r = RedisUtils()
     base_url = 'http://bigdata-trade.test.svc.cluster.local/v3/public/init/spotOrder/marketer?'
     start = '357214150035898369'
     end = '956953874518638594'
@@ -93,11 +95,13 @@ class TestBrc20:
             INFO.logger.error(
                 f"净持仓：{statistics[0]['amount']} 净成交：{statistics[0]['turnover']} 持仓均价：{statistics[0]['price']}")
             coin = str(symbol).split('_')[0]
-            price = Calculate().change_usdt_amount(1, coin)
-            INFO.logger.error(f"持仓均价:{statistics[0]['price']}")
-            INFO.logger.error(f"最新价:{price}")
 
-            t = (assert_data['price'] - price) * assert_data['amount']
+            INFO.logger.error(f"持仓均价:{statistics[0]['price']}")
+
+            price = Calculate().change_usdt_amount(1, coin)
+
+            INFO.logger.error(f"最新价:{price}")
+            t = (price - assert_data['price']) * assert_data['amount']
 
             INFO.logger.error(f"盈亏参考:{t}")
             INFO.logger.error('')

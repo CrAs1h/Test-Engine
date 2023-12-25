@@ -2,7 +2,6 @@
 # Time:     2023/12/18 10:02
 # Author:   Otter.Lin
 # Describe:
-from datetime import timedelta, datetime
 from time import sleep
 
 import allure
