@@ -35,7 +35,7 @@ class CaseData:
         case_lists = []
         for key, values in dates.items():
             # 公共配置中的数据，与用例数据不同，需要单独处理
-            if key=='finance_v3_public_finance_products_01':
+            if key == 'finance_v3_public_finance_products_01':
                 print(1)
             if key != 'case_common':
                 case_date = {
@@ -351,6 +351,7 @@ class GetTestCase:
     """
     获得所有测试对象
     """
+
     @staticmethod
     def case_data(case_id_lists: List):
         case_lists = []
@@ -363,8 +364,8 @@ class GetTestCase:
 if __name__ == '__main__':
     from demjson import encode
 
-    a = CaseData(r'C:\Users\Documents\PycharmProjects\PyTestDemo\data\Login\login_xb.yaml').case_process()
-
+    # a = CaseData(r'C:\Users\Documents\PycharmProjects\PyTestDemo\data\Login\login_xb.yaml').case_process()
+    pass
     # a = CaseData(
     #     r"C:\Users\Documents\PycharmProjects\PyTestDemo\data\Collect\collect_update_tool.yaml").case_process(
     #     )
