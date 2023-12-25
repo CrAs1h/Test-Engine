@@ -22,6 +22,7 @@ class GetYamlData:
         """
         # 判断文件是否存在
         if os.path.exists(self.yaml_path):
+            print(self.yaml_path)
             data = open(self.yaml_path, 'r', encoding='utf-8')
             try:
                 _res = yaml.load(data, Loader=yaml.FullLoader)

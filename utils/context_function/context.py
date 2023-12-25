@@ -10,7 +10,7 @@ import time
 
 from faker import Faker
 
-from common.setting import ensure_path_sep
+from common.setting import *
 from utils.context_function.sql_assert import SQLAssert
 from utils.context_function.time import TimeUtils
 from utils.context_function.system import SystemUtils

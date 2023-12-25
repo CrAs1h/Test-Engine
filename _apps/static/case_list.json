@@ -1,0 +1,18 @@
+{
+  "path": "/ddsd/dsdsd/dds",
+  "data": [
+    {
+      "name": "member",
+      "path":"/path/member",
+      "isdir": true,
+      "data": [
+
+      ]
+    },
+    {
+      "name": "test_yamal",
+      "path": "/path/dsds",
+      "isdir": false
+    }
+  ]
+}
