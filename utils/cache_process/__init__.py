@@ -20,7 +20,6 @@ def write_case_process():
     获取所有用例，写入用例池中
     :return:
     """
-
     # 循环拿到所有存放用例的文件路径
     for i in get_all_files(file_path=ensure_path_sep("\\test_data"), yaml_data_switch=True):
 
@@ -35,6 +34,7 @@ def write_case_process():
                     # 如果case_id 不存在，则将用例写入缓存池中
                     if case_id_exit is False:
                         CacheHandler.update_cache(cache_name=k, value=v)
+
                         # case_data[k] = v
                     # 当 case_id 为 True 存在时，则跑出异常
                     elif case_id_exit is True:

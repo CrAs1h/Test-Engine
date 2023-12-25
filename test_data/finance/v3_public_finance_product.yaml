@@ -12,7 +12,7 @@ finance_v3_public_finance_product_01:
   headers:
     client: 3
     language: ${{get_language()}}
-    token: $cache{pc_token}
+    x-api-key: $cache{app_0001_api_key}
   requestType: 'params'
   is_run: true
   data:

@@ -54,15 +54,18 @@ def cache_regular(value):
             # pattern = re.compile(r'\'\$cache{' + value_types.split(":")[0] + r'(.*?)}\'')
             pattern = re.compile(r'\'\$cache\{' + value_types.split(":")[0] + ":" + regular_data + r'}\'')
         else:
-            # todo 解决错误理解并优化
-            pattern = re.compile(
-                r'\$cache\{' + regular_data.replace('$', "\$").replace('[', '\[') + r'}'
-            )
+            pattern = re.compile(r'\$cache\{' + regular_data.replace('$', "\$").replace('[', '\[') + r'}')
         try:
             # cache_data = Cache(regular_data).get_cache()
             cache_data = CacheHandler.get_cache(regular_data)
             # 使用sub方法，替换已经拿到的内容
-            value = re.sub(pattern, str(cache_data), value)
+            if isinstance(cache_data, int):
+                value = re.sub(pattern, str(cache_data), value)
+                value = re.sub(f"'{cache_data}'", str(cache_data), value)
+            elif isinstance(cache_data, str):
+                value = re.sub(pattern, str(cache_data), value)
+            else:
+                raise ValueError("缓存仅支持 str 和 int")
         except Exception as e:
             raise e
     return value

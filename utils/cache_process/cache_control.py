@@ -73,6 +73,7 @@ class Cache:
             os.remove(cache_path + i)
 
 
+# 运行的内部缓存
 _cache_config = {}
 
 
