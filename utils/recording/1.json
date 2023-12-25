@@ -1,0 +1,52 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "novax trade API接口文档",
+    "description": "novax trade API接口文档",
+    "license": {
+      "name": "novax 1.0",
+      "url": "https://dev.nova-x.ca/"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://192.168.10.223:51102",
+      "description": "Generated server url"
+    }
+  ],
+  "paths": {
+    "/v3/public/data/retrieval/daily/count": {
+      "post": {
+        "tags": [
+          "数据检索管理"
+        ],
+        "summary": "用户日活跃数据-总计",
+        "operationId": "dailyCount",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailgunEmailDailyQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnResultLong"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {}
+}
