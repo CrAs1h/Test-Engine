@@ -594,7 +594,7 @@ class TestRebate:
 
 if __name__ == '__main__':
     pytest.main([
-        'test_v3_product_purchase.py',
+        'te1st_v3_product_purchase.py',
         '-s',
         '-W',
         'ignore:Module already imported:pytest.PytestWarning'

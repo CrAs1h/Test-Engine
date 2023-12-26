@@ -16,9 +16,9 @@ finance_v3_public_finance_products_01:
   is_run: true
   data:
     tt2: ${{get_email_verify_code(52111111)}}
-    ket: $cache{test_111}
-    ket2: $cache{test_222}
-  dependence_case: True
+#    ket: $cache{test_111}
+#    ket2: $cache{test_222}
+  dependence_case: False
   dependence_case_data:
     - case_id: finance_v3_public_finance_product_01
       dependent_data:
