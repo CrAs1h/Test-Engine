@@ -25,21 +25,40 @@ def clear_report():
     del_file(ensure_path_sep("\\report"))
 
 
-# @pytest.fixture(scope="session", autouse=True)
-def login():
+@pytest.fixture(scope="session", autouse=True)
+def load_userinfo():
     """
-    获取登录的token
+    获取用户的基础信息
     :return:
     """
-    with open(ensure_path_sep("/cache/app_0001_token"), "r", encoding="utf-8") as f:
-        t = f.read()
-    CacheHandler.update_cache(cache_name='pc_token', value=t)
-    # return
-    url = config.host + '/aliex-user/login-without-code'
+    user_data = GetYamlData(ensure_path_sep("\\common\\user.yaml")).get_yaml_data()
+    for user_id, user_info in user_data.items():
+        if dict(user_info).__contains__('password'):
+            # 走登录获取TOKEN
+            token = login(user_info['username'], user_info['password'])
+            # 更新TOKEN
+            user_data[user_id]['token'] = token
+            CacheHandler.update_cache(cache_name='token', value=token)
 
+    # 缓存第一个用户的所有信息
+    # todo 目前固定了ID 需要改成活动的第一个ID
+    CacheHandler.update_cache(cache_name='user_id', value=user_data[20220957]['user_id'])
+    CacheHandler.update_cache(cache_name='username', value=user_data[20220957]['username'])
+    CacheHandler.update_cache(cache_name='x-api-key', value=user_data[20220957]['x-api-key'])
+    # todo 最后更新 user.yaml 配置
+
+
+def login(user_name, password):
+    """
+    登录
+    :param user_name:
+    :param password:
+    :return:
+    """
+    url = config.host + '/aliex-user/login-without-code'
     data = dict()
-    data['username'] = 'test_engine_0001@gmail.com'
-    data['password'] = 'Aa123456'
+    data['username'] = user_name
+    data['password'] = password
     data['client'] = 1
     data['language'] = config.language
     data['behaviorToken'] = '7d0fe0ea-ca60-4789-b15f-99b700dfeeee'
@@ -52,35 +71,8 @@ def login():
     res = requests.post(url=url, data=data, headers=headers, verify=False)
 
     token = res.json()
-    CacheHandler.update_cache(cache_name='pc_token', value=token)
-    INFO.logger.info("小程序登录成功@")
+    return token
 
-
-@pytest.fixture(scope="session", autouse=True)
-def member_detail():
-    """
-    获取登录的token
-    :return:
-    """
-    with open(ensure_path_sep("/cache/app_0001_token"), "r", encoding="utf-8") as f:
-        to = f.read()
-    t = TokenUtils().jwt_decode(to)
-    CacheHandler.update_cache(cache_name='user_id', value=t['userId'])
-    CacheHandler.update_cache(cache_name='user_name', value=t['userName'])
-
-    return
-    url = config.host + '/api/member/detail'
-    data = {}
-    headers = {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'Authorization': CacheHandler.get_cache('applet_token')
-    }
-    # 请求登录接口
-    res = requests.get(url=url, data=data, headers=headers, verify=False).json()
-    CacheHandler.update_cache(cache_name='member_id', value=res['data']['member_infos']['member_id'])
-    CacheHandler.update_cache(cache_name='share_code', value=res['data']['member_infos']['share_code'])
-    CacheHandler.update_cache(cache_name='username', value=res['data']['username'])
-    INFO.logger.info("获取用户信息成功@")
 
 
 def pytest_collection_modifyitems(items):
@@ -165,5 +157,5 @@ def pytest_terminal_summary(terminalreporter):
 
 
 if __name__ == '__main__':
-    login()
+    load_userinfo()
     # applet_member_detail()

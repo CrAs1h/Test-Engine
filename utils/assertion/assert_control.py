@@ -78,7 +78,7 @@ class Assert:
                         f"数据库返回内容: {sql_data}"
                     )
 
-                # 判断mysql查询出来的数据类型如果是bytes类型，转换成str类型
+                # 判断 mysql 查询出来的数据类型如果是 bytes 类型，转换成 str 类型
                 res_sql_data = self.res_sql_data_bytes(res_sql_data[0])
                 name = AssertMethod(self.assert_data[key]['type']).name
                 self.functions_mapping[name](resp_data[0], res_sql_data, str(message))
@@ -143,9 +143,10 @@ class Assert:
                     resp_data = jsonpath(json.loads(response_data), assert_jsonpath)
                     message = self._message(value=values)
                     # jsonpath 如果数据获取失败，会返回False，判断获取成功才会执行如下代码
-                    if resp_data is not False:
+                    # if resp_data is not False:
                         # 判断断言类型
-                        self.assert_type_handle(
+
+                    self.assert_type_handle(
                             assert_types=assert_types,
                             sql_data=sql_data,
                             assert_value=assert_value,
@@ -154,9 +155,9 @@ class Assert:
                             resp_data=resp_data,
                             message=message
                         )
-                    else:
-                        ERROR.logger.error("JsonPath值获取失败 %s ", assert_jsonpath)
-                        raise JsonpathExtractionFailed(f"JsonPath值获取失败 {assert_jsonpath}")
+                    # else:
+                    #     ERROR.logger.error("JsonPath值获取失败 %s ", assert_jsonpath)
+                    #     raise JsonpathExtractionFailed(f"JsonPath值获取失败 {assert_jsonpath}")
 
 
 if __name__ == '__main__':

@@ -18,6 +18,30 @@
 ```
 
 ### 支持按照用例等级进行测试
+
 ```text
 allureSeverity:[1,2,3,4,5]
 ```
+
+### 测试模板加入MARK标记，方便后续直接使用,生成测试用例的时候直接带入
+`希望每个测试用例都能标记一个mark`
+```text
+@pytest.mark.markname
+```
+
+### 断言功能可以让当前请求缓存的数据和数据库做断言
+
+```yaml
+  current_request_set_cache:
+    # 1、response 从响应中提取内容  2、request从请求中提取内容
+    - type: request
+      jsonpath: $.data.tt2
+      # 自定义的缓存名称
+      name: ket_test
+  currency:
+    jsonpath: $.code
+    type: ==
+    value: $cache{ket_test}
+    AssertType: SQL
+```
+### 通过 Swagger 直接导入测试用例

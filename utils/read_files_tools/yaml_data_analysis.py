@@ -35,8 +35,6 @@ class CaseData:
         case_lists = []
         for key, values in dates.items():
             # 公共配置中的数据，与用例数据不同，需要单独处理
-            if key == 'finance_v3_public_finance_products_01':
-                print(1)
             if key != 'case_common':
                 case_date = {
                     'method': self.get_case_method(case_id=key, case_data=values),

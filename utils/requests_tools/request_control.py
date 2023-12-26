@@ -29,12 +29,11 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 class RequestControl:
     """ 封装请求 """
 
-    def __init__(self, yaml_case):
-        self.__yaml_case = TestCase(**yaml_case)
+    def __init__(self, yaml_case=None):
+        if yaml_case:
+            self.__yaml_case = TestCase(**yaml_case)
 
-    def file_data_exit(
-            self,
-            file_data) -> None:
+    def file_data_exit(self, file_data) -> None:
         """判断上传文件时，data参数是否存在"""
         # 兼容又要上传文件，又要上传其他类型参数
         try:
@@ -45,9 +44,7 @@ class RequestControl:
             ...
 
     @classmethod
-    def multipart_data(
-            cls,
-            file_data: Dict):
+    def multipart_data(cls, file_data: Dict):
         """ 处理上传文件数据 """
         multipart = MultipartEncoder(
             fields=file_data,  # 字典格式
@@ -56,9 +53,7 @@ class RequestControl:
         return multipart
 
     @classmethod
-    def check_headers_str_null(
-            cls,
-            headers: Dict) -> Dict:
+    def check_headers_str_null(cls, headers: Dict) -> Dict:
         """
         兼容用户未填写headers或者header值为int
         @return:
@@ -73,10 +68,7 @@ class RequestControl:
         return headers
 
     @classmethod
-    def multipart_in_headers(
-            cls,
-            request_data: Dict,
-            header: Dict):
+    def multipart_in_headers(cls, request_data: Dict, header: Dict):
         """ 判断处理header为 Content-Type: multipart/form-data"""
         header = ast.literal_eval(cache_regular(str(header)))
         request_data = ast.literal_eval(cache_regular(str(request_data)))
@@ -110,24 +102,19 @@ class RequestControl:
         return params
 
     @classmethod
-    def text_encode(
-            cls,
-            text: Text) -> Text:
+    def text_encode(cls, text: Text) -> Text:
         """unicode 解码"""
         return text.encode("utf-8").decode("utf-8")
 
     @classmethod
-    def response_elapsed_total_seconds(
-            cls,
-            res) -> float:
+    def response_elapsed_total_seconds(cls, res) -> float:
         """获取接口响应时长"""
         try:
             return round(res.elapsed.total_seconds() * 1000, 2)
         except AttributeError:
             return 0.00
 
-    def upload_file(
-            self) -> Tuple:
+    def upload_file(self) -> Tuple:
         """
         判断处理上传文件
         :return:
@@ -150,11 +137,7 @@ class RequestControl:
         params_data = self.file_prams_exit()
         return multipart, params_data, self.__yaml_case
 
-    def request_type_for_json(
-            self,
-            headers: Dict,
-            method: Text,
-            **kwargs):
+    def request_type_for_json(self, headers: Dict, method: Text, **kwargs):
         """ 判断请求类型为json格式 """
         _headers = self.check_headers_str_null(headers)
         _data = self.__yaml_case.data
@@ -172,11 +155,7 @@ class RequestControl:
         )
         return res
 
-    def request_type_for_none(
-            self,
-            headers: Dict,
-            method: Text,
-            **kwargs) -> object:
+    def request_type_for_none(self, headers: Dict, method: Text, **kwargs) -> object:
         """判断 requestType 为 None"""
         _headers = self.check_headers_str_null(headers)
         _url = self.__yaml_case.url
@@ -191,12 +170,7 @@ class RequestControl:
         )
         return res
 
-    def request_type_for_params(
-            self,
-            headers: Dict,
-            method: Text,
-            **kwargs):
-
+    def request_type_for_params(self, headers: Dict, method: Text, **kwargs):
         """处理 requestType 为 params """
         _data = self.__yaml_case.data
         url = self.__yaml_case.url
@@ -220,11 +194,7 @@ class RequestControl:
             **kwargs)
         return res
 
-    def request_type_for_file(
-            self,
-            method: Text,
-            headers,
-            **kwargs):
+    def request_type_for_file(self, method: Text, headers, **kwargs):
         """处理 requestType 为 file 类型"""
         multipart = self.upload_file()
         yaml_data = multipart[2]
@@ -241,11 +211,7 @@ class RequestControl:
         )
         return res
 
-    def request_type_for_data(
-            self,
-            headers: Dict,
-            method: Text,
-            **kwargs):
+    def request_type_for_data(self, headers: Dict, method: Text, **kwargs):
         """判断 requestType 为 data 类型"""
         data = self.__yaml_case.data
         _data, _headers = self.multipart_in_headers(
@@ -270,11 +236,7 @@ class RequestControl:
         filename = urllib.parse.unquote(filename_code)  # url解码
         return filename
 
-    def request_type_for_export(
-            self,
-            headers: Dict,
-            method: Text,
-            **kwargs):
+    def request_type_for_export(self, headers: Dict, method: Text, **kwargs):
         """判断 requestType 为 export 导出类型"""
         _headers = self.check_headers_str_null(headers)
         _data = self.__yaml_case.data
@@ -322,11 +284,7 @@ class RequestControl:
             sql_data = {"sql": None}
         return sql_data
 
-    def _check_params(
-            self,
-            res,
-            yaml_data: "TestCase",
-    ) -> "ResponseData":
+    def _check_params(self, res, yaml_data: "TestCase", ) -> "ResponseData":
         data = ast.literal_eval(cache_regular(str(yaml_data.data)))
         _data = {
             "url": res.url,
@@ -381,11 +339,7 @@ class RequestControl:
     @log_decorator(True)
     @execution_duration(3000)
     # @encryption("md5")
-    def http_request(
-            self,
-            dependent_switch=True,
-            **kwargs
-    ):
+    def http_request(self, dependent_switch=True, **kwargs):
         """
         请求封装
         :param dependent_switch:
@@ -440,3 +394,11 @@ class RequestControl:
             ).set_caches_main()
 
             return _res_data
+
+
+if __name__ == '__main__':
+    from utils.cache_process import _cache_config
+    print(_cache_config)
+    header = {}
+    method = 'get'
+    RequestControl().request_type_for_params(header,method)
