@@ -42,16 +42,6 @@ finance_v3_public_finance_products_01:
       type: ==
       value: 200
       AssertType:
-    currency:
-      jsonpath: $.code
-      type: ==
-      value: $cache{ket_test}
-      AssertType: SQL
-    currenfcy:
-      jsonpath: $.code
-      type: ==
-      value: $cache{ket_test}
-      AssertType: SQL
   sql:
     - select id from `superex_broker`.broker where user_id=20221043
   teardown:

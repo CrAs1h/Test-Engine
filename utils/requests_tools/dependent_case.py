@@ -34,10 +34,7 @@ class DependentCase:
         return _case_data
 
     @classmethod
-    def jsonpath_data(
-            cls,
-            obj: Dict,
-            expr: Text) -> list:
+    def jsonpath_data(cls, obj: Dict, expr: Text) -> list:
         """
         通过jsonpath提取依赖的数据
         :param obj: 对象信息
@@ -74,11 +71,7 @@ class DependentCase:
         except KeyError:
             return None
 
-    def url_replace(
-            self,
-            replace_key: Text,
-            jsonpath_dates: Dict,
-            jsonpath_data: list) -> None:
+    def url_replace(self, replace_key: Text, jsonpath_dates: Dict, jsonpath_data: list) -> None:
         """
         url中的动态参数替换
         # 如: 一般有些接口的参数在url中,并且没有参数名称, /api/v1/work/spu/approval/spuApplyDetails/{id}
@@ -89,7 +82,6 @@ class DependentCase:
         :param jsonpath_dates: jsonpath 存放的数据值
         :return:
         """
-
         if "$url_param" in replace_key:
             _url = self.__yaml_case.url.replace(replace_key, str(jsonpath_data[0]))
             jsonpath_dates['$.url'] = _url
@@ -163,7 +155,6 @@ class DependentCase:
         判断是否有数据依赖
         :return:
         """
-
         # 获取用例中的dependent_type值，判断该用例是否需要执行依赖
         _dependent_type = self.__yaml_case.dependence_case
         # 获取依赖用例数据
