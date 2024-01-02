@@ -31,6 +31,15 @@ class SuperexBigData:
 
     @staticmethod
     @SqlTools.table_custom_condition
+    def currency_new_price(*args, **kwargs):
+        """
+        :return:
+        """
+        sql = "select * from `superex_big_data`.currency_new_price"
+        return sql
+
+    @staticmethod
+    @SqlTools.table_custom_condition
     def day_behavior_statistics(*args, **kwargs):
         """
         :return:

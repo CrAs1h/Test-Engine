@@ -5,34 +5,69 @@
 from decimal import Decimal
 
 from utils.database.redis import RedisUtils
+from model.superex_big_data import SuperexBigData
 
 
 class Calculate:
     def __init__(self):
         self._r = RedisUtils()
 
-    def change_usdt_amount(self, amount, currency):
+    def change_usdt_amount(self, amount, currency: str):
+        """
+        把币种转成USDT,价格来自 REDIS
+        :param amount:
+        :param currency:
+        :return:
+        """
         if currency != 'usdt':
-            return amount * Decimal(str(self._r.get_usdt_price(currency + '_usdt')))
+            price = str(self._r.get_usdt_price(currency + '_usdt'))
+            return amount * Decimal(price)
         else:
             return amount
 
-    # def change_btc_amount(self, amount, currency):
-    #     if currency not in ['btc', 'usdt']:
-    #         btc_price = Decimal(str(RedisUtils().get_usdt_price(currency + '_btc')))
-    #         if btc_price == 0:
-    #             change_amount = amount * Decimal(str(self._r.get_usdt_price(currency + '_usdt')))
-    #             return change_amount / Decimal(str(self._r.get_usdt_price('btc_usdt')))
-    #         else:
-    #             return amount * Decimal(str(self._r.get_usdt_price(currency + '_btc')))
-    #     elif currency == 'btc':
-    #         return amount
-    #     elif currency == 'usdt':
-    #         return amount / Decimal(str(self._r.get_usdt_price('btc_usdt')))
-    #     else:
-    #         raise ValueError('error')
+    @staticmethod
+    def change_usdt_big_data(amount, currency: str, price_type: int = 1):
+        """
+        把币种转成USDT,价格来自 BIGdata数据库
+        :param amount:
+        :param currency:
+        :param price_type: 1.现货  2.合约
+        :return:
+        """
+        if currency != 'usdt':
+            price = SuperexBigData.currency_new_price(
+                symbol=f"{currency}_usdt",
+                price_type=price_type,
+                order_by='update_time desc'
+            )[0]['new_price']
+            return amount * price
+        else:
+            return amount
 
     def change_btc_amount(self, amount, currency):
+        """
+        转BTC价格，使用REDIS
+        :param amount:
+        :param currency:
+        :return:
+        """
+        if currency == 'btc':
+            return amount
+        else:
+            if currency == 'usdt':
+                return amount / Decimal(str(self._r.get_usdt_price('btc_usdt')))
+            else:
+                change_amount = amount * Decimal(str(self._r.get_usdt_price(currency + '_usdt')))
+                return change_amount / Decimal(str(self._r.get_usdt_price('btc_usdt')))
+
+    def change_btc_amount(self, amount, currency, price_type: int = 1):
+        """
+        转BTC价格，使用BIGDATA.currency_new_price
+        :param amount:
+        :param currency:
+        :param price_type: 1.现货  2.合约
+        :return:
+        """
         if currency == 'btc':
             return amount
         else:

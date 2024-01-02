@@ -6,7 +6,12 @@ import random
 import time
 import urllib
 from typing import Tuple, Dict, Union, Text, Any
+from threading import Thread
+from functools import wraps
+from json import loads, dump, dumps
+from json.decoder import JSONDecodeError
 
+from demjson import encode
 import requests
 import urllib3
 from requests_toolbelt import MultipartEncoder
@@ -396,9 +401,163 @@ class RequestControl:
             return _res_data
 
 
+class FunctionTools:
+    @staticmethod
+    def request_processes(func):
+        @wraps(func)
+        def wraps_method(*args, **kwargs):
+            request_method = func.__name__
+            url = ''
+            client = ''
+            params = dict()
+
+            # 获得原始请求的入参
+            is_assert_result = True
+            if args:
+                url = args[0]
+                params = args[1]
+                try:
+                    client = str(args[2]).lower()
+                    is_assert_result = args[3]
+                except IndexError:
+                    pass
+
+            elif kwargs:
+                url = kwargs.get('url', None)
+                params = kwargs.get('params', None)
+                client = str(kwargs.get('client', None)).lower()
+                is_assert_result = kwargs.get('is_assert_result', None)
+            if url[0:7] == 'http://' or url[0:8] == 'https://':
+                # 直接使用传入的全链接
+                base_url = ''
+            else:
+                # 获取 Api 的 URL
+                base_url = config.host
+
+            # 组装 Headers
+            headers = dict()
+            headers['Content-Type'] = 'application/json'
+            headers['version'] = '2.9.9'
+            headers['device'] = 'ios'
+
+            # 入参参数统一兼容
+            if isinstance(params, str):
+                try:
+                    # 如果能转成功代表是JSON类型使用
+                    loads(params)
+                except TypeError:
+                    raise ValueError("您传入的[params]有误")
+            elif isinstance(params, dict):
+                params = dumps(params)
+            elif params is None or params == '':
+                pass
+            else:
+                raise ValueError("您传入的[params]有误")
+
+            if client == "inner":
+                headers['Auth-Type'] = 'inner'
+            elif client in ['app', 'admin', 'store_app', 'store_admin']:
+                headers['x-api-key'] = FunctionTools.get_login_token(client)
+
+            print("Request Method： %s" % str(request_method).upper())
+            print("Request URL：" + base_url + url)
+            # 控制台输出太多暂时注释
+            print("Request Headers:" + encode(headers).encode("GBK").decode("unicode_escape"))
+            if params:
+                print("Request Data：" + encode(loads(params)).encode("GBK").decode("unicode_escape"))
+            # 调用接口
+            try:
+                if request_method == 'post':
+                    result = requests.post(url=base_url + url, data=params, headers=headers, timeout=40)
+                elif request_method == 'get':
+                    result = requests.get(url=base_url + url, data=params, headers=headers, timeout=40)
+                else:
+                    raise ValueError('request_method 请求方法错误')
+            except ConnectionError or TimeoutError:
+                raise AssertionError('接口请求超时')
+            result_json = FunctionTools.result_processor(url, result, is_assert_result)
+
+            return result_json
+
+        return wraps_method
+
+    @classmethod
+    def result_processor(cls, url, result, is_assert_result=True):
+        """
+        :param url: 接口名称
+        :param result: 返回值
+        :param is_assert_result: 是否断言返回体
+        :return:
+        """
+        request_time = result.elapsed.total_seconds()
+        try:
+            assert request_time <= 30
+        except AssertionError:
+            print("Request Time：" + str(request_time))
+            raise AssertionError("请求响应时间过长！")
+
+        try:
+            assert result.status_code == 200
+        except AssertionError:
+            print("Http Code：" + str(result.status_code))
+            print("Result Data：" + str(result.text[:2000]))
+            raise AssertionError("请求出错！")
+
+        try:
+            result_json = result.json()
+            print("Result Data：" + encode(result_json).encode("GBK").decode("unicode_escape"))
+            return result_json
+
+        except JSONDecodeError:
+            print("Result Data：" + str(result.text[:2000]))
+
+    @classmethod
+    def get_login_token(cls, client):
+        """
+        :param client:
+        :return: JWT token
+        """
+        # store_admin:商户后台,store_app:商家APP,admin:总后台,app:销巴生活
+        if client in ['store_admin', 'store_app', 'admin', 'app']:
+            from utils.cache_process.cache_control import _cache_config
+            token = _cache_config['x-api-key']
+            return token
+        else:
+            raise ("传入的client：" + client + "，在base_config.ini文件[http]未读取到")
+
+
+class HttpRequest:
+    """
+    使用范例:
+    from common.request import HttpRequest
+    data = dict()
+    data['key'] = 'value'
+    HttpRequest.post(url=self.base_url, params=data, client='app')
+    """
+
+    @staticmethod
+    @FunctionTools.request_processes
+    def post(url="", params=None, client="", is_assert_result=True, **kwargs):
+        """
+        可使用：销巴生活APP，商户后台，总后台，销巴商家APP，内部调用inner
+        :param url: 如果传入的是以HTTP开始的全链接请求，不再拼接BaseUrl
+        :param params: 如果使用Json.dumps自动以application/json方式请求；如果类型为dict以from-data请求
+        :param client: store_admin:商户后台,store_app:商家APP,admin:总后台,app:销巴生活,inner:内部调用接口
+        :param is_assert_result: 是否断言返回体 True 断言    False 跳过
+        :return:
+        """
+        pass
+
+    @staticmethod
+    @FunctionTools.request_processes
+    def get(url="", params=None, client="", is_assert_result=True, **kwargs):
+        pass
+
+
 if __name__ == '__main__':
     from utils.cache_process import _cache_config
+
     print(_cache_config)
     header = {}
     method = 'get'
-    RequestControl().request_type_for_params(header,method)
+    RequestControl().request_type_for_params(header, method)
