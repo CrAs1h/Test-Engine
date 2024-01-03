@@ -111,6 +111,19 @@ class TimeUtils:
             raise ValueError('输入time_type错误，可选：str / datatime')
 
     @staticmethod
+    def time_conversion(time_num: int):
+        """
+        时间戳转换成日期
+        :param time_num:
+        :return:
+        """
+        if isinstance(time_num, int):
+            time_stamp = float(time_num / 1000)
+            time_array = localtime(time_stamp)
+            other_style_time = strftime("%Y-%m-%d %H:%M:%S", time_array)
+            return other_style_time
+
+    @staticmethod
     def timestamp_convert(_time: (str, datetime), time_type: int = 1) -> int:
         """
         时间转换成时间戳
@@ -135,4 +148,6 @@ class TimeUtils:
 
 
 if __name__ == '__main__':
-    pass
+    t = str(TimeUtils.calculate_time(time_format='D', time_type='datetime', days=-1))
+
+    print(t)

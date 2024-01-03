@@ -68,7 +68,7 @@ class MysqlDB:
             else:
                 raise ValueTypeError('请前往mysql_control 配置账号密码')
 
-        def query(self, sql, state="all", is_print=True):
+        def query(self, sql, state="all", is_print=False):
             """
             查询
             :param sql:
@@ -261,6 +261,7 @@ class SqlTools:
             # 因为开发环境采用多库连接,而测试环境没有,这边通过标记数据库名称来选择开发环境的连接
             database_name = sql[sql.find('`') + 1:sql.find('`.')]
             if database_name in ['superex_otc', 'superex_activity']:
+                # 开发环境采用多数据库的方法
                 my_db = MysqlDB(special=True)
             else:
                 my_db = MysqlDB()
@@ -277,6 +278,7 @@ class SqlTools:
         自定义任意SQL语句
         :return 查询集合 list
         """
+
         @wraps(func)
         def sql_transfer(*args, **kwargs):
             my_db = MysqlDB()
@@ -294,6 +296,7 @@ class SqlTools:
         更新SQL语句
         :return 查询集合 list
         """
+
         @wraps(func)
         def sql_transfer(*args, **kwargs):
             my_db = MysqlDB()

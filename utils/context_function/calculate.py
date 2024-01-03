@@ -35,11 +35,15 @@ class Calculate:
         :return:
         """
         if currency != 'usdt':
-            price = SuperexBigData.currency_new_price(
+            result = SuperexBigData.currency_new_price(
                 symbol=f"{currency}_usdt",
                 price_type=price_type,
                 order_by='update_time desc'
-            )[0]['new_price']
+            )
+            if len(result) == 0:
+                price = Decimal('0')
+            else:
+                price = result[0]['new_price']
             return amount * price
         else:
             return amount
@@ -60,7 +64,8 @@ class Calculate:
                 change_amount = amount * Decimal(str(self._r.get_usdt_price(currency + '_usdt')))
                 return change_amount / Decimal(str(self._r.get_usdt_price('btc_usdt')))
 
-    def change_btc_amount(self, amount, currency, price_type: int = 1):
+    @staticmethod
+    def change_btc_big_data(amount, currency, price_type: int = 1):
         """
         转BTC价格，使用BIGDATA.currency_new_price
         :param amount:
@@ -72,10 +77,29 @@ class Calculate:
             return amount
         else:
             if currency == 'usdt':
-                return amount / Decimal(str(self._r.get_usdt_price('btc_usdt')))
+                price = SuperexBigData.currency_new_price(
+                    symbol="btc_usdt",
+                    price_type=price_type,
+                    order_by='update_time desc'
+                )[0]['new_price']
+                return amount / price
             else:
-                change_amount = amount * Decimal(str(self._r.get_usdt_price(currency + '_usdt')))
-                return change_amount / Decimal(str(self._r.get_usdt_price('btc_usdt')))
+                result = SuperexBigData.currency_new_price(
+                    symbol=f"{currency}_usdt",
+                    price_type=price_type,
+                    order_by='update_time desc'
+                )
+                if len(result) == 0:
+                    change_price = Decimal('0')
+                else:
+                    change_price = result[0]['new_price']
+                change_amount = amount * change_price
+                price = SuperexBigData.currency_new_price(
+                    symbol="btc_usdt",
+                    price_type=price_type,
+                    order_by='update_time desc'
+                )[0]['new_price']
+                return change_amount / price
 
 
 def round_(number: (Decimal, float), _round: int, _type: int = 1):
@@ -110,7 +134,7 @@ def round_(number: (Decimal, float), _round: int, _type: int = 1):
             right = temp[1]
             return Decimal(f"{left}.{right[:_round]}")
     else:
-        raise ValueError('number error')
+        raise ValueError(f'格式应该为Decimal或float，当前格式为{type(number)}')
 
 
 if __name__ == '__main__':
