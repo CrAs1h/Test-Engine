@@ -74,6 +74,28 @@ def login(user_name, password):
     return token
 
 
+@pytest.fixture(scope="session", autouse=True)
+def admin_login():
+    """
+    后台ADMIN登录
+    :return: admin_token
+    """
+    url = config.host + '/manager/login'
+    data = dict()
+    data['userName'] = 'Otter'
+    data['password'] = '123456'
+    data['validateCode'] = '1'
+
+    headers = {"Content-Type": "application/x-www-form-urlencoded"}
+
+    # 请求登录接口 ，verify 关闭SSL认证
+    res = requests.post(url=url, data=data, headers=headers)
+    if res.status_code == 200:
+        token = res.json()['data']
+        CacheHandler.update_cache(cache_name='admin_token', value=token)
+    else:
+        INFO.logger.error('Admin 登录失败')
+
 
 def pytest_collection_modifyitems(items):
     """
@@ -108,6 +130,12 @@ def pytest_collection_modifyitems(items):
 
 
 def pytest_configure(config):
+    """
+    它在pytest 运行前被调用一次，主要用于在测试运行之前进行配置和初始化工作。
+    https://blog.csdn.net/weixin_68789096/article/details/133124408
+    :param config:
+    :return:
+    """
     config.addinivalue_line("markers", 'smoke')
     config.addinivalue_line("markers", '回归测试')
 
@@ -157,5 +185,4 @@ def pytest_terminal_summary(terminalreporter):
 
 
 if __name__ == '__main__':
-    load_userinfo()
-    # applet_member_detail()
+    admin_login()

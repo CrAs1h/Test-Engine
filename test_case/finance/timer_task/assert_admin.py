@@ -63,14 +63,11 @@ class T(TestCase):
         T.platform_interest_account = self.db.query('select * from superex_finance.platform_account '
                                                     'where operation = 1 and currency="usdt"', 'only')['balance']
         T.platform_property_capital_account = self.db.query('select * from superex_finance.platform_account '
-                                                            'where operation = 2 and currency="usdt"',
-                                                            'only')['balance']
+                                                            'where operation = 2 and currency="usdt"', 'only')['balance']
         T.platform_property_interest_account = self.db.query(
-            'select * from superex_finance.platform_account where operation = 3 and currency="usdt"',
-            'only')['balance']
+            'select * from superex_finance.platform_account where operation = 3 and currency="usdt"', 'only')['balance']
         T.platform_interest_difference_account = self.db.query(
-            'select * from superex_finance.platform_account where operation = 4 and currency="usdt"',
-            'only')['balance']
+            'select * from superex_finance.platform_account where operation = 4 and currency="usdt"', 'only')['balance']
 
         INFO.logger.info('平台本金账户:' + str(self.platform_capital_account))
         INFO.logger.info('利息垫付账户:' + str(self.platform_interest_account))

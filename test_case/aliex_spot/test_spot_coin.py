@@ -17,9 +17,11 @@ from utils.database.redshift import RedShift
 class TestSpotCoinIncome:
     r = RedShift()
     user_id = 20221021
+    # user_id = 20220985
     # 需要补充这些信息
     currency = 'trx'
     # base_url = 'http://172.16.85.217:51102'
+    # 开发
     base_url = 'http://192.168.10.223:51102'
     before_amount = Decimal('1')
     before_avg_price = Decimal('1')
@@ -27,10 +29,10 @@ class TestSpotCoinIncome:
         "userId": str(user_id),
         "language": 'zh-TC'
     }
-    yesterday_time = TimeUtils.calculate_later_datetime(days=-1)[:10] + ' 00:00:00'
-    today_time = TimeUtils.calculate_later_datetime()[:10]
+    yesterday_time = str(TimeUtils.calculate_time(time_format='D', time_type='datetime', days=-1))
+    today_time = TimeUtils.get_now_time('D')
     # 给充值划转用
-    today_time_ = TimeUtils.calculate_later_datetime()[:10] + ' 00:00:00'
+    today_time_ = TimeUtils.get_now_time('D') + ' 00:00:00'
     current_price = Calculate().change_usdt_amount(1, str(currency))
 
     @allure.story("单币种 - 累计盈亏")

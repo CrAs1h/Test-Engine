@@ -6,9 +6,8 @@ import random
 import time
 import urllib
 from typing import Tuple, Dict, Union, Text, Any
-from threading import Thread
 from functools import wraps
-from json import loads, dump, dumps
+from json import loads, dumps
 from json.decoder import JSONDecodeError
 
 from demjson import encode
@@ -16,6 +15,7 @@ import requests
 import urllib3
 from requests_toolbelt import MultipartEncoder
 
+from utils.logging.log_decorator import INFO
 from common.setting import ensure_path_sep
 from utils.other.models import RequestType
 from utils.logging.log_decorator import log_decorator
@@ -281,7 +281,7 @@ class RequestControl:
         # 判断数据库开关，开启状态，则返回对应的数据
         if config.mysql_db.switch and sql_data is not None:
             sql_data = AssertExecution().assert_execution(
-                sql=sql_data,
+                _sql=sql_data,
                 resp=res.json()
             )
 
@@ -401,7 +401,11 @@ class RequestControl:
             return _res_data
 
 
+from utils.cache_process.cache_control import CacheHandler
+
+
 class FunctionTools:
+
     @staticmethod
     def request_processes(func):
         @wraps(func)
@@ -454,17 +458,17 @@ class FunctionTools:
             else:
                 raise ValueError("您传入的[params]有误")
 
-            if client == "inner":
-                headers['Auth-Type'] = 'inner'
-            elif client in ['app', 'admin', 'store_app', 'store_admin']:
+            if client == "app":
                 headers['x-api-key'] = FunctionTools.get_login_token(client)
+            elif client in ['admin']:
+                headers['token'] = FunctionTools.get_login_token(client)
 
-            print("Request Method： %s" % str(request_method).upper())
-            print("Request URL：" + base_url + url)
+            INFO.logger.info("Request Method： %s" % str(request_method).upper())
+            INFO.logger.info("Request URL：" + base_url + url)
             # 控制台输出太多暂时注释
-            print("Request Headers:" + encode(headers).encode("GBK").decode("unicode_escape"))
+            INFO.logger.info("Request Headers:" + encode(headers).encode("GBK").decode("unicode_escape"))
             if params:
-                print("Request Data：" + encode(loads(params)).encode("GBK").decode("unicode_escape"))
+                INFO.logger.info("Request Data：" + encode(loads(params)).encode("GBK").decode("unicode_escape"))
             # 调用接口
             try:
                 if request_method == 'post':
@@ -475,41 +479,40 @@ class FunctionTools:
                     raise ValueError('request_method 请求方法错误')
             except ConnectionError or TimeoutError:
                 raise AssertionError('接口请求超时')
-            result_json = FunctionTools.result_processor(url, result, is_assert_result)
+            result_json = FunctionTools.result_processor(url, result)
 
             return result_json
 
         return wraps_method
 
     @classmethod
-    def result_processor(cls, url, result, is_assert_result=True):
+    def result_processor(cls, url, result):
         """
         :param url: 接口名称
         :param result: 返回值
-        :param is_assert_result: 是否断言返回体
         :return:
         """
         request_time = result.elapsed.total_seconds()
         try:
             assert request_time <= 30
         except AssertionError:
-            print("Request Time：" + str(request_time))
+            INFO.logger.info("Request Time：" + str(request_time))
             raise AssertionError("请求响应时间过长！")
 
         try:
             assert result.status_code == 200
         except AssertionError:
-            print("Http Code：" + str(result.status_code))
-            print("Result Data：" + str(result.text[:2000]))
+            INFO.logger.info("Http Code：" + str(result.status_code))
+            INFO.logger.info("Result Data：" + str(result.text[:2000]))
             raise AssertionError("请求出错！")
 
         try:
             result_json = result.json()
-            print("Result Data：" + encode(result_json).encode("GBK").decode("unicode_escape"))
+            INFO.logger.info("Result Data：" + encode(result_json).encode("GBK").decode("unicode_escape"))
             return result_json
 
         except JSONDecodeError:
-            print("Result Data：" + str(result.text[:2000]))
+            INFO.logger.info("Result Data：" + str(result.text[:2000]))
 
     @classmethod
     def get_login_token(cls, client):
@@ -517,13 +520,14 @@ class FunctionTools:
         :param client:
         :return: JWT token
         """
-        # store_admin:商户后台,store_app:商家APP,admin:总后台,app:销巴生活
-        if client in ['store_admin', 'store_app', 'admin', 'app']:
-            from utils.cache_process.cache_control import _cache_config
-            token = _cache_config['x-api-key']
+        if client == 'app':
+            token = CacheHandler.get_cache('x-api-key')
+            return token
+        elif client == 'admin':
+            token = CacheHandler.get_cache('admin_token')
             return token
         else:
-            raise ("传入的client：" + client + "，在base_config.ini文件[http]未读取到")
+            raise ("传入的client：" + client + "错误")
 
 
 class HttpRequest:
@@ -537,13 +541,12 @@ class HttpRequest:
 
     @staticmethod
     @FunctionTools.request_processes
-    def post(url="", params=None, client="", is_assert_result=True, **kwargs):
+    def post(url="", params=None, client="", **kwargs):
         """
-        可使用：销巴生活APP，商户后台，总后台，销巴商家APP，内部调用inner
+        可使用：app/admin
         :param url: 如果传入的是以HTTP开始的全链接请求，不再拼接BaseUrl
         :param params: 如果使用Json.dumps自动以application/json方式请求；如果类型为dict以from-data请求
         :param client: store_admin:商户后台,store_app:商家APP,admin:总后台,app:销巴生活,inner:内部调用接口
-        :param is_assert_result: 是否断言返回体 True 断言    False 跳过
         :return:
         """
         pass
@@ -555,9 +558,4 @@ class HttpRequest:
 
 
 if __name__ == '__main__':
-    from utils.cache_process import _cache_config
-
-    print(_cache_config)
-    header = {}
-    method = 'get'
-    RequestControl().request_type_for_params(header, method)
+    pass

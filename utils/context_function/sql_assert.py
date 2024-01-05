@@ -12,9 +12,7 @@ class SQLAssert:
         self.db = MysqlDB()
 
     def test_sql(self, id):
-        a = self.db.query(
-            'select * from superex_finance.deposit where id = %s' % id
-        )[0]['id']
+        a = self.db.query('select * from superex_finance.deposit where id = %s' % id)[0]['id']
         return a
 
 

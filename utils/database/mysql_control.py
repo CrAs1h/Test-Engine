@@ -68,18 +68,18 @@ class MysqlDB:
             else:
                 raise ValueTypeError('请前往mysql_control 配置账号密码')
 
-        def query(self, sql, state="all", is_print=False):
+        def query(self, _sql: Text, state="all", is_print=True):
             """
             查询
-            :param sql:
+            :param _sql:
             :param state:  all 是默认查询全部
             :param is_print: 是否打印查询结果
             :return:
             """
             try:
                 if is_print:
-                    INFO.logger.info('执行SQL:  ' + sql)
-                self.cur.execute(sql)
+                    INFO.logger.info('执行SQL:  ' + _sql)
+                self.cur.execute(_sql)
 
                 if state == "all":
                     # 查询全部
@@ -88,7 +88,7 @@ class MysqlDB:
                     # 查询唯一数据
                     data = self.cur.fetchall()
                     if len(data) > 1:
-                        raise AssertionError(f'唯一的数据查询结果不唯一，SQL{sql}')
+                        raise AssertionError(f'唯一的数据查询结果不唯一，SQL{_sql}')
                     elif len(data) == 1:
                         data = data[0]
                     else:
@@ -101,15 +101,17 @@ class MysqlDB:
                 ERROR.logger.error("数据库连接失败，失败原因 %s", error_data)
                 raise
 
-        def execute(self, sql: Text):
+        def execute(self, _sql: Text):
             """
             更新 、 删除、 新增
-            :param sql:
+            :param _sql:
             :return:
             """
             try:
+                INFO.logger.warning(_sql)
                 # 使用 execute 操作 sql
-                rows = self.cur.execute(sql)
+                rows = self.cur.execute(_sql)
+                INFO.logger.warning(f"执行数据数：{rows}")
                 # 提交事务
                 self.conn.commit()
                 return rows
@@ -152,24 +154,24 @@ class MysqlDB:
 class SetUpMySQL(MysqlDB):
     """ 处理前置sql """
 
-    def setup_sql_data(self, sql: Union[List, None]) -> Dict:
+    def setup_sql_data(self, _sql: Union[List, None]) -> Dict:
         """
         处理前置请求sql
-        :param sql:
+        :param _sql:
         :return:
         """
-        sql = ast.literal_eval(cache_regular(str(sql)))
+        _sql = ast.literal_eval(cache_regular(str(_sql)))
         try:
             data = {}
-            if sql is not None:
-                for i in sql:
+            if _sql is not None:
+                for i in _sql:
                     # 判断断言类型为查询类型的时候，
                     if i[0:6].upper() == 'SELECT':
-                        sql_date = self.query(sql=i)[0]
+                        sql_date = self.query(_sql=i)[0]
                         for key, value in sql_date.items():
                             data[key] = value
                     else:
-                        self.execute(sql=i)
+                        self.execute(_sql=i)
             return data
         except IndexError as exc:
             raise DataAcquisitionFailed("sql 数据查询失败，请检查setup_sql语句是否正确") from exc
@@ -178,28 +180,28 @@ class SetUpMySQL(MysqlDB):
 class AssertExecution(MysqlDB):
     """ 处理断言sql数据 """
 
-    def assert_execution(self, sql: list, resp) -> dict:
+    def assert_execution(self, _sql: list, resp) -> dict:
         """
         执行 sql, 负责处理 yaml 文件中的断言需要执行多条 sql 的场景，最终会将所有数据以对象形式返回
         :param resp: 接口响应数据
-        :param sql: sql
+        :param _sql: sql
         :return:
         """
         try:
-            if isinstance(sql, list):
+            if isinstance(_sql, list):
 
                 data = {}
                 _sql_type = ['UPDATE', 'update', 'DELETE', 'delete', 'INSERT', 'insert']
-                if any(i in sql for i in _sql_type) is False:
-                    for i in sql:
+                if any(i in _sql for i in _sql_type) is False:
+                    for i in _sql:
                         # 判断sql中是否有正则，如果有则通过jsonpath提取相关的数据
-                        sql = sql_regular(i, resp)
-                        if sql is not None:
+                        _sql = sql_regular(i, resp)
+                        if _sql is not None:
                             # for 循环逐条处理断言 sql
-                            query_data = self.query(sql)[0]
+                            query_data = self.query(_sql)[0]
                             data = self.sql_data_handler(query_data, data)
                         else:
-                            raise DataAcquisitionFailed(f"该条sql未查询出任何数据, {sql}")
+                            raise DataAcquisitionFailed(f"该条sql未查询出任何数据, {_sql}")
                 else:
                     raise DataAcquisitionFailed("断言的 sql 必须是查询的 sql")
             else:
@@ -232,6 +234,7 @@ class SqlTools:
             order_by = ''
             # 条数
             limit = 0
+            assert_flag = False
             for key, value in kwargs.items():
                 if key == 'order_by':
                     order_by = f' order by {value}'
@@ -247,26 +250,30 @@ class SqlTools:
                     condition += f' and {key} {value}'
                 elif key == ' limit':
                     limit = value
+                elif key == '_assert':
+                    assert_flag = True
                 else:
                     condition += f" and {key}='{value}'"
-            sql = func(*args, **kwargs)
+            _sql = func(*args, **kwargs)
             if condition == '':
-                sql = sql + condition[4:] + order_by
+                _sql = _sql + condition[4:] + order_by
             else:
-                sql = sql + ' where' + condition[4:] + order_by
+                _sql = _sql + ' where' + condition[4:] + order_by
 
             if limit != 0:
-                sql = sql + ' limit ' + str(limit)
+                _sql = _sql + ' limit ' + str(limit)
 
             # 因为开发环境采用多库连接,而测试环境没有,这边通过标记数据库名称来选择开发环境的连接
-            database_name = sql[sql.find('`') + 1:sql.find('`.')]
+            database_name = _sql[_sql.find('`') + 1:_sql.find('`.')]
             if database_name in ['superex_otc', 'superex_activity']:
                 # 开发环境采用多数据库的方法
                 my_db = MysqlDB(special=True)
             else:
                 my_db = MysqlDB()
 
-            result = my_db.query(sql)
+            result = my_db.query(_sql)
+            if assert_flag:
+                assert len(result) == 1
 
             return result
 

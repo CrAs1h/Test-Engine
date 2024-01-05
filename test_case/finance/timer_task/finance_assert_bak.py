@@ -67,14 +67,11 @@ class FinanceAssert(TestCase):
         T.platform_interest_account = self.db.query("select * from superex_finance.platform_account "
                                                     "where operation = 1 and currency='usdt'", 'only')['balance']
         T.platform_property_capital_account = self.db.query("select * from superex_finance.platform_account "
-                                                            "where operation = 2 and currency='usdt'",
-                                                            'only')['balance']
+                                                            "where operation = 2 and currency='usdt'", 'only')['balance']
         T.platform_property_interest_account = self.db.query(
-            "select * from superex_finance.platform_account where operation = 3 and currency='usdt'",
-            'only')['balance']
+            "select * from superex_finance.platform_account where operation = 3 and currency='usdt'", 'only')['balance']
         T.platform_interest_difference_account = self.db.query(
-            "select * from superex_finance.platform_account where operation = 4 and currency='usdt'",
-            'only')['balance']
+            "select * from superex_finance.platform_account where operation = 4 and currency='usdt'", 'only')['balance']
 
         INFO.logger.info('平台本金账户:' + str(self.platform_capital_account))
         INFO.logger.info('利息垫付账户:' + str(self.platform_interest_account))
@@ -134,9 +131,7 @@ class FinanceAssert(TestCase):
                                   'b.award_apr,b.award_quota,b.base_apr '
                                   'from superex_finance.deposit as a '
                                   'LEFT JOIN superex_finance.product as b on b.id=a.product_id '
-                                  f"where a.type = 0 and a.state = 1 and a.user_id = '{user_id}'",
-                                  'only'
-                                  )
+                                  f"where a.type = 0 and a.state = 1 and a.user_id = '{user_id}'", 'only')
         amount = user_info['amount']
         if amount > user_info['award_quota']:
             quota_amount = user_info['award_quota']
@@ -190,8 +185,7 @@ class FinanceAssert(TestCase):
             after_account_list[str(after_user_account['user_id'])] = after_user_account
 
         after_platform_interest_account = self.db.query(
-            "select * from superex_finance.platform_account where operation = 3 and currency='usdt'",
-            'only')['balance']
+            "select * from superex_finance.platform_account where operation = 3 and currency='usdt'", 'only')['balance']
         """
         开始断言
         """
@@ -289,8 +283,7 @@ class FinanceAssert(TestCase):
             after_account_list[str(after_user_account['user_id'])] = after_user_account
 
         after_platform_interest_account = self.db.query(
-            "select * from superex_finance.platform_account where operation = 3 and currency='usdt'",
-            'only')['balance']
+            "select * from superex_finance.platform_account where operation = 3 and currency='usdt'", 'only')['balance']
         """
         开始断言
         """
@@ -365,8 +358,7 @@ class FinanceAssert(TestCase):
             after_account_list[str(after_user_account['user_id'])] = after_user_account
 
         after_platform_interest_account = self.db.query(
-            "select * from superex_finance.platform_account where operation = 3 and currency='usdt'",
-            'only')['balance']
+            "select * from superex_finance.platform_account where operation = 3 and currency='usdt'", 'only')['balance']
 
         # 计算活期利息
         for item in miss_order_list:
@@ -453,8 +445,7 @@ class FinanceAssert(TestCase):
             sum_platform_amount -= _order['amount']
 
         after_platform_interest_account = self.db.query(
-            "select * from superex_finance.platform_account where operation = 2 and currency='usdt'",
-            'only')['balance']
+            "select * from superex_finance.platform_account where operation = 2 and currency='usdt'", 'only')['balance']
         assert sum_platform_amount == after_platform_interest_account
 
     @skip
@@ -533,8 +524,7 @@ class FinanceAssert(TestCase):
 
         # 执行后的用户平台资产
         after_platform_property_capital_account = self.db.query(
-            "select * from superex_finance.platform_account where operation = 2 and currency='usdt'",
-            'only')['balance']
+            "select * from superex_finance.platform_account where operation = 2 and currency='usdt'", 'only')['balance']
         """
         开始断言
         """

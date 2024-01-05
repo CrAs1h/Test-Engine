@@ -132,18 +132,14 @@ class IncomeSql:
 
     def interest_difference(self):
         # 息差比
-        temp = self.__db.query(
-            sql='select interest_difference from superex_finance.platform_interest_difference'
-        )[0]['interest_difference']
+        temp = self.__db.query(sql='select interest_difference from superex_finance.platform_interest_difference')[0]['interest_difference']
         # return 60
         return temp
 
     def debtor_min_interest(self):
         # 借款方当前分钟的名义利息收入
-        temp = self.__db.query(
-            sql='select IFNULL(sum(amount*base_apr/100),0) as sum_ar_interest '
-                'from superex_finance.loan where state in (0,2)'
-        )[0]['sum_ar_interest']
+        temp = self.__db.query(sql='select IFNULL(sum(amount*base_apr/100),0) as sum_ar_interest '
+                                   'from superex_finance.loan where state in (0,2)')[0]['sum_ar_interest']
         # return Decimal(self.borrower_amount * self.borrower_apr)
         return temp
 
@@ -152,8 +148,7 @@ class IncomeSql:
         temp = self.__db.query(
             sql='select IFNULL(sum(a.amount * b.base_apr/100),0) as s from superex_finance.deposit as a '
                 'LEFT JOIN superex_finance.product as b on b.id=a.product_id '
-                'where a.type = 1 and a.state = 1 '
-        )[0]['s']
+                'where a.type = 1 and a.state = 1 ')[0]['s']
         # return Decimal(self.deposit_30_sum * self.d_30_real_apr + self.deposit_90_sum * self.d_90_apr)
         return temp
 
@@ -169,11 +164,9 @@ class IncomeSql:
     def flexible_effective_limit_sum(self):
         # 每单活期存款的已申购的生效额度【总和】
         sum_amount = 0
-        temp = self.__db.query(
-            sql='select a.amount,b.amount_quota from superex_finance.deposit as a '
-                'LEFT JOIN superex_finance.product as b on b.id=a.product_id '
-                'where a.type = 0 and a.state = 1'
-        )
+        temp = self.__db.query(sql='select a.amount,b.amount_quota from superex_finance.deposit as a '
+                                   'LEFT JOIN superex_finance.product as b on b.id=a.product_id '
+                                   'where a.type = 0 and a.state = 1')
         for item in temp:
             if item['amount'] < item['amount_quota']:
                 one_amount = item['amount']
