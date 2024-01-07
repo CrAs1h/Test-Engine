@@ -11,6 +11,7 @@ import pytest
 
 from selenium.common.exceptions import WebDriverException
 from selenium import webdriver
+from selenium.webdriver.edge.service import Service
 from selenium.webdriver.common.by import By
 
 from common.setting import ensure_path_sep
@@ -25,6 +26,10 @@ from utils.read_files_tools.yaml_control import GetYamlData
 from utils.cache_process.cache_control import CacheHandler
 
 
+# https://googlechromelabs.github.io/chrome-for-testing/
+# https://kling.cn/detail/65535bd709082.html
+# https://developer.microsoft.com/en-us/microsoft-edge/tools/webdriver/?form=MA13LH#downloads
+# https://blog.csdn.net/qq_51447436/article/details/133612604
 @allure.epic("现货")
 @allure.feature("云钱包")
 @allure.severity("normal")
@@ -247,29 +252,60 @@ class TestCloudWallet:
         self.open_url()
         pass
 
-    def open_url(self):
+    def chrome(self):
         options = webdriver.ChromeOptions()
         # 解决selenium无法访问https的问题
         options.add_argument("--ignore-certificate-errors")
         # 允许忽略localhost上的TLS/SSL错误
         options.add_argument("--allow-insecure-localhost")
         # 设置成用户自己的数据目录
-        options.add_argument("--user-data-dir=" + r"C:/Users/Administrator/AppData/Local/Google/Chrome/User Data")
-        driver = webdriver.Chrome(options=options)
+        # options.add_argument("--user-data-dir=" + r"C:/Users/Administrator/AppData/Local/Google/Chrome/User Data")
+        options.add_argument("--user-data-dir=" + r"C:/Users/win10/AppData/Local/Google/Chrome/User Data")
+        from webdriver_manager.chrome import ChromeDriverManager
+        # 创建一个Service对象
+        service = Service(ChromeDriverManager().install())
+        driver = webdriver.Chrome(options=options, service=service)
+        # driver = webdriver.Chrome(options=options, executable_path='chromedriver.exeの場所')
         # 设置窗口大小，设置为1920*1080
         driver.set_window_rect(0, 0, 1090, 720)
+        return driver
+
+    def edge(self):
+        options = webdriver.EdgeOptions()
+        # 解决selenium无法访问https的问题
+        options.add_argument("--ignore-certificate-errors")
+        # 允许忽略localhost上的TLS/SSL错误
+        options.add_argument("--allow-insecure-localhost")
+        # 设置成用户自己的数据目录
+        options.add_argument("--user-data-dir=" + r"C:/Users/win10/AppData/Local/Microsoft/Edge/User Data")
+        # options.add_argument('--headless')  # 浏览器不提供可视化页面. linux下如果系统不支持可视化不加这条会启动失败
+        # options.add_argument('--no-sandbox')  # 解决DevToolsActivePort文件不存在的报错
+        from webdriver_manager.microsoft import EdgeChromiumDriverManager
+        # 创建一个Service对象
+        service = Service(EdgeChromiumDriverManager().install())
+        driver = webdriver.Edge(options=options, service=service)
+        # 设置窗口大小，设置为1920*1080
+        driver.set_window_rect(0, 0, 1090, 720)
+        return driver
+
+    def open_url(self):
+        driver = self.chrome()
 
         try:
+            # driver.get('https://www.163.com')
+
             driver.get('chrome-extension://nkbihfbeogaeaoehlefnkodbefgpgknn/home.html#unlock')
+            # driver.get('extension://ejbalbakoplchlghecdalmeeeajnimhm/home.html#')
             # 等待页面元素都加载完成
             self.wait_for_ready_state_complete(driver)
             # 等待跳页
             sleep(3)
+            print(driver.find_element(By.XPATH,'//*[@id="app-content"]/div/div[2]/div/div/div[2]'))
             # 输入账号密码
-            pwd = driver.find_element(By.XPATH,'//*[@id="password"]')
-            pwd.send_keys('feifei4953')
+            # pwd = driver.find_element(By.XPATH, '//*[@id="password"]')
+            # pwd.send_keys('feifei4953')
 
-            driver.find_element(By.XPATH,'//*[@id="app-content"]/div/div[2]/div/div/button').click()
+            # driver.find_element(By.XPATH, '//*[@id="app-content"]/div/div[2]/div/div/button').click()
 
 
         except Exception as e:
