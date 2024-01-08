@@ -114,13 +114,13 @@ class RedisHandler:
     #     for key in self._redis.keys():
     #         self.del_cache(key)
 
-    # def del_cache(self, name):
-    #     """
-    #     删除缓存
-    #     :param name:
-    #     :return:
-    #     """
-    #     self._redis.delete(name)
+    def del_key(self, name):
+        """
+        删除缓存
+        :param name:
+        :return:
+        """
+        self._redis.delete(name)
 
 
 class RedisUtils:

@@ -112,9 +112,14 @@ class MysqlDB:
                 # 使用 execute 操作 sql
                 rows = self.cur.execute(_sql)
                 INFO.logger.warning(f"执行数据数：{rows}")
-                # 提交事务
-                self.conn.commit()
-                return rows
+                if rows > 10:
+                    confirm = input('当前删除的记录大于10条，请输入【1】确认')
+                    if confirm == '1':
+                        self.conn.commit()
+                else:
+                    # 提交事务
+                    self.conn.commit()
+                    return rows
             except AttributeError as error:
                 ERROR.logger.error("数据库连接失败，失败原因 %s", error)
                 # 如果事务异常，则回滚数据
