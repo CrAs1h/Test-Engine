@@ -101,6 +101,32 @@ class Calculate:
                 )[0]['new_price']
                 return change_amount / price
 
+    @staticmethod
+    def fee(transfer_amount: Decimal, currency_dict: dict) -> Decimal:
+        """
+        计算手续费
+        :param transfer_amount: 转账金额
+        :param currency_dict: 币的配置信息（currency_chain的查询数据结果）
+        :return: 手续费收取金额
+        """
+        try:
+            _type = currency_dict['fee_type']
+            if _type == 1:
+                return currency_dict['outflow_fee']
+            elif _type == 2:
+                return currency_dict['outflow_fee'] * transfer_amount
+            elif _type == 3:
+                a = currency_dict['outflow_fee']
+                b = currency_dict['outflow_fee'] * transfer_amount
+                if a > b:
+                    return a
+                else:
+                    return b
+            else:
+                raise ValueError('手续费类型不存在')
+        except KeyError:
+            raise ValueError(f'currency_dict 为currency_chain的查询数据结果，当前数据为【{currency_dict}】')
+
 
 def round_(number: (Decimal, float), _round: int, _type: int = 1):
     """
@@ -139,3 +165,8 @@ def round_(number: (Decimal, float), _round: int, _type: int = 1):
 
 if __name__ == '__main__':
     print(round_(Decimal('-12.345678'), 3, 3))
+    from model.superex_trade import SuperexTrade
+
+    currency = SuperexTrade.currency_chain(currency='matic', protocol='POLYGON')[0]
+
+    Calculate.fee(Decimal('0.02'), currency)

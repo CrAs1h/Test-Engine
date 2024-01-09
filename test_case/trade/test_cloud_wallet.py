@@ -2,51 +2,61 @@
 # Time:     2024/1/2 9:46
 # Author:   Otter.Lin
 # Describe:
-from time import sleep, time
+from time import sleep
 from random import uniform
 from decimal import Decimal
 
 import allure
 import pytest
-from web3 import Web3
 
 from common.setting import ensure_path_sep
 from model.superex_trade import SuperexTrade
 
 from utils.database.mysql_control import MysqlDB
 from utils.database.redis import RedisHandler
-
 from utils.requests_tools.request_control import HttpRequest
 from utils.logging.log_decorator import INFO
 from utils.read_files_tools.yaml_control import GetYamlData
 from utils.cache_process.cache_control import CacheHandler
+from utils.selenium.blockchina_browser import BlockchainBrowser
+from utils.context_function.calculate import Calculate
+from utils.context_function.time import TimeUtils
 
 
 @allure.epic("现货")
 @allure.feature("云钱包")
 @allure.severity("normal")
 class TestCloudWallet:
-    # 测试的币名
+    # TODO 会自动获取请求的用户ID(也可手动填入，目前不支持其他账号)
+    user_id = 20220957
+    # TODO 测试的币名
     currency = 'matic'
-    # 测试的链名字
+    # TODO 测试的链名字
     protocol = 'POLYGON'
+    # todo 接受账户USERID
+    receive_user_id = 20220958
+    # todo 区块浏览器刷新频率
+    refresh_time = 20
+    # todo 链上提币地址
+    withdraw_address = '0xc46b75dcAC5019a1F00E151E460e4efff3bD6BF6'
+    # 记录原址的链名称
     init_protocol = None
     # 增加的资产
     add_amount = 10000
-    # 会自动获取请求的用户ID
-    user_id = 20220957
+    # 执行完站内转账后，会更新该字段用于链上转账使用
+    available = None
     # 充值地址
     charge_address = None
-
-    # 接受账户USERID
-    receive_user_id = 20220958
     # 收款方钱包地址
     receive_address = None
     # 接收方已有资产
     receive_available = 0
     # 转账金额
-    transfer_amount = 10
-
+    transfer_amount = 0
+    # 站内转账的测试用例是否通过
+    inner_transfer_success = False
+    # 链上转账是否成功，如果失败则不删除记录
+    blockchain_success = False
     """
     币的基础信息
     """
@@ -96,7 +106,7 @@ class TestCloudWallet:
                 break
         INFO.logger.info(f"实际使用的链：【{self.protocol}】")
 
-        # 获取用户资产
+        # 获取接收方用户资产
         result = SuperexTrade.spot_user_assets(user_id=self.receive_user_id, currency=self.currency)
         TestCloudWallet.receive_available = result[0]['available']
 
@@ -161,12 +171,12 @@ class TestCloudWallet:
         :return:
         """
         # 给发送方(自己)增加资产
-        _sql = (f"update superex_trade.spot_user_assets set available={self.add_amount} "
+        _sql = (f"update superex_trade.spot_user_assets set available={self.add_amount},frozen=0 "
                 f"where currency='{self.currency}' and user_id={self.user_id}")
         self.db.execute(_sql)
         INFO.logger.info(f'已增加发送方资产：{self.add_amount}')
 
-        # 增加自己的总入金金额
+        # 增加自己的总入金金额（为了达成自动审核条件）
         _sql = (f"INSERT INTO `superex_trade`.`user_currency_order` (`user_id`, `currency_chain_id`, `protocol`,"
                 f" `currency`, `from_address`, `to_address`, `tx_id`, `amount`, `new_price`, `fee`, `gas`,"
                 f" `total`, `type`, `status`, `nonce`, `is_exception`, `inflow_min`, `confirmation_amount`, "
@@ -210,8 +220,6 @@ class TestCloudWallet:
         INFO.logger.info(f"转账金额：{self.transfer_amount}，转账审核门槛：{self.auto_audit_amount}")
         INFO.logger.info('申请转账成功！')
 
-        # TODO 计算扣款的手续费
-
         # 断言资产信息
         """
         发送方
@@ -235,25 +243,134 @@ class TestCloudWallet:
                                          from_address=self.charge_address, to_address=self.receive_address,
                                          amount=self.transfer_amount, total=self.transfer_amount, type=11, status=2,
                                          _assert=True)
+        # 标记通过，让链上转账开始执行
+        TestCloudWallet.inner_transfer_success = True
+        TestCloudWallet.available = send_available
 
+    @pytest.mark.run(order=3)
+    @allure.story("提现 - 链上 - 小额自动审核")
+    def test_transfer_in_blockchain(self):
+        # 如果站内转账的测试用例执行失败，那么将不执行链上转账
+        if not self.inner_transfer_success:
+            return
 
-    def teardown_class(self):
+        # 获取平台钱包地址
+        admin_address_result = SuperexTrade.admin_address(protocol=self.init_protocol, status=1, is_deleted=0)
+        if len(admin_address_result) == 1:
+            admin_address = admin_address_result[0]['address']
+        else:
+            raise AssertionError('该链存在多个平台钱包地址，或者找不到任何钱包地址，请核实！')
+
+        # 转账金额
+        _transfer_amount = self.withdraw_min_amount
+        # 计算手续费
+        currency = SuperexTrade.currency_chain(currency=self.currency, protocol=self.init_protocol)[0]
+        _transfer_fee = Calculate().fee(_transfer_amount, currency)
+
+        # 可能出现转账金额过小无法转账的问题，这里需要重新生成一个转账金额
+        if _transfer_amount - _transfer_fee <= 0:
+            _transfer_amount = _transfer_amount + _transfer_fee
+            _transfer_fee = Calculate().fee(_transfer_amount, currency)
+
+        # 往 REDIS 写入验证码
+        self.r.set_string('user:validateCode:1-34554435354', 111111)
+        self.r.set_string('user:validateCode:test_engine_0001@gmail.com', 111111)
+
+        # 组装请求
+        data = dict()
+        data['address'] = self.withdraw_address
+        data['num'] = str(_transfer_amount)
+        data['mailCode'] = '111111'
+        data['phoneCode'] = '111111'
+        result = HttpRequest.post(url=f'/wallet/wallet/withdraw/{self.currency_id}', params=data, client='app')
+        assert result['data']
+        INFO.logger.info(f"链上转账金额：{_transfer_amount}，链上转账审核门槛：{self.auto_audit_amount}")
+        INFO.logger.info('链上转账发起成功！')
+
+        """
+        断言发起转账后的信息
+        """
+        available = self.available - _transfer_amount
+        # 到账金额
+        _amount = _transfer_amount - _transfer_fee
+        SuperexTrade.spot_user_assets(user_id=self.user_id, currency=self.currency, available=str(available),
+                                      frozen=str(_transfer_amount), _assert=True)
+        info = SuperexTrade.user_currency_order(user_id=self.user_id, currency_chain_id=self.currency_id,
+                                                protocol=self.init_protocol, currency=self.currency,
+                                                from_address=admin_address, to_address=self.withdraw_address,
+                                                amount=_amount, fee=_transfer_fee, total=_transfer_amount, type=2,
+                                                status=1, _assert=True)
+        _hash = info[0]['tx_id']
+
+        chain_config = SuperexTrade.currency_chain_config(protocol=self.init_protocol)
+        if len(chain_config) == 1:
+            # https://polygonscan.com/tx/${txId}
+            base_url = chain_config[0]['transaction_url']
+        else:
+            raise ValueError(f'[{self.init_protocol}],找不到或找到多条链的信息，请核实')
+
+        INFO.logger.error(f"【交易ID】{_hash}")
+        INFO.logger.error(f"【FROM】{admin_address}")
+        INFO.logger.error(f"【TO】{self.withdraw_address}")
+
+        url = base_url.replace('${txId}', _hash)
+        f = getattr(BlockchainBrowser(url), str(self.init_protocol).lower())()
+
+        while True:
+            # 循环内做确认中的状态断言
+            transactions = next(f)
+            value = transactions.value
+            gas = transactions.gas
+            from_address = transactions.from_address
+            to_address = transactions.to_address
+
+            if transactions.status:
+                break
+
+            sleep(self.refresh_time)
+
+        # 等待系统同步
+        INFO.logger.info('链上订单状态发生变更')
+        sleep(10)
+
+        """
+        循环外做确认到账的断言
+        """
+        assert Decimal(str(value)) == _amount
+        assert from_address == admin_address
+        assert to_address == self.withdraw_address
+
+        SuperexTrade.user_currency_order(user_id=self.user_id, currency_chain_id=self.currency_id,
+                                         protocol=self.init_protocol, currency=self.currency,
+                                         from_address=admin_address, to_address=self.withdraw_address, gas=gas,
+                                         amount=_amount, fee=_transfer_fee, total=_transfer_amount, type=2,
+                                         status=2, _assert=True)
+        SuperexTrade.spot_user_assets(user_id=self.user_id, currency=self.currency, available=str(available),
+                                      frozen=str(0), _assert=True)
+
+        # 标记测试通过，清除测试数据
+        TestCloudWallet.blockchain_success = True
+
+    @pytest.mark.run(order=4)
+    @allure.story("清除测试数据，如果链上提币失败则不删除")
+    def test_teardown(self):
         """
         清除测试数据
         :return:
         """
-        # 现货资产
-        _sql = f"delete from superex_trade.spot_user_assets where currency='{self.currency}' and user_id={self.user_id}"
-        self.db.execute(_sql)
-        INFO.logger.warning('现货记录已删除')
+        if self.blockchain_success:
+            # 现货资产
+            _sql = f"delete from superex_trade.spot_user_assets where currency='{self.currency}' and user_id={self.user_id}"
+            # self.db.execute(_sql)
+            INFO.logger.warning('现货记录已删除')
 
-        _sql = f"delete from `superex_trade`.user_currency_order where user_id={self.user_id} and currency='{self.currency}'"
-        self.db.execute(_sql)
-        INFO.logger.warning('充提订单已经删除')
+            _sql = f"delete from `superex_trade`.user_currency_order where user_id={self.user_id} and currency='{self.currency}'"
+            # self.db.execute(_sql)
+            INFO.logger.warning('充提订单已经删除')
 
-        _sql = f"delete from `superex_trade`.transfer_order where user_id={self.user_id}"
-        self.db.execute(_sql)
-        INFO.logger.warning('转账订单已删除')
+            _sql = f"delete from `superex_trade`.transfer_order where user_id={self.user_id}"
+            self.db.execute(_sql)
+            INFO.logger.warning('转账订单已删除')
 
         # 删除提币数量
         self.r.del_key(f'wallet:user:auto_withdraw_count:{self.user_id}')

@@ -11,14 +11,9 @@ t = a | b | c | d
 print(t)
 
 from decimal import Decimal
-
-a = Decimal('0.001111')
-# 保留 10 位小数
-print(Decimal("{:.3f}".format(a)))
-import re
-
-pattern = re.compile("'\\$cache\\{test_111}'")
-cache_data = 200
-value = "{'tt2': 'sInJhdGUiOjEwfV19.5NA24TQBHQj5ndK-p_a_hAhr35BR1VWDfEGMs3Cho8c', 'ket': '$cache{test_111}'}"
-a = re.sub(pattern, str(cache_data), value)
+a = {
+"a" : str(Decimal('1e-8'))}
 print(a)
+from json import dumps,loads
+print( dumps(a))
+# 保留 10 位小数

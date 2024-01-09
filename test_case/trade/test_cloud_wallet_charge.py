@@ -2,26 +2,19 @@
 # Time:     2024/1/2 9:46
 # Author:   Otter.Lin
 # Describe:
-from time import sleep, time
-from random import uniform
-from decimal import Decimal
+from time import sleep
 
 import allure
-import pytest
 
 from common.setting import ensure_path_sep
 from model.superex_trade import SuperexTrade
-
 from utils.database.mysql_control import MysqlDB
 from utils.database.redis import RedisHandler
-
 from utils.requests_tools.request_control import HttpRequest
 from utils.logging.log_decorator import INFO
 from utils.read_files_tools.yaml_control import GetYamlData
-from utils.cache_process.cache_control import CacheHandler
 from utils.context_function.calculate import Calculate
 from utils.context_function.time import TimeUtils
-
 from utils.selenium.blockchina_browser import BlockchainBrowser
 
 
@@ -155,7 +148,7 @@ class TestCloudWallet:
     def test_online_charge(self):
         """
         主链币和代币的区别，如果是代币充值那么归集的时候需要充值GAS ， 一般GAS 都会被消耗完
-        TODO 修改最小冲币数量，让冲币走到加资产的流程
+        TODO 修改最小冲币数量，让冲币走到加资产的流程, 不要让充币走到状态 6
         :return:
         """
         INFO.logger.error(f"【充值地址】{self.charge_address}")
@@ -175,10 +168,6 @@ class TestCloudWallet:
             if transactions.status:
                 break
 
-            SuperexTrade.user_currency_order(user_id=self.user_id, currency_chain_id=self.currency_id,
-                                             protocol=self.init_protocol, currency=self.currency,
-                                             from_address=from_address, to_address=to_address, tx_id=self.hash,
-                                             amount=value, gas=gas, total=value, type=1, status=1, _assert=True)
             sleep(self.refresh_time)
 
         # 等待系统同步
