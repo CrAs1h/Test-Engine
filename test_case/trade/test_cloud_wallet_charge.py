@@ -26,11 +26,11 @@ class TestCloudWallet:
     # TODO 交易哈希
     hash = '0xf6c10e7346ae5533a490632a5c6b90bc119c6a79f052a717a07e2b415a944fa1'
     # TODO 测试的币名
-    currency = 'matic'
+    currency = 'gt'
     # TODO 测试的链名字
-    protocol = 'POLYGON'
+    protocol = 'GATE_CHAIN'
     # TODO 是否需要测试归集的情况
-    collection = False
+    collection = True
     # TODO 归集的最小数量 等价USDT
     collection_min_usdt = None
     # 满足归集的最低起充金额

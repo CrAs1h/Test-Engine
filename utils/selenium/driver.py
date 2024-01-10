@@ -34,13 +34,17 @@ class Driver:
         # 无图形界面
         # options.add_argument("--headless")
         options.add_argument('--no-sandbox')  # 解决DevToolsActivePort文件不存在的报错
+        options.add_argument("--user-agent=Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N) "
+                             "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Mobile Safari/537.36")
         # 获取当前浏览器匹配的驱动
         service = Service(ChromeDriverManager().install())
         driver = webdriver.Chrome(options=options, service=service)
         # 设置窗口大小，设置为1920*1080
-        driver.set_window_rect(0, 0, 1980, 1080)
+        driver.maximize_window()
+        # driver.set_window_rect(0, 0, 1980, 1080)
+        # 访问URL
         driver.get(self.url)
-        self.driver = driver
+
         return driver
 
     @staticmethod

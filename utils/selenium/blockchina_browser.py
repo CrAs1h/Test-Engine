@@ -28,9 +28,6 @@ class BlockchainBrowser:
     def polygon(self) -> TransferInfo:
         while True:
             try:
-                t = self.driver.find_element(By.XPATH, "//*[text()='新闻']")
-                a = t.ul_element.find_element_by_xpath("./div")
-                print(a.text)
                 value = self.driver.find_element(By.XPATH, '//*[@id="wrapperContent"]/div/div/span[2]').text
                 from_address = self.driver.find_element(By.XPATH,
                                                         '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[7]/div[2]/div/span/a').text

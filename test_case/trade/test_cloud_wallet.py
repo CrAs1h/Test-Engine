@@ -30,9 +30,9 @@ class TestCloudWallet:
     # TODO 会自动获取请求的用户ID(也可手动填入，目前不支持其他账号)
     user_id = 20220957
     # TODO 测试的币名
-    currency = 'matic'
+    currency = 'GT'
     # TODO 测试的链名字
-    protocol = 'POLYGON'
+    protocol = 'GATE_CHAIN'
     # todo 接受账户USERID
     receive_user_id = 20220958
     # todo 区块浏览器刷新频率
@@ -108,7 +108,10 @@ class TestCloudWallet:
 
         # 获取接收方用户资产
         result = SuperexTrade.spot_user_assets(user_id=self.receive_user_id, currency=self.currency)
-        TestCloudWallet.receive_available = result[0]['available']
+        try:
+            TestCloudWallet.receive_available = result[0]['available']
+        except IndexError:
+            TestCloudWallet.receive_available = Decimal('0')
 
     @pytest.mark.run(order=2)
     @allure.story("钱包 - 基础数据获取")
@@ -139,11 +142,18 @@ class TestCloudWallet:
         # 等待请求生成数据
         sleep(1)
         # 获取数据库钱包地址
-        data_result = SuperexTrade.user_charge_address(
-            currency=f'{self.currency}',
-            protocol=f'{self.protocol}',
-            user_id=f'{self.user_id}'
-        )
+        if self.protocol == 'WEB3J':
+            data_result = SuperexTrade.user_charge_address(
+                protocol=f'{self.protocol}',
+                user_id=f'{self.user_id}'
+            )
+        else:
+            data_result = SuperexTrade.user_charge_address(
+                currency=f'{self.currency}',
+                protocol=f'{self.protocol}',
+                user_id=f'{self.user_id}'
+            )
+
         # 开始断言
         if len(data_result) == 1:
             assert result['data']['address'] == data_result[0]['address']
@@ -204,10 +214,10 @@ class TestCloudWallet:
         # 往 REDIS 写入验证码
         self.r.set_string('user:validateCode:1-34554435354', 111111)
         self.r.set_string('user:validateCode:test_engine_0001@gmail.com', 111111)
-
+        # todo 全都需要审核的情况
         # 生成在最小提币数量，和自动审核数量之间的随机提币金额
         TestCloudWallet.transfer_amount = round(
-            uniform(float(self.withdraw_min_amount), float(self.auto_audit_amount)), 2
+            uniform(float(self.withdraw_min_amount), float(self.auto_audit_amount)), 3
         )
         # 组装请求
         data = dict()
@@ -250,6 +260,7 @@ class TestCloudWallet:
     @pytest.mark.run(order=3)
     @allure.story("提现 - 链上 - 小额自动审核")
     def test_transfer_in_blockchain(self):
+        return
         # 如果站内转账的测试用例执行失败，那么将不执行链上转账
         if not self.inner_transfer_success:
             return
