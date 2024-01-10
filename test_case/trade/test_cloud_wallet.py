@@ -11,7 +11,6 @@ import pytest
 
 from common.setting import ensure_path_sep
 from model.superex_trade import SuperexTrade
-
 from utils.database.mysql_control import MysqlDB
 from utils.database.redis import RedisHandler
 from utils.requests_tools.request_control import HttpRequest
@@ -20,7 +19,6 @@ from utils.read_files_tools.yaml_control import GetYamlData
 from utils.cache_process.cache_control import CacheHandler
 from utils.selenium.blockchina_browser import BlockchainBrowser
 from utils.context_function.calculate import Calculate
-from utils.context_function.time import TimeUtils
 
 
 @allure.epic("现货")
@@ -371,12 +369,14 @@ class TestCloudWallet:
         """
         if self.blockchain_success:
             # 现货资产
-            _sql = f"delete from superex_trade.spot_user_assets where currency='{self.currency}' and user_id={self.user_id}"
-            # self.db.execute(_sql)
+            _sql = (f"delete from superex_trade.spot_user_assets "
+                    f"where currency='{self.currency}' and user_id={self.user_id}")
+            self.db.execute(_sql)
             INFO.logger.warning('现货记录已删除')
 
-            _sql = f"delete from `superex_trade`.user_currency_order where user_id={self.user_id} and currency='{self.currency}'"
-            # self.db.execute(_sql)
+            _sql = (f"delete from `superex_trade`.user_currency_order "
+                    f"where user_id={self.user_id} and currency='{self.currency}'")
+            self.db.execute(_sql)
             INFO.logger.warning('充提订单已经删除')
 
             _sql = f"delete from `superex_trade`.transfer_order where user_id={self.user_id}"
