@@ -4,6 +4,7 @@
 # Describe:
 from demjson import encode
 import allure
+from requests import get
 
 from utils.database.mongo_control import MongoDB
 from test_case.aliex_spot.account_utils import *

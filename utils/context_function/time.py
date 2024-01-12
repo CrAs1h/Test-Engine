@@ -78,7 +78,7 @@ class TimeUtils:
         计算时间工具类
         :param _time: 需要计算的时间   或   (不传)当前时间
         :param time_format: 时间格式，精确到哪个点，s/m/h/D/M/Y
-        :param time_type: 时间类型，决定返回的时间格式 str，datatime，默认字符串
+        :param time_type: 时间类型，决定返回的时间格式 str，datetime，默认字符串
         :param weeks:
         :param days:
         :param hours:

@@ -164,7 +164,7 @@ def round_(number: (Decimal, float), _round: int, _type: int = 1):
 
 
 if __name__ == '__main__':
-    print(round_(Decimal('-12.345678'), 3, 3))
+    print(round_(Decimal('0.345678'), 3, 3))
     from model.superex_trade import SuperexTrade
 
     currency = SuperexTrade.currency_chain(currency='matic', protocol='POLYGON')[0]

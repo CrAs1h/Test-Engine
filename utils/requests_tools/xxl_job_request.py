@@ -13,7 +13,6 @@ class XXLJobRequest:
 
     def __init__(self):
         self._base_url = "http://192.168.10.212:51024"
-
         self._trigger_url = "/jobinfo/trigger"
         self._list_url = "/jobinfo/pageList"
         self._headers = dict()

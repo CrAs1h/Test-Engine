@@ -3,8 +3,7 @@
 # Author:   Otter.Lin
 # Describe:
 from decimal import Decimal
-
-from requests import get
+from bson import Decimal128,datetime_ms
 
 from model.superex_trade import SuperexTrade
 from model.superex_otc import SuperexOtc
@@ -16,6 +15,7 @@ from utils.logging.log_decorator import INFO
 from utils.context_function.calculate import Calculate
 from utils.database.redis import RedisUtils
 from utils.context_function.time import TimeUtils
+from utils.database.mongo_control import MongoDB
 
 c = Calculate()
 r = RedisUtils()
@@ -750,4 +750,25 @@ def get_coin_account(user_id) -> dict:
     return all_coin
 
 
-print(get_wallet_account(20220113))
+def add_day(user_id):
+    from bson import datetime_ms
+
+    mongo_db = MongoDB('superex', 'assets_statistics_day_new')
+    for x in range(-35, 0):
+        print(x)
+        now = TimeUtils().calculate_time(time_format='D',time_type='datetime',days=x)
+
+        _now = TimeUtils().calculate_time(now,time_type='datetime', hours=-8)
+        print(type(now))
+
+        from random import uniform
+        data = {
+            '_id': str(now) + ".000_" + str(user_id),
+            'user_id': Decimal128(str(user_id)),
+            'total_usdt': str(round(uniform(0,20000),6)),
+            'total_btc': str(round(uniform(0,20000),6)),
+            'create_time': _now
+        }
+        print(data)
+        mongo_db.insert_one(data)
+add_day(20221021)
