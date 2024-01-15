@@ -38,7 +38,8 @@ class Calculate:
             result = SuperexBigData.currency_new_price(
                 symbol=f"{currency}_usdt",
                 price_type=price_type,
-                order_by='update_time desc'
+                order_by='update_time desc',
+                _is_print=False
             )
             if len(result) == 0:
                 price = Decimal('0')
@@ -80,14 +81,16 @@ class Calculate:
                 price = SuperexBigData.currency_new_price(
                     symbol="btc_usdt",
                     price_type=price_type,
-                    order_by='update_time desc'
+                    order_by='update_time desc',
+                    _is_print=False
                 )[0]['new_price']
                 return amount / price
             else:
                 result = SuperexBigData.currency_new_price(
                     symbol=f"{currency}_usdt",
                     price_type=price_type,
-                    order_by='update_time desc'
+                    order_by='update_time desc',
+                    _is_print=False
                 )
                 if len(result) == 0:
                     change_price = Decimal('0')
@@ -97,7 +100,8 @@ class Calculate:
                 price = SuperexBigData.currency_new_price(
                     symbol="btc_usdt",
                     price_type=price_type,
-                    order_by='update_time desc'
+                    order_by='update_time desc',
+                    _is_print=False
                 )[0]['new_price']
                 return change_amount / price
 
@@ -142,6 +146,10 @@ def round_(number: (Decimal, float), _round: int, _type: int = 1):
         raise ValueError('round 应该大于0')
 
     if isinstance(number, Decimal) or isinstance(number, float):
+        # 判断是否是科学计数法的数据
+        if 'E' in str(number) or 'e' in str(number):
+            # 转换为小数的形式
+            number = float('{:f}'.format(number))
         if _type == 1:
             return Decimal(_format.format(number))
         elif _type == 2:
@@ -164,9 +172,4 @@ def round_(number: (Decimal, float), _round: int, _type: int = 1):
 
 
 if __name__ == '__main__':
-    print(round_(Decimal('0.345678'), 3, 3))
-    from model.superex_trade import SuperexTrade
-
-    currency = SuperexTrade.currency_chain(currency='matic', protocol='POLYGON')[0]
-
-    Calculate.fee(Decimal('0.02'), currency)
+    print(round_(Decimal('36.08686556060643000000'), 6,3))

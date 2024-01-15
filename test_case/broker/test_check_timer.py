@@ -20,12 +20,12 @@ class TestCheckTimer:
     范围昨日 7 点到今日7点
     根据用户ID 和 交易对进行分组
     """
-    # TODO 间隔时间秒(包含 <)
-    _time = 5
+    # TODO 间隔时间秒( <)
+    _time = 6
 
     # TODO 不写等于全部
-    start_time = '2020-01-01 00:00:00'
-    end_time = '2099-01-01 00:00:00'
+    start_time = '2024-01-14 07:00:00'
+    end_time = '2024-01-15 07:00:00'
 
     normal_user_list = []
     broker_user_list = []
@@ -116,6 +116,7 @@ class TestCheckTimer:
         result = get(url='http://10.96.62.214/v3/private/normal_rebate-limit')
         print(result.elapsed)
         print(result.json())
+        print(len(result.json()))
         sleep(10)
         """
         最后做断言
@@ -215,8 +216,8 @@ class TestCheckTimer:
         print(len(process_list))
         # TODO 请求接口
         result = get(url='http://10.96.62.214/v3/private/rebate-limit')
-        print(result.json())
-        print(len(result.json()['data']))
+        # print(result.text)
+        # print(len(result.json()['data']))
         sleep(10)
 
         for item in self.broker_user_list:

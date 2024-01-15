@@ -6,7 +6,7 @@
 
 - Python < 3.10.x  `过高可能要更新依赖导致代码不兼容`
 - Jdk 1.7 - 1.9
-- Allure 最新版本
+- Allure 2.9.45
 
 ## 项目安装教程
 
@@ -22,7 +22,7 @@
 2. Windows安装虚拟环境  `pip install virtualenvwrapper-win`
 3. 创建虚拟环境  `mkvirtualenv test_engine`
 4. Pycharm配置应用虚拟环境  `c:\user\[User]\Envs\test_engine\Script\python.exe`
-5. 重启Pycharm 或 在Pycharm Termaina 中  `workon test_engine`  进入虚拟环境
+5. 重启Pycharm 或 在Pycharm Terminal 中  `workon test_engine`  进入虚拟环境
 6. 服务器使用 `source` 进入虚拟环境
 7. 安装项目依赖包  `pip install -r requirements.txt`
 

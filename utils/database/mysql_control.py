@@ -68,7 +68,7 @@ class MysqlDB:
             else:
                 raise ValueTypeError('请前往mysql_control 配置账号密码')
 
-        def query(self, _sql: Text, state="all", is_print=True):
+        def query(self, _sql: Text, state="all", is_print: bool = True):
             """
             查询
             :param _sql:
@@ -240,6 +240,7 @@ class SqlTools:
             # 条数
             limit = 0
             assert_flag = False
+            is_print = True
             for key, value in kwargs.items():
                 if key == 'order_by':
                     order_by = f' order by {value}'
@@ -257,6 +258,8 @@ class SqlTools:
                     limit = value
                 elif key == '_assert':
                     assert_flag = True
+                elif key == '_is_print':
+                    is_print = value
                 else:
                     condition += f" and {key}='{value}'"
             _sql = func(*args, **kwargs)
@@ -276,7 +279,7 @@ class SqlTools:
             else:
                 my_db = MysqlDB()
 
-            result = my_db.query(_sql)
+            result = my_db.query(_sql, is_print=is_print)
             if assert_flag:
                 assert len(result) == 1
 

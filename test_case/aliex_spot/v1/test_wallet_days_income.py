@@ -6,9 +6,7 @@ from decimal import DivisionByZero
 from datetime import datetime
 
 import allure
-import pytest
 
-from utils.database.mongo_control import MongoDB
 from test_case.aliex_spot.account_utils import *
 from utils.context_function.time import TimeUtils
 

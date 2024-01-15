@@ -2,26 +2,23 @@
 # Time:     2023/11/30 17:02
 # Author:   Otter.Lin
 # Describe:
-from demjson import encode
 import allure
-from requests import get
-
-from utils.database.mongo_control import MongoDB
 from test_case.aliex_spot.account_utils import *
 from utils.context_function.time import *
 from utils.context_function.calculate import round_
 
 
 @allure.epic("现货")
-@allure.feature("7天30天资产趋势")
+@allure.feature("今日资产10分钟趋势")
 @allure.severity("normal")
 class TestTodayTenMinAsset:
     base_url = 'http://192.168.10.223:51102'
-    mongo_db = MongoDB('superex', 'assets_statistics_day_new')
+    mongo_db = MongoDB('superex', 'assets_statistics_ten_new')
     user_id = 20221021
 
+    # user_id = 20220113
     @allure.story("断言数据准确性")
-    def test_backups(self):
+    def test_spot_backups(self):
         # 现货
         spot_usdt_amount, spot_btc_amount = get_spot_amount(self.user_id)
         # 合约
@@ -65,16 +62,10 @@ class TestTodayTenMinAsset:
             'userId': str(self.user_id),
             'language': 'zh-TC'
         }
-        result = get(url=self.base_url + '/v3/user/assets/trend/chart/new?type=7&page=1', headers=headers).json()
-        INFO.logger.warning('七日数据：' + encode(result))
-        INFO.logger.warning(f"记录条数：【{len(result['data'])}】")
-        for item in result['data']:
-            _time = TimeUtils.time_conversion(item['windowStart'])
-            INFO.logger.info(f"时间：{_time}，  USDT金额：{item['usdtPrice']}，  BTC金额：{item['btcAmount']}")
-
-        result = get(url=self.base_url + '/v3/user/assets/trend/chart/new?type=30&page=1', headers=headers).json()
-        INFO.logger.warning('三十日数据：' + encode(result))
-        INFO.logger.warning(f"记录条数：【{len(result['data'])}】")
+        result = get(url='http://192.168.10.223:51102/v3/user/assets/trend/chart?type=1&page=1', headers=headers).json()
+        from demjson import encode
+        print(encode(result))
+        INFO.logger.warning(len(result['data']))
         for item in result['data']:
             _time = TimeUtils.time_conversion(item['windowStart'])
             INFO.logger.info(f"时间：{_time}，  USDT金额：{item['usdtPrice']}，  BTC金额：{item['btcAmount']}")

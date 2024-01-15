@@ -3,7 +3,7 @@
 # Author:   Otter.Lin
 # Describe:
 from decimal import Decimal
-from bson import Decimal128,datetime_ms
+from bson import Decimal128
 
 from model.superex_trade import SuperexTrade
 from model.superex_otc import SuperexOtc
@@ -118,7 +118,8 @@ def get_swap_position_amount(user_id):
         new_price = SuperexBigData.currency_new_price(
             symbol=f"{symbol}",
             price_type='1',
-            order_by='update_time desc'
+            order_by='update_time desc',
+            _is_print=False
         )[0]['new_price']
 
         cost_open = item['cost_open']
@@ -135,12 +136,10 @@ def get_swap_position_amount(user_id):
     return usdt_amount, btc_amount
 
 
-get_swap_position_amount(20221021)
-
-
-def get_swap_position_amount_db(user_id):
+def get_swap_position_amount_list(user_id):
     """
-    获取盈亏 - 数据库版本
+    获取盈亏
+    仓位名称，张数，盈亏USDT，盈亏BTC
     :param user_id:
     :return:
     """
@@ -150,10 +149,12 @@ def get_swap_position_amount_db(user_id):
     for item in data:
         # 获取当前最新价
         symbol = item['symbol']
+        currency = str(symbol).split('_')[0]
         new_price = SuperexBigData.currency_new_price(
             symbol=f"{symbol}",
             price_type='1',
-            order_by='update_time desc'
+            order_by='update_time desc',
+            _is_print=False
         )[0]['new_price']
 
         cost_open = item['cost_open']
@@ -163,15 +164,15 @@ def get_swap_position_amount_db(user_id):
             usdt_er = (cost_open - new_price) / cost_open * Decimal(str(item['volume'])) * item['contract_size']
         else:
             raise ValueError('方向错误')
-        if not coin_list.__contains__('usdt'):
-            coin_list['usdt'] = dict()
-            coin_list['usdt']['amount'] = Decimal('0.0')
-            coin_list['usdt']['usdt'] = Decimal('0.0')
-            coin_list['usdt']['btc'] = Decimal('0.0')
+        if not coin_list.__contains__(currency):
+            coin_list[currency] = dict()
+            coin_list[currency]['amount'] = Decimal('0.0')
+            coin_list[currency]['usdt'] = Decimal('0.0')
+            coin_list[currency]['btc'] = Decimal('0.0')
 
-        coin_list['usdt']['amount'] = coin_list['usdt']['amount'] + usdt_er
-        coin_list['usdt']['usdt'] = coin_list['usdt']['usdt'] + usdt_er
-        coin_list['usdt']['btc'] = coin_list['usdt']['btc'] + c.change_btc_big_data(usdt_er, 'usdt')
+        coin_list[currency]['amount'] = coin_list[currency]['amount'] + item['volume']
+        coin_list[currency]['usdt'] = coin_list[currency]['usdt'] + usdt_er
+        coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_big_data(usdt_er, 'usdt')
 
     return coin_list
 
@@ -287,7 +288,7 @@ def get_finance_deposit_amount(user_id, is_account=True):
             coin_list[currency]['usdt'] = Decimal('0.0')
             coin_list[currency]['btc'] = Decimal('0.0')
 
-        coin_list[currency]['amount'] = amount
+        coin_list[currency]['amount'] = coin_list[currency]['amount'] + amount
         coin_list[currency]['usdt'] = coin_list[currency]['usdt'] + c.change_usdt_big_data(amount, currency)
         coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_big_data(amount, currency)
 
@@ -751,24 +752,20 @@ def get_coin_account(user_id) -> dict:
 
 
 def add_day(user_id):
-    from bson import datetime_ms
-
     mongo_db = MongoDB('superex', 'assets_statistics_day_new')
     for x in range(-35, 0):
         print(x)
-        now = TimeUtils().calculate_time(time_format='D',time_type='datetime',days=x)
-
-        _now = TimeUtils().calculate_time(now,time_type='datetime', hours=-8)
+        now = TimeUtils().calculate_time(time_format='D', time_type='datetime', days=x)
+        _now = TimeUtils().calculate_time(now, time_type='datetime', hours=-8)
         print(type(now))
 
         from random import uniform
         data = {
             '_id': str(now) + ".000_" + str(user_id),
             'user_id': Decimal128(str(user_id)),
-            'total_usdt': str(round(uniform(0,20000),6)),
-            'total_btc': str(round(uniform(0,20000),6)),
+            'total_usdt': str(round(uniform(0, 20000), 6)),
+            'total_btc': str(round(uniform(0, 20000), 6)),
             'create_time': _now
         }
         print(data)
         mongo_db.insert_one(data)
-add_day(20221021)

@@ -2,13 +2,11 @@
 # Time:     2023/12/18 10:02
 # Author:   Otter.Lin
 # Describe:
-from datetime import timedelta, datetime
 from time import sleep
 
 import allure
 from decimal import DivisionByZero
 
-from utils.database.mongo_control import MongoDB
 from test_case.aliex_spot.account_utils import *
 from model.superex_big_data import SuperexBigData
 from utils.database.redshift import RedShift

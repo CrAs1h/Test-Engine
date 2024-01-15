@@ -6,7 +6,6 @@ from decimal import DivisionByZero, InvalidOperation
 
 import allure
 
-from utils.context_function.time import TimeUtils
 from test_case.aliex_spot.account_utils import *
 from utils.database.redshift import RedShift
 from utils.context_function.calculate import round_
