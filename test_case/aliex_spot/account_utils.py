@@ -396,14 +396,16 @@ def get_charge_amount(user_id, update_time='', is_account=True, is_yesterday=Fal
             user_id=user_id,
             type='in (1,11)',
             status='in (2)',
-            update_time=f"between '{yesterday_time}' and '{today_time}'"
+            update_time=f"between '{yesterday_time}' and '{today_time}'",
+            _is_print=False
         )
     elif update_time:
         data = SuperexTrade.user_currency_order(
             user_id=user_id,
             type='in (1,11)',
             status='in (2)',
-            update_time=f">='{update_time}'"
+            update_time=f">='{update_time}'",
+            _is_print=False
         )
     else:
         data = SuperexTrade.user_currency_order(user_id=user_id, type='in (1,11)', status='in (2)')
@@ -423,7 +425,6 @@ def get_charge_amount(user_id, update_time='', is_account=True, is_yesterday=Fal
         coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_big_data(amount, currency)
 
     if is_account:
-        INFO.logger.warning(f'充值 USDT总额：{amount}')
         return amount
     else:
         return coin_list
@@ -447,13 +448,15 @@ def get_withdraw_amount(user_id, update_time="", is_account=True, is_yesterday=F
             user_id=user_id,
             type='in (2,12)',
             status='in (2)',
-            update_time=f"between '{yesterday_time}' and '{today_time}'"
+            update_time=f"between '{yesterday_time}' and '{today_time}'",
+            _is_print=False
         )
     elif update_time:
         data = SuperexTrade.user_currency_order(user_id=user_id, type='in (2,12)', status='in (2)',
                                                 update_time=f">='{update_time}'")
     else:
-        data = SuperexTrade.user_currency_order(user_id=user_id, type='in (2,12)', status='in (2)')
+        data = SuperexTrade.user_currency_order(user_id=user_id, type='in (2,12)', status='in (2)',
+            _is_print=False)
     for item in data:
         currency = item['currency']
         amount += item['amount'] * item['new_price']
@@ -468,13 +471,12 @@ def get_withdraw_amount(user_id, update_time="", is_account=True, is_yesterday=F
         coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_big_data(amount, currency)
 
     if is_account:
-        INFO.logger.warning(f'提现 USDT总额：{amount}')
         return amount
     else:
         return coin_list
 
 
-def get_transfer_in_amount(user_id, update_time, transfer_type='all', is_account=True, is_yesterday=False):
+def get_transfer_in_amount(user_id, update_time='', transfer_type='all', is_account=True, is_yesterday=False):
     """
     获取转入订单
     :param user_id:
@@ -501,14 +503,16 @@ def get_transfer_in_amount(user_id, update_time, transfer_type='all', is_account
             user_id=user_id,
             status=2,
             update_time=f"between '{yesterday_time}' and '{today_time}'",
-            type=f'in {temp_type}'
+            type=f'in {temp_type}',
+            _is_print=False
         )
     else:
         data = SuperexTrade.transfer_order(
             user_id=user_id,
             status=2,
             update_time=f">= '{update_time}'",
-            type=f'in {temp_type}'
+            type=f'in {temp_type}',
+            _is_print=False
         )
     for item in data:
         currency = item['currency']
@@ -524,13 +528,12 @@ def get_transfer_in_amount(user_id, update_time, transfer_type='all', is_account
         coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_big_data(amount, currency)
 
     if is_account:
-        INFO.logger.warning(f'转入 USDT总额：{amount}')
         return amount
     else:
         return coin_list
 
 
-def get_transfer_out_amount(user_id, update_time, transfer_type='all', is_account=True, is_yesterday=False):
+def get_transfer_out_amount(user_id, update_time='', transfer_type='all', is_account=True, is_yesterday=False):
     """
     获取转出订单
     :param user_id:
@@ -557,14 +560,16 @@ def get_transfer_out_amount(user_id, update_time, transfer_type='all', is_accoun
             user_id=user_id,
             status=2,
             update_time=f"between '{yesterday_time}' and '{today_time}'",
-            type=f'in {temp_type}'
+            type=f'in {temp_type}',
+            _is_print=False
         )
     else:
         data = SuperexTrade.transfer_order(
             user_id=user_id,
             status=2,
             update_time=f">= '{update_time}'",
-            type=f'in {temp_type}'
+            type=f'in {temp_type}',
+            _is_print=False
         )
     for item in data:
         currency = item['currency']
@@ -580,7 +585,6 @@ def get_transfer_out_amount(user_id, update_time, transfer_type='all', is_accoun
         coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_big_data(amount, currency)
 
     if is_account:
-        INFO.logger.warning(f'转入 USDT总额：{amount}')
         return amount
     else:
         return coin_list

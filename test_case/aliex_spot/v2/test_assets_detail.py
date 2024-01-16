@@ -2,8 +2,6 @@
 # Time:     2024/1/15 17:02
 # Author:   Otter.Lin
 # Describe:
-from decimal import Decimal
-
 import allure
 
 from test_case.aliex_spot.account_utils import *
@@ -26,7 +24,6 @@ class TestAssetsDetailV2:
         hours=-8
     )
     r = MongoDB('superex', 'user_assets_detail')
-    url = 'http://192.168.10.211:8081/executor?projectId=5&project=offline_data_warehouse&ajax=executeFlow&flow=offline_data_warehouse&disabled=%5B%5D&failureEmailsOverride=false&successEmailsOverride=false&failureAction=finishCurrent&failureEmails=&successEmails=&notifyFailureFirst=false&notifyFailureLast=false&concurrentOption=skip'
 
     @allure.story('现货')
     def test_assets_detail_spot(self):
@@ -37,7 +34,7 @@ class TestAssetsDetailV2:
                 {'user_id': self.user_id, 'currency': key, 'create_time': self.today_utc, 'type': 1}
             )
             INFO.logger.warning(f'【1】当前断言币种:{key}')
-            if value['usdt']==0:
+            if value['usdt'] == 0:
                 continue
             self.assert_data(value, mongo)
 
@@ -102,7 +99,7 @@ class TestAssetsDetailV2:
             )
 
             INFO.logger.warning(f'【7】当前断言币种:{key}')
-            if value['usdt']==0:
+            if value['usdt'] == 0:
                 continue
             self.assert_data(value, mongo)
 
@@ -115,7 +112,7 @@ class TestAssetsDetailV2:
                 {'user_id': self.user_id, 'currency': key, 'create_time': self.today_utc, 'type': 8}
             )
             INFO.logger.warning(f'【8】当前断言币种:{key}')
-            if value['usdt']==0:
+            if value['usdt'] == 0:
                 continue
             self.assert_data(value, mongo)
 

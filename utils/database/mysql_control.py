@@ -8,6 +8,7 @@ from warnings import filterwarnings
 from typing import List, Union, Text, Dict
 
 import pymysql
+from pymysql.err import ProgrammingError, OperationalError
 
 from utils import config
 from utils.logging.log_control import ERROR
@@ -239,7 +240,9 @@ class SqlTools:
             order_by = ''
             # 条数
             limit = 0
+            # 是否需要直接执行断言
             assert_flag = False
+            # 是否需要输出日志
             is_print = True
             for key, value in kwargs.items():
                 if key == 'order_by':
@@ -279,7 +282,10 @@ class SqlTools:
             else:
                 my_db = MysqlDB()
 
-            result = my_db.query(_sql, is_print=is_print)
+            try:
+                result = my_db.query(_sql, is_print=is_print)
+            except (ProgrammingError, OperationalError):
+                raise ValueError(_sql)
             if assert_flag:
                 assert len(result) == 1
 

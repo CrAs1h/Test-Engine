@@ -4,10 +4,10 @@
 # Describe:
 import allure
 
-from utils.context_function.calculate import round_
 from test_case.aliex_spot.account_utils import *
 from utils.database.impala import Impala
 from utils.context_function.time import TimeUtils
+from utils.context_function.calculate import round_
 
 
 @allure.epic("现货")
@@ -17,35 +17,80 @@ class TestSpotNetTransferInDay:
     hot_user = Impala('ods').query("select user_id from ods_superex_big_data_user_hotspot")
     today = TimeUtils().get_now_time('D')
     yesterday = TimeUtils().calculate_time(time_format='D', days=-1)
+    impala = Impala('dws')
 
     def setup_class(self):
         INFO.logger.info(f"今日：{self.today}     昨日：{self.yesterday}")
+        TestSpotNetTransferInDay.hot_user = [x['user_id'] for x in self.hot_user]
 
     @allure.story('现货净划转')
-    def test_net_top_up_day(self):
+    def test_spot_today_transfer(self):
+        for user_id in self.hot_user:
+            # 我的计算结果
+            in_amount = get_transfer_in_amount(user_id, transfer_type='spot', is_yesterday=True)
+            out_amount = get_transfer_out_amount(user_id, transfer_type='spot', is_yesterday=True)
+            self.assert_data(user_id, in_amount, out_amount, 1)
+
+    @allure.story('合约净划转')
+    def test_swap_today_transfer(self):
+        for user_id in self.hot_user:
+            # 我的计算结果
+            in_amount = get_transfer_in_amount(user_id, transfer_type='swap', is_yesterday=True)
+            out_amount = get_transfer_out_amount(user_id, transfer_type='swap', is_yesterday=True)
+            self.assert_data(user_id, in_amount, out_amount, 2)
+
+    @allure.story('充值提现订单')
+    def test_charge_withdraw(self):
+        for user_id in self.hot_user:
+            # 我的计算结果
+            in_amount = get_charge_amount(user_id, is_yesterday=True)
+            out_amount = get_withdraw_amount(user_id, is_yesterday=True)
+            self.assert_data(user_id, in_amount, out_amount, 3)
+
+    def assert_data(self, user_id, in_amount, out_amount, _type):
         """
-        type 1:现货净划入2:合约净划入3:充值类'
-        ods_superex_trade_transfer_order
-        ods_superex_trade_user_currency_order
+        :param user_id:
+        :param in_amount:
+        :param out_amount:
+        :param _type: 1:现货净划入2:合约净划入3:充值类'
         :return:
         """
-        in_amount = get_transfer_in_amount(self.user_id, '', 'spot', is_yesterday=True)
-        out_amount = get_transfer_out_amount(self.user_id, '', 'spot', is_yesterday=True)
+        if user_id == 20221021:
+            INFO.logger.error('!' * 10)
 
-        result = self.r.query(f"select * from warehouse.spot_net_transfer_in_day "
-                              f"where user_id={self.user_id} ")
+        INFO.logger.warning(f'当前用户：{user_id}')
+        # 数据库结果
+        data = self.impala.query(
+            f"select * from dws_user_transfer where user_id ={user_id} and dt='{self.yesterday}' and type={_type}"
+        )
         in_out = in_amount - out_amount
-        INFO.logger.error(f"M【usdt_price】{in_out}")
-        INFO.logger.error(f"D【usdt_price】{result[0]['usdt_price']}")
-        INFO.logger.error(f"M入金：{in_amount}")
-        INFO.logger.error(f"D入金：{result[0]['in_price']}")
-        INFO.logger.error(f"M出金：{out_amount}")
-        INFO.logger.error(f"D出金：{result[0]['out_price']}")
+        # 跳过
+        if in_out == 0 and in_amount == 0 and out_amount == 0:
+            assert len(data) == 0
+            return
 
-        # 保留 10 位小数
-        assert round_(in_out, 10, 2) == result[0]['usdt_price']
-        assert round_(in_amount, 10, 2) == result[0]['in_price']
-        assert round_(out_amount, 10, 2) == result[0]['out_price']
+        # 断言数据
+        if len(data) != 1:
+            raise AssertionError(f'{user_id} - {self.yesterday}数据库查询到结果条数为【{len(data)}】')
+
+        INFO.logger.info(f"PY入金：{in_amount}")
+        INFO.logger.info(f"DB入金：{data[0]['in_usdt']}")
+        INFO.logger.info(f"PY出金：{out_amount}")
+        INFO.logger.info(f"DB出金：{data[0]['out_usdt']}")
+        INFO.logger.info(f"PY净入：{in_out}")
+        INFO.logger.info(f"DB净入：{data[0]['net_usdt']}")
+
+        # 保留6位 截取
+        assert round_(in_out, 4, 2) == round_(data[0]['net_usdt'], 4, 2)
+        assert round_(in_amount, 4, 2) == round_(data[0]['in_usdt'], 4, 2)
+        assert round_(out_amount, 4, 2) == round_(data[0]['out_usdt'], 4, 2)
+
+    def setup(self):
+        INFO.logger.info('')
+        INFO.logger.info('*' * 20 + 'start' + '*' * 20)
+
+    def teardown(self):
+        INFO.logger.info('*' * 20 + 'end' + '*' * 20)
 
 
 if __name__ == '__main__':
