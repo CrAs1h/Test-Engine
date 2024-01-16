@@ -4,11 +4,11 @@ from utils.logging.log_decorator import INFO, ERROR
 
 
 class Impala:
-    def __init__(self):
+    def __init__(self, database: str = 'dws'):
         self._conn = connect(
             host='test-app-01',
             port=21050,
-            database="dws",
+            database=database,
             auth_mechanism='NOSASL'
         )
         self._cur = self._conn.cursor()

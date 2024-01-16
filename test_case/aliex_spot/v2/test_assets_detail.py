@@ -4,7 +4,6 @@
 # Describe:
 from decimal import Decimal
 
-from requests import get
 import allure
 
 from test_case.aliex_spot.account_utils import *

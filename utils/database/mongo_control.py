@@ -50,6 +50,9 @@ class MongoDB:
         data = [temp for temp in self._collection.find(condition)]
         return data
 
+    def aggregate(self,condition:list):
+        data = [temp for temp in self._collection.aggregate(condition)]
+        return data
     def find_and_sort(self, find_condition: dict, sort_condition: [tuple, list]) -> list:
         """
         查询后再排序
