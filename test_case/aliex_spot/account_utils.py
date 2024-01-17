@@ -2,8 +2,9 @@
 # Time:     2023/12/1 18:06
 # Author:   Otter.Lin
 # Describe:
+from random import uniform
 from decimal import Decimal
-from bson import Decimal128
+from bson import Decimal128,Int64
 
 from model.superex_trade import SuperexTrade
 from model.superex_otc import SuperexOtc
@@ -16,7 +17,7 @@ from utils.context_function.calculate import Calculate
 from utils.database.redis import RedisUtils
 from utils.context_function.time import TimeUtils
 from utils.database.mongo_control import MongoDB
-
+from utils.database.impala import Impala
 c = Calculate()
 r = RedisUtils()
 
@@ -773,3 +774,30 @@ def add_day(user_id):
         }
         print(data)
         mongo_db.insert_one(data)
+
+
+def add_spot_seven_day(user_id):
+    mongo_db = MongoDB('superex', 'user_assets_statistics_spot_day')
+    imp = Impala('ads')
+    for x in range(-35, 1):
+        now = TimeUtils().calculate_time(time_format='D', time_type='datetime', days=x)
+        _now = TimeUtils().calculate_time(now, time_type='datetime', hours=-8)
+
+        _id = str(now) + ".000_" + str(user_id)
+        usdt =str(round(uniform(0, 20000), 6))
+        data = {
+            '_id': _id,
+            'user_id': Int64(user_id),
+            'total_usdt': usdt,
+            'create_time': _now
+        }
+        print(data)
+        mongo_db.insert_one(data)
+
+        ads_now = TimeUtils().calculate_time(time_format='D', time_type='str', days=x) + ' 00:00:00'
+        ads_time = TimeUtils().calculate_time(now, time_format='D',time_type='str', days=-1)
+
+        sql = f"INSERT INTO ads_user_assets_statistics_spot_day PARTITION(dt='{ads_time}') VALUES('{_id}',{user_id},{usdt},'{ads_now}')"
+        print(sql)
+        imp.execute(sql)
+        print()
