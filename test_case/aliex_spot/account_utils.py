@@ -4,7 +4,7 @@
 # Describe:
 from random import uniform
 from decimal import Decimal
-from bson import Decimal128,Int64
+from bson import Decimal128, Int64
 
 from model.superex_trade import SuperexTrade
 from model.superex_otc import SuperexOtc
@@ -18,15 +18,17 @@ from utils.database.redis import RedisUtils
 from utils.context_function.time import TimeUtils
 from utils.database.mongo_control import MongoDB
 from utils.database.impala import Impala
+
 c = Calculate()
 r = RedisUtils()
 
 
-def get_spot_amount(user_id, is_account=True):
+def get_spot_amount(user_id, is_account=True, price='mysql'):
     """
     获取现货的资产总值
     :param user_id:
     :param is_account:
+    :param price: redis,mysql
     :return:
     """
     # 获取现货当前资产
@@ -42,8 +44,11 @@ def get_spot_amount(user_id, is_account=True):
         frozen = account['frozen']
         total = available + frozen
 
-        # USDT 价格
-        spot_usdt_amount += c.change_usdt_big_data(total, currency)
+        if price == 'mysql':
+            # USDT 价格
+            spot_usdt_amount += c.change_usdt_big_data(total, currency)
+        else:
+            spot_usdt_amount += c.change_usdt_amount(total, currency)
         # BTC 价格
         spot_btc_amount += c.change_btc_big_data(total, currency)
 
@@ -65,7 +70,7 @@ def get_spot_amount(user_id, is_account=True):
         return coin_list
 
 
-def get_swap_amount(user_id, is_account=True):
+def get_swap_amount(user_id, is_account=True,price='mysql'):
     """
     获取合约的资产总值
     :param user_id:
@@ -81,8 +86,12 @@ def get_swap_amount(user_id, is_account=True):
     for account in account_list:
         currency = str(account['currency'])
         available = account['available']
-        # USDT 价格
-        usdt_amount += Calculate().change_usdt_big_data(available, currency)
+
+        if price == 'mysql':
+            # USDT 价格
+            usdt_amount += c.change_usdt_big_data(available, currency)
+        else:
+            usdt_amount += c.change_usdt_amount(available, currency)
         # BTC 价格
         btc_amount += Calculate().change_btc_big_data(available, currency)
         if not coin_list.__contains__(str(currency)):
@@ -178,7 +187,7 @@ def get_swap_position_amount_list(user_id):
     return coin_list
 
 
-def get_p2p_amount(user_id, is_account=True):
+def get_p2p_amount(user_id, is_account=True,price='mysql'):
     """
     获取P2P资产
     :param user_id:
@@ -199,8 +208,11 @@ def get_p2p_amount(user_id, is_account=True):
         frozen = account['frozen']
         total = available + cash_deposit + frozen
 
-        # USDT 价格
-        usdt_amount += Calculate().change_usdt_big_data(total, currency)
+        if price == 'mysql':
+            # USDT 价格
+            usdt_amount += c.change_usdt_big_data(total, currency)
+        else:
+            usdt_amount += c.change_usdt_amount(total, currency)
         # BTC 价格
         btc_amount += Calculate().change_btc_big_data(total, currency)
 
@@ -239,8 +251,7 @@ def get_finance_amount(user_id, is_account=True):
         currency = str(account['currency'])
         balance = account['balance']
 
-        # USDT 价格
-        usdt_amount += Calculate().change_usdt_big_data(balance, currency)
+        usdt_amount += c.change_btc_big_data(balance, currency)
         # BTC 价格
         btc_amount += Calculate().change_btc_big_data(balance, currency)
 
@@ -301,7 +312,7 @@ def get_finance_deposit_amount(user_id, is_account=True):
         return coin_list
 
 
-def get_et_rewards_amount(user_id, is_account=True):
+def get_et_rewards_amount(user_id, is_account=True,price='mysql'):
     """
     :param user_id:
     :param is_account:
@@ -318,8 +329,11 @@ def get_et_rewards_amount(user_id, is_account=True):
         total_freeze = account['total_freeze']
         unfreeze = account['unfreeze']
         total = total_freeze - unfreeze
-        # USDT 价格
-        usdt_amount += Calculate().change_usdt_big_data(total, currency)
+        if price == 'mysql':
+            # USDT 价格
+            usdt_amount += c.change_usdt_big_data(total, currency)
+        else:
+            usdt_amount += c.change_usdt_amount(total, currency)
         # BTC 价格
         btc_amount += Calculate().change_btc_big_data(total, currency)
         if not coin_list.__contains__(str(currency)):
@@ -340,7 +354,7 @@ def get_et_rewards_amount(user_id, is_account=True):
         return coin_list
 
 
-def get_scs_amount(user_id, is_account=True):
+def get_scs_amount(user_id, is_account=True,price='mysql'):
     """
     :param user_id:
     :param is_account:
@@ -357,8 +371,11 @@ def get_scs_amount(user_id, is_account=True):
         total_freeze = account['total_freeze']
         unfreeze = account['unfreeze']
         total = total_freeze - unfreeze
-        # USDT 价格
-        usdt_amount += Calculate().change_usdt_big_data(total, currency)
+        if price == 'mysql':
+            # USDT 价格
+            usdt_amount += c.change_usdt_big_data(total, currency)
+        else:
+            usdt_amount += c.change_usdt_amount(total, currency)
         # BTC 价格
         btc_amount += Calculate().change_btc_big_data(total, currency)
         if not coin_list.__contains__(str(currency)):
@@ -457,7 +474,7 @@ def get_withdraw_amount(user_id, update_time="", is_account=True, is_yesterday=F
                                                 update_time=f">='{update_time}'")
     else:
         data = SuperexTrade.user_currency_order(user_id=user_id, type='in (2,12)', status='in (2)',
-            _is_print=False)
+                                                _is_print=False)
     for item in data:
         currency = item['currency']
         amount += item['amount'] * item['new_price']
@@ -593,11 +610,11 @@ def get_transfer_out_amount(user_id, update_time='', transfer_type='all', is_acc
 
 def get_current_spot_account(user_id):
     # 现货
-    spot_usdt_amount, spot_btc_amount = get_spot_amount(user_id)
+    spot_usdt_amount, spot_btc_amount = get_spot_amount(user_id,price='redis')
     # ET奖励资产 涵活动赠送的SCS
-    et_rewards_usdt_amount, et_rewards_btc_amount = get_et_rewards_amount(user_id)
+    et_rewards_usdt_amount, et_rewards_btc_amount = get_et_rewards_amount(user_id,price='redis')
     # Scs奖励资产
-    scs_usdt_amount, scs_btc_amount = get_scs_amount(user_id)
+    scs_usdt_amount, scs_btc_amount = get_scs_amount(user_id,price='redis')
     usdt_total = (spot_usdt_amount + et_rewards_usdt_amount + scs_usdt_amount)
     btc_total = (spot_btc_amount + + et_rewards_btc_amount + scs_btc_amount)
     return usdt_total, btc_total
@@ -605,21 +622,21 @@ def get_current_spot_account(user_id):
 
 def get_wallet_account(user_id):
     # 现货
-    spot_usdt_amount, spot_btc_amount = get_spot_amount(user_id)
+    spot_usdt_amount, spot_btc_amount = get_spot_amount(user_id,price='redis')
     # 合约
-    swap_usdt_amount, swap_btc_amount = get_swap_amount(user_id)
+    swap_usdt_amount, swap_btc_amount = get_swap_amount(user_id,price='redis')
     # 合约未实现盈亏
     swap_earnings_usdt_amount, swap_earnings_btc_amount = get_swap_position_amount(user_id)
     # P2P资产
-    p2p_usdt_amount, p2p_btc_amount = get_p2p_amount(user_id)
+    p2p_usdt_amount, p2p_btc_amount = get_p2p_amount(user_id,price='redis')
     # 理财-利息资产
     finance_interest_usdt_amount, finance_interest_btc_amount = get_finance_amount(user_id)
     # 理财-持仓资产
     finance_deposit_usdt_amount, finance_deposit_btc_amount = get_finance_deposit_amount(user_id)
     # ET奖励资产 涵活动赠送的SCS
-    et_rewards_usdt_amount, et_rewards_btc_amount = get_et_rewards_amount(user_id)
+    et_rewards_usdt_amount, et_rewards_btc_amount = get_et_rewards_amount(user_id,price='redis')
     # Scs奖励资产
-    scs_usdt_amount, scs_btc_amount = get_scs_amount(user_id)
+    scs_usdt_amount, scs_btc_amount = get_scs_amount(user_id,price='redis')
 
     usdt_total = (spot_usdt_amount + swap_usdt_amount + swap_earnings_usdt_amount + p2p_usdt_amount +
                   finance_deposit_usdt_amount + finance_interest_usdt_amount + et_rewards_usdt_amount +
@@ -784,7 +801,7 @@ def add_spot_seven_day(user_id):
         _now = TimeUtils().calculate_time(now, time_type='datetime', hours=-8)
 
         _id = str(now) + ".000_" + str(user_id)
-        usdt =str(round(uniform(0, 20000), 6))
+        usdt = str(round(uniform(0, 20000), 6))
         data = {
             '_id': _id,
             'user_id': Int64(user_id),
@@ -795,7 +812,7 @@ def add_spot_seven_day(user_id):
         mongo_db.insert_one(data)
 
         ads_now = TimeUtils().calculate_time(time_format='D', time_type='str', days=x) + ' 00:00:00'
-        ads_time = TimeUtils().calculate_time(now, time_format='D',time_type='str', days=-1)
+        ads_time = TimeUtils().calculate_time(now, time_format='D', time_type='str', days=-1)
 
         sql = f"INSERT INTO ads_user_assets_statistics_spot_day PARTITION(dt='{ads_time}') VALUES('{_id}',{user_id},{usdt},'{ads_now}')"
         print(sql)
