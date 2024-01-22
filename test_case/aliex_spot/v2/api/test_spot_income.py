@@ -18,7 +18,7 @@ from utils.context_function.time import TimeUtils
 class TestSpotIncome:
     base_url = 'http://192.168.10.223:51102'
     # todo
-    user_id = 20221021
+    user_id = 20221053
 
     today = TimeUtils().calculate_time(time_format='D', time_type='datetime')
     today_utc = TimeUtils().calculate_time(today, time_format='h', time_type='datetime', hours=-8)
@@ -56,7 +56,7 @@ class TestSpotIncome:
             today_earnings_ratio = today_earnings / (start + charge_amount + transfer_in) * Decimal('100')
         except DivisionByZero:
             today_earnings_ratio = 0
-
+        # 从MYSQL 取的价格有10分钟的缓存更新
         self.assert_data(today_earnings, today_earnings_ratio, 1)
 
     @allure.story("7盈亏、盈亏率")

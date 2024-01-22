@@ -3,6 +3,7 @@
 # Author:   Otter.Lin
 # Describe:
 import allure
+import pytest
 
 from test_case.aliex_spot.account_utils import *
 from utils.database.impala import Impala
@@ -91,6 +92,44 @@ class TestSpotNetTransferInDay:
 
     def teardown(self):
         INFO.logger.info('*' * 20 + 'end' + '*' * 20)
+
+    @pytest.mark.skip
+    def test_init_data(self):
+        """
+        truncate table dws_user_transfer;
+        select * from  dws_user_transfer order by dt desc;
+        :return:
+        """
+        # todo
+        user_id = 20221021
+        impala_ads = Impala('dws')
+        for x in range(-32, 2):
+            now = TimeUtils().calculate_time(time_format='D', time_type='datetime', days=x)
+
+            _id = str(now) + ".000_" + str(user_id)
+            a = str(round(uniform(0, 20000), 6))
+            b = str(round(uniform(0, 20000), 6))
+            c = Decimal(a) - Decimal(b)
+
+            ads_time = TimeUtils().calculate_time(now, time_format='D', time_type='str', days=-1)
+
+            sql = f"INSERT INTO dws_user_transfer PARTITION(dt='{ads_time}') VALUES({user_id},{a},{b},{c},1)"
+            print(sql)
+            impala_ads.execute(sql)
+
+            a = str(round(uniform(0, 20000), 6))
+            b = str(round(uniform(0, 20000), 6))
+            c = Decimal(a) - Decimal(b)
+            sql = f"INSERT INTO dws_user_transfer PARTITION(dt='{ads_time}') VALUES({user_id},{a},{b},{c},2)"
+            print(sql)
+            impala_ads.execute(sql)
+
+            a = str(round(uniform(0, 20000), 6))
+            b = str(round(uniform(0, 20000), 6))
+            c = Decimal(a) - Decimal(b)
+            sql = f"INSERT INTO dws_user_transfer PARTITION(dt='{ads_time}') VALUES({user_id},{a},{b},{c},3)"
+            print(sql)
+            impala_ads.execute(sql)
 
 
 if __name__ == '__main__':

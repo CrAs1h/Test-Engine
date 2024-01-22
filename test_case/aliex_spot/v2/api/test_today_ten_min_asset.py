@@ -7,6 +7,8 @@ from test_case.aliex_spot.account_utils import *
 from utils.context_function.time import *
 from utils.context_function.calculate import round_
 
+from requests import get
+
 
 @allure.epic("现货")
 @allure.feature("今日资产10分钟趋势")
@@ -62,7 +64,7 @@ class TestTodayTenMinAsset:
             'userId': str(self.user_id),
             'language': 'zh-TC'
         }
-        result = get(url='http://192.168.10.223:51102/v3/user/assets/trend/chart?type=1&page=1', headers=headers).json()
+        result = get(url='http://192.168.10.223:51102/v3/user/assets/trend/chart/new?type=1&page=1', headers=headers).json()
         from demjson import encode
         print(encode(result))
         INFO.logger.warning(len(result['data']))

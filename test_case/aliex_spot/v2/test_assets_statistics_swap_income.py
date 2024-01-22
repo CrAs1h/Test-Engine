@@ -20,7 +20,9 @@ class TestAssetsStatisticSwapSevenAndThirty:
     today = TimeUtils().calculate_time(time_format='D', time_type='datetime')
     yesterday = TimeUtils().calculate_time(today, time_format='D', days=-1)
     seven_day = TimeUtils().calculate_time(today, time_format='D', days=-8)
+    seven_day_charge = TimeUtils().calculate_time(today, time_format='D', days=-7)
     thirty_day = TimeUtils().calculate_time(today, time_format='D', days=-31)
+    thirty_day_charge = TimeUtils().calculate_time(today, time_format='D', days=-30)
 
     impala_dws = Impala('dws')
     impala_ads = Impala('ads')
@@ -37,8 +39,8 @@ class TestAssetsStatisticSwapSevenAndThirty:
 
         for user_id in self.hot_user:
             if user_id != 20221021:
-                pass
-                # continue
+                # pass
+                continue
 
             # 查询昨日(期末)数据
             end_sql = f"select * from ads_user_assets_statistics_swap_day where user_id={user_id} and dt='{self.yesterday}'"
@@ -65,7 +67,7 @@ class TestAssetsStatisticSwapSevenAndThirty:
             # 查询划转数据
             sql = (
                 f"select ifnull(sum(net_usdt),0) as net_usdt ,ifnull(sum(in_usdt),0) as in_usdt from dws_user_transfer "
-                f"where user_id={user_id} and type=2 and dt between '{self.seven_day}' and  '{self.yesterday}'")
+                f"where user_id={user_id} and type=2 and dt between '{self.seven_day_charge}' and  '{self.yesterday}'")
             transfer_info = self.impala_dws.query(sql)
 
             transfer = transfer_info[0]['net_usdt']
@@ -117,7 +119,7 @@ class TestAssetsStatisticSwapSevenAndThirty:
             # 查询划转数据
             sql = (
                 f"select ifnull(sum(net_usdt),0) as net_usdt ,ifnull(sum(in_usdt),0) as in_usdt from dws_user_transfer "
-                f"where user_id={user_id} and type=2 and dt between '{self.thirty_day}' and  '{self.yesterday}'")
+                f"where user_id={user_id} and type=2 and dt between '{self.thirty_day_charge}' and  '{self.yesterday}'")
             transfer_info = self.impala_dws.query(sql)
 
             transfer = transfer_info[0]['net_usdt']

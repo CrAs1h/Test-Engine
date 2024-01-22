@@ -140,4 +140,7 @@ class Token:
 
 
 if __name__ == '__main__':
-    Purchase().run()
+    # Purchase().run()
+    a = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ0b2tlbktleSI6InVzZXI6and0OnBjOjIwMjIxMDIxIiwic2FsdCI6IjllN2E4ZTk5ODE3ODQ3MmY4M2UwMWU4ZV8xOTIuMTY4LjEwLjEzNyIsImxvZ2luVHlwZSI6InBjIiwic2Vzc2lvbklkIjoic2hpcm86c2Vzc2lvbjpwYzo1OGFmYjM0NC1iYWQ5LTQzOGEtODM2OC04OWQzMzQ4ZjkxYmUiLCJ1c2VyTmFtZSI6InRlc3RfZW5naW5lXzAwMDFAZ21haWwuY29tIiwiZXhwIjoxNzA1NjQ3ODkwLCJ1c2VySWQiOjIwMjIxMDIxfQ.xM_4U47NIvsnAAgMF4q7BwBButItM-6L-1p4ZskA7Ks'
+    t = Token().jwt_decode(a)
+    print(t)

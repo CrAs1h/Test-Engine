@@ -144,7 +144,8 @@ def round_(number: (Decimal, float), _round: int, _type: int = 1):
     _format = "{:." + str(_round) + "f}"
     if _round <= 0:
         raise ValueError('round 应该大于0')
-
+    if number == Decimal('0'):
+        return Decimal('0')
     if isinstance(number, Decimal) or isinstance(number, float):
         # 判断是否是科学计数法的数据
         if 'E' in str(number) or 'e' in str(number):
@@ -153,6 +154,9 @@ def round_(number: (Decimal, float), _round: int, _type: int = 1):
         if _type == 1:
             return Decimal(_format.format(number))
         elif _type == 2:
+            if 'E' in str(number) or 'e' in str(number):
+                # 转换为小数的形式
+                number = str('{:f}'.format(number))
             temp = str(number).split('.')
             left = temp[0]
             right = temp[1]
@@ -172,4 +176,4 @@ def round_(number: (Decimal, float), _round: int, _type: int = 1):
 
 
 if __name__ == '__main__':
-    print(round_(Decimal('36.08686556060643000000'), 6,3))
+    print(round_(Decimal('4E-07'), 6, 2))
