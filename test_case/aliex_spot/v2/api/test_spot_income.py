@@ -18,7 +18,7 @@ from utils.context_function.time import TimeUtils
 class TestSpotIncome:
     base_url = 'http://192.168.10.223:51102'
     # todo
-    user_id = 20221053
+    user_id = 20221021
 
     today = TimeUtils().calculate_time(time_format='D', time_type='datetime')
     today_utc = TimeUtils().calculate_time(today, time_format='h', time_type='datetime', hours=-8)

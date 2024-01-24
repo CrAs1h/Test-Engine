@@ -111,17 +111,21 @@ class TimeUtils:
             raise ValueError('输入time_type错误，可选：str / datatime')
 
     @staticmethod
-    def time_conversion(time_num: int):
+    def time_conversion(time_stamp: int):
         """
         时间戳转换成日期
-        :param time_num:
+        :param time_stamp:
         :return:
         """
-        if isinstance(time_num, int):
-            time_stamp = float(time_num / 1000)
-            time_array = localtime(time_stamp)
-            other_style_time = strftime("%Y-%m-%d %H:%M:%S", time_array)
-            return other_style_time
+        if len(str(time_stamp)) == 13:
+            time_stamp = int(str(time_stamp)[:10])
+        elif len(str(time_stamp)) == 10:
+            time_stamp = time_stamp
+        else:
+            raise ValueError('时间戳的长度应该为10位或者 13位')
+        time_array = localtime(time_stamp)
+        other_style_time = strftime("%Y-%m-%d %H:%M:%S", time_array)
+        return other_style_time
 
     @staticmethod
     def timestamp_convert(_time: (str, datetime), time_type: int = 1) -> int:

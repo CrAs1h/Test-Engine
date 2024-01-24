@@ -85,6 +85,15 @@ class SuperexBroker:
 
     @staticmethod
     @SqlTools.table_custom_condition
+    def correction_detail(*args, **kwargs):
+        """
+        :return:
+        """
+        sql = "select * from `superex_broker`.correction_detail"
+        return sql
+
+    @staticmethod
+    @SqlTools.table_custom_condition
     def correction_record(*args, **kwargs):
         """
         :return:
