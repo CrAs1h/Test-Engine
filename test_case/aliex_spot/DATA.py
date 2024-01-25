@@ -8,10 +8,12 @@ from utils.logging.log_decorator import INFO
 from utils.context_function.time import TimeUtils
 
 
+# 数据埋点
+
 class TestData:
     impala = Impala('ods')
     user_id = 20221021
-    session_id = 273045702877900800
+    session_id = 273494406822883328
 
     @allure.story("打开APP")
     def test_open(self):

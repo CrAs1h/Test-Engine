@@ -70,7 +70,7 @@ def get_spot_amount(user_id, is_account=True, price='mysql'):
         return coin_list
 
 
-def get_swap_amount(user_id, is_account=True,price='mysql'):
+def get_swap_amount(user_id, is_account=True, price='mysql'):
     """
     获取合约的资产总值
     :param user_id:
@@ -187,7 +187,7 @@ def get_swap_position_amount_list(user_id):
     return coin_list
 
 
-def get_p2p_amount(user_id, is_account=True,price='mysql'):
+def get_p2p_amount(user_id, is_account=True, price='mysql'):
     """
     获取P2P资产
     :param user_id:
@@ -312,7 +312,7 @@ def get_finance_deposit_amount(user_id, is_account=True):
         return coin_list
 
 
-def get_et_rewards_amount(user_id, is_account=True,price='mysql'):
+def get_et_rewards_amount(user_id, is_account=True, price='mysql'):
     """
     :param user_id:
     :param is_account:
@@ -354,7 +354,7 @@ def get_et_rewards_amount(user_id, is_account=True,price='mysql'):
         return coin_list
 
 
-def get_scs_amount(user_id, is_account=True,price='mysql'):
+def get_scs_amount(user_id, is_account=True, price='mysql'):
     """
     :param user_id:
     :param is_account:
@@ -494,6 +494,41 @@ def get_withdraw_amount(user_id, update_time="", is_account=True, is_yesterday=F
         return coin_list
 
 
+def get_spot_buy(user_id, create_time="", trade_type: int = 1, is_yesterday=False):
+    """
+    获取现货买币订单
+    :param user_id:
+    :param create_time:
+    :param trade_type: 成交记录类型: 1=买单 2=卖单'
+    :param is_yesterday:
+    :return:
+    """
+    amount = Decimal('0.0')
+    if is_yesterday:
+        # 昨天一天的数据
+        today_time = str(TimeUtils().get_now_time('D', 'datetime'))
+        yesterday_time = str(TimeUtils.calculate_time(time_format='D', time_type='datetime', days=-1))
+        data = SuperexBigData.spot_order_record(
+            user_id=user_id,
+            status=1,
+            trade_type=trade_type,
+            create_time=f"between '{yesterday_time}' and '{today_time}'",
+            _is_print=False
+        )
+    elif create_time:
+        data = SuperexBigData.spot_order_record(user_id=user_id, status=1, trade_type=trade_type,
+                                                create_time=f">='{create_time}'")
+    else:
+        data = SuperexBigData.spot_order_record(user_id=user_id, type='in (2,12)', status='in (2)', _is_print=False)
+    for item in data:
+        amount += item['amount'] * item['new_price']
+
+    return amount
+
+today = TimeUtils().calculate_time(time_format='D', time_type='datetime')
+get_spot_buy(20221021, today)
+
+
 def get_transfer_in_amount(user_id, update_time='', transfer_type='all', is_account=True, is_yesterday=False):
     """
     获取转入订单
@@ -610,11 +645,11 @@ def get_transfer_out_amount(user_id, update_time='', transfer_type='all', is_acc
 
 def get_current_spot_account(user_id):
     # 现货
-    spot_usdt_amount, spot_btc_amount = get_spot_amount(user_id,price='redis')
+    spot_usdt_amount, spot_btc_amount = get_spot_amount(user_id, price='redis')
     # ET奖励资产 涵活动赠送的SCS
-    et_rewards_usdt_amount, et_rewards_btc_amount = get_et_rewards_amount(user_id,price='redis')
+    et_rewards_usdt_amount, et_rewards_btc_amount = get_et_rewards_amount(user_id, price='redis')
     # Scs奖励资产
-    scs_usdt_amount, scs_btc_amount = get_scs_amount(user_id,price='redis')
+    scs_usdt_amount, scs_btc_amount = get_scs_amount(user_id, price='redis')
     usdt_total = (spot_usdt_amount + et_rewards_usdt_amount + scs_usdt_amount)
     btc_total = (spot_btc_amount + + et_rewards_btc_amount + scs_btc_amount)
     return usdt_total, btc_total
@@ -622,21 +657,21 @@ def get_current_spot_account(user_id):
 
 def get_wallet_account(user_id):
     # 现货
-    spot_usdt_amount, spot_btc_amount = get_spot_amount(user_id,price='redis')
+    spot_usdt_amount, spot_btc_amount = get_spot_amount(user_id, price='redis')
     # 合约
-    swap_usdt_amount, swap_btc_amount = get_swap_amount(user_id,price='redis')
+    swap_usdt_amount, swap_btc_amount = get_swap_amount(user_id, price='redis')
     # 合约未实现盈亏
     swap_earnings_usdt_amount, swap_earnings_btc_amount = get_swap_position_amount(user_id)
     # P2P资产
-    p2p_usdt_amount, p2p_btc_amount = get_p2p_amount(user_id,price='redis')
+    p2p_usdt_amount, p2p_btc_amount = get_p2p_amount(user_id, price='redis')
     # 理财-利息资产
     finance_interest_usdt_amount, finance_interest_btc_amount = get_finance_amount(user_id)
     # 理财-持仓资产
     finance_deposit_usdt_amount, finance_deposit_btc_amount = get_finance_deposit_amount(user_id)
     # ET奖励资产 涵活动赠送的SCS
-    et_rewards_usdt_amount, et_rewards_btc_amount = get_et_rewards_amount(user_id,price='redis')
+    et_rewards_usdt_amount, et_rewards_btc_amount = get_et_rewards_amount(user_id, price='redis')
     # Scs奖励资产
-    scs_usdt_amount, scs_btc_amount = get_scs_amount(user_id,price='redis')
+    scs_usdt_amount, scs_btc_amount = get_scs_amount(user_id, price='redis')
 
     usdt_total = (spot_usdt_amount + swap_usdt_amount + swap_earnings_usdt_amount + p2p_usdt_amount +
                   finance_deposit_usdt_amount + finance_interest_usdt_amount + et_rewards_usdt_amount +
