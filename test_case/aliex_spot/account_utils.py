@@ -58,7 +58,7 @@ def get_spot_amount(user_id, is_account=True, price='mysql'):
             coin_list[currency]['usdt'] = Decimal('0.0')
             coin_list[currency]['btc'] = Decimal('0.0')
 
-        coin_list[currency]['amount'] = total
+        coin_list[currency]['amount'] = coin_list[currency]['amount'] + total
         coin_list[currency]['usdt'] = coin_list[currency]['usdt'] + c.change_usdt_big_data(total, currency)
         coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_big_data(total, currency)
 
@@ -494,39 +494,48 @@ def get_withdraw_amount(user_id, update_time="", is_account=True, is_yesterday=F
         return coin_list
 
 
-def get_spot_buy(user_id, create_time="", trade_type: int = 1, is_yesterday=False):
+def get_spot_trade(user_id, currency):
     """
     获取现货买币订单
     :param user_id:
-    :param create_time:
-    :param trade_type: 成交记录类型: 1=买单 2=卖单'
-    :param is_yesterday:
+    :param currency: 获取交易数量
     :return:
     """
-    amount = Decimal('0.0')
-    if is_yesterday:
-        # 昨天一天的数据
-        today_time = str(TimeUtils().get_now_time('D', 'datetime'))
-        yesterday_time = str(TimeUtils.calculate_time(time_format='D', time_type='datetime', days=-1))
-        data = SuperexBigData.spot_order_record(
-            user_id=user_id,
-            status=1,
-            trade_type=trade_type,
-            create_time=f"between '{yesterday_time}' and '{today_time}'",
-            _is_print=False
-        )
-    elif create_time:
-        data = SuperexBigData.spot_order_record(user_id=user_id, status=1, trade_type=trade_type,
-                                                create_time=f">='{create_time}'")
-    else:
-        data = SuperexBigData.spot_order_record(user_id=user_id, type='in (2,12)', status='in (2)', _is_print=False)
-    for item in data:
-        amount += item['amount'] * item['new_price']
+    today = TimeUtils.get_now_time(time_format='D', time_type='datetime')
 
-    return amount
+    order_list = SuperexTrade.spot_order_record(
+        # order_list = SuperexBigData.spot_order_record(
+        create_time=f">'{str(today)}'",
+        user_id=user_id,
+    )
+    buy = Decimal('0')
+    shell = Decimal('0')
+    for order in order_list:
+        symbol = order['symbol']
+        # 1 买， 2 卖
+        trade_type = order['trade_type']
+        amount = order['trade_number']
+        if currency in symbol:
+            left, right = str(symbol).split('_')
+            if trade_type == 1:
+                # 买币
+                if currency == left:
+                    buy += amount
+                elif currency == right:
+                    shell += amount
+            elif trade_type == 2:
+                # 卖币
+                if currency == left:
+                    shell += amount
+                elif currency == right:
+                    buy += amount
+            else:
+                raise ValueError('trade_type error')
 
-today = TimeUtils().calculate_time(time_format='D', time_type='datetime')
-get_spot_buy(20221021, today)
+    return buy, shell
+
+
+print(get_spot_trade(20221021, 'trx'))
 
 
 def get_transfer_in_amount(user_id, update_time='', transfer_type='all', is_account=True, is_yesterday=False):
@@ -752,7 +761,7 @@ def get_coin_account(user_id) -> dict:
     # 合约
     swap_list = get_swap_amount(user_id, is_account=False)
     # 合约未实现盈亏
-    swap_earnings_list = get_swap_position_amount_db(user_id)
+    swap_earnings_list = get_swap_position_amount_list(user_id)
     # P2P资产
     p2p_list = get_p2p_amount(user_id, is_account=False)
     # 理财-利息资产
