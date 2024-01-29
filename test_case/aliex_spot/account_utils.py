@@ -503,8 +503,8 @@ def get_spot_trade(user_id, currency):
     """
     today = TimeUtils.get_now_time(time_format='D', time_type='datetime')
 
-    order_list = SuperexTrade.spot_order_record(
-        # order_list = SuperexBigData.spot_order_record(
+    # order_list = SuperexTrade.spot_order_record(
+    order_list = SuperexBigData.spot_order_record(
         create_time=f">'{str(today)}'",
         user_id=user_id,
     )
@@ -514,24 +514,26 @@ def get_spot_trade(user_id, currency):
         symbol = order['symbol']
         # 1 买， 2 卖
         trade_type = order['trade_type']
+        price = order['price']
         amount = order['trade_number']
+        usdt_price = order['usdt_price']
         if currency in symbol:
             left, right = str(symbol).split('_')
             if trade_type == 1:
                 # 买币
                 if currency == left:
-                    buy += amount
+                    buy += usdt_price
                 elif currency == right:
-                    shell += amount
+                    shell += usdt_price
             elif trade_type == 2:
                 # 卖币
                 if currency == left:
-                    shell += amount
+                    shell += usdt_price
                 elif currency == right:
-                    buy += amount
+                    buy += usdt_price
             else:
                 raise ValueError('trade_type error')
-
+    # return 0, 0
     return buy, shell
 
 

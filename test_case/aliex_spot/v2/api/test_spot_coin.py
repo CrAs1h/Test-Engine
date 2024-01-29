@@ -75,7 +75,9 @@ class TestSpotCoinIncome:
             # 跳过不计算的币种
             if account['amount'] == Decimal('0.0') or currency == 'usdt':
                 continue
-
+            if currency == 'trx':
+                print(1)
+                pass
             # 获取最新价
             new_currency_price = Calculate().change_usdt_big_data(1, currency)
 
