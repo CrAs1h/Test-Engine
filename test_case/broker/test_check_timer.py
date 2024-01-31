@@ -24,8 +24,8 @@ class TestCheckTimer:
     _time = 6
 
     # TODO 不写等于全部
-    start_time = '2024-01-14 07:00:00'
-    end_time = '2024-01-15 07:00:00'
+    start_time = '2024-01-29 07:00:00'
+    end_time = '2024-01-30 07:00:00'
 
     normal_user_list = []
     broker_user_list = []

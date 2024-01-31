@@ -6,45 +6,114 @@ from time import sleep
 from decimal import Decimal
 
 from selenium.webdriver.common.by import By
-from selenium.common.exceptions import NoSuchElementException
+from selenium.common.exceptions import NoSuchElementException, StaleElementReferenceException
 from utils.selenium.driver import Driver
 from utils.logging.log_decorator import INFO
 
 
 class TransferInfo:
-    def __init__(self, value: Decimal = Decimal('0'), from_address: str = '', to_address: str = '',
-                 gas: Decimal = Decimal('0'), status: bool = False):
-        self.value = value
-        self.from_address = from_address
-        self.to_address = to_address
-        self.gas = gas
-        self.status = status
+    def __init__(self, _value: Decimal = Decimal('0'), _from_address: str = '', _to_address: str = '',
+                 _gas: Decimal = Decimal('0'), _status: bool = False):
+        self.value = _value
+        self.from_address = _from_address
+        self.to_address = _to_address
+        self.gas = _gas
+        self.status = _status
 
 
 class BlockchainBrowser:
     def __init__(self, _url):
         self.driver = Driver(_url).get_driver()
 
-    def polygon(self) -> TransferInfo:
+    def polygon(self, is_token: bool = False) -> TransferInfo:
         while True:
             try:
-                value = self.driver.find_element(By.XPATH, '//*[@id="wrapperContent"]/div/div/span[2]').text
-                from_address = self.driver.find_element(By.XPATH,
-                                                        '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[7]/div[2]/div/span/a').text
-                to_address = self.driver.find_element(By.XPATH,
-                                                      '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[8]/div[2]/div/span/a').text
-                _gas = self.driver.find_element(By.XPATH, '//*[@id="ContentPlaceHolder1_spanTxFee"]/div/span[1]').text
-                status = self.driver.find_element(By.XPATH,
-                                                  '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[2]/div[2]/span').text
-                gas = Decimal(_gas.replace(' MATIC', ''))
-                if status == 'Success':
-                    status = True
+                if is_token:
+                    xpath_value = '//*[@id="wrapperContent"]/div/div/span[2]'
+                    xpath_from = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[7]/div[2]/div/span/a'
+                    xpath_to = '//*[@id="nav_pane_erc20_transfer"]/div/div/span[2]/a[2]'
+                    xpath_gas = '//*[@id="ContentPlaceHolder1_spanTxFee"]/div/span[1]'
+                    xpath_status = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[2]/div[2]/span'
+
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text
+                    _from_address = self.driver.find_element(By.XPATH, xpath_from).text
+                    _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href')
+                    _to_address = _to_address.split('/')[-1]
+                    _gas = self.driver.find_element(By.XPATH, xpath_gas).text
+                    _gas = Decimal(_gas.replace(' MATIC', ''))
+                    _status = self.driver.find_element(By.XPATH, xpath_status).text
+
                 else:
-                    status = False
 
-                yield TransferInfo(value, from_address, to_address, gas, status)
+                    xpath_value = '//*[@id="wrapperContent"]/div/div/span[2]'
+                    xpath_from = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[7]/div[2]/div/span/a'
+                    xpath_to = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[8]/div[2]/div/span/a'
+                    xpath_gas = '//*[@id="ContentPlaceHolder1_spanTxFee"]/div/span[1]'
+                    xpath_status = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[2]/div[2]/span'
 
-            except NoSuchElementException:
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text
+                    _from_address = self.driver.find_element(By.XPATH, xpath_from).text
+                    _to_address = self.driver.find_element(By.XPATH, xpath_to).text
+                    _gas = self.driver.find_element(By.XPATH, xpath_gas).text
+                    _gas = Decimal(_gas.replace(' MATIC', ''))
+                    _status = self.driver.find_element(By.XPATH, xpath_status).text
+
+                if _status == 'Success':
+                    _status = True
+                else:
+                    _status = False
+
+                yield TransferInfo(_value, _from_address, _to_address, _gas, _status)
+
+            except (NoSuchElementException, StaleElementReferenceException):
+                INFO.logger.warning('链上交易处理中...')
+                yield TransferInfo()
+
+            self.driver.refresh()
+
+    def avalanchec(self, is_token: bool = False) -> TransferInfo:
+        while True:
+            try:
+                # 可能出现页面自动刷新的情况，这边等他刷新完
+                sleep(2)
+                if is_token:
+                    xpath_value = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[8]/div[2]/ul/li/div/span[4]'
+                    xpath_from = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[6]/div[2]/div/a/span[2]'
+                    xpath_to = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[8]/div[2]/ul/li/div/a[2]'
+                    xpath_gas = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[10]/div[2]/span/span'
+                    xpath_status = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[3]/div[2]/span'
+
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text
+                    _value = Decimal(_value.split(' ')[0])
+                    _from_address = self.driver.find_element(By.XPATH, xpath_from).text
+                    _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href')
+                    _to_address = _to_address.split('/')[-1]
+                    _gas = self.driver.find_element(By.XPATH, xpath_gas).text
+                    _gas = Decimal(_gas.split(' ')[0])
+                    _status = self.driver.find_element(By.XPATH, xpath_status).text
+                else:
+                    xpath_value = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[9]/div[2]/span'
+                    xpath_from = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[7]/div[2]/div/a/span[2]'
+                    xpath_to = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[8]/div[2]/div/div/div/a/span'
+                    xpath_gas = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[10]/div[2]/span/span'
+                    xpath_status = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[3]/div[2]/span'
+
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text
+                    _value = Decimal(_value.split(' ')[0])
+                    _from_address = self.driver.find_element(By.XPATH, xpath_from).text
+                    _to_address = self.driver.find_element(By.XPATH, xpath_to).text
+                    _gas = self.driver.find_element(By.XPATH, xpath_gas).text
+                    _gas = Decimal(_gas.split(' ')[0])
+                    _status = self.driver.find_element(By.XPATH, xpath_status).text
+
+                if _status == 'Success':
+                    _status = True
+                else:
+                    _status = False
+
+                yield TransferInfo(_value, _from_address, _to_address, _gas, _status)
+
+            except (NoSuchElementException, StaleElementReferenceException):
                 INFO.logger.warning('链上交易处理中...')
                 yield TransferInfo()
 
@@ -55,11 +124,13 @@ class BlockchainBrowser:
 
 
 if __name__ == '__main__':
-    url = 'https://polygonscan.com/tx/0xbb044b0cb22dc92efa52df8c1c59f68f40a248cfa5dbfacc4a0f1eaaefeb9d07'
-    a = BlockchainBrowser(url).polygon()
+    url = 'https://polygonscan.com/tx/0x7d5fc6a822d406208c6319d7e645e55e13b9e995d12ad3046c1b9ccf5cdb6b69'
+    # url = 'https://snowtrace.io/tx/0x7fbaad2997472df1e58a0e65424b28889633a6eaac6837dc54400d4e6bb1a8a6'
+    c = BlockchainBrowser(url)
+    f = c.avalanchec(is_token=True)
     while True:
         # 循环内做确认中的状态断言
-        transactions = next(a)
+        transactions = next(f)
         value = transactions.value
         gas = transactions.gas
         from_address = transactions.from_address
@@ -67,5 +138,7 @@ if __name__ == '__main__':
 
         if transactions.status:
             break
-        print(transactions.status)
         sleep(5)
+
+    print(transactions.__dict__)
+    c.__del__()

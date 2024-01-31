@@ -53,3 +53,10 @@ for x in range(0, 180):
     }
     ba_data.append(ba)
 print(encode(ba_data))
+
+
+a = '1'
+b = None
+
+if a:
+    print(111111111111111111111)

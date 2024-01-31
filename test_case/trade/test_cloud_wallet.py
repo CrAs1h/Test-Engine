@@ -20,6 +20,18 @@ from utils.cache_process.cache_control import CacheHandler
 from utils.selenium.blockchina_browser import BlockchainBrowser
 from utils.context_function.calculate import Calculate
 
+"""
+测试内容：
+* 用户前台获取钱包地址 / 创建钱包
+* 站内充值/提币（走自动审核，不会经过人工审核流程）
+* 链上提币（走自动审核，不会经过人工审核流程）
+
+注意事项：
+* 测试通过后，会删除现货资产、充提记录、划转记录，见【test_teardown】（测试失败不会删除，方便排查日志）
+* 测试前请检查所有 【TODO】 内容
+* 本脚本只在测试环境运行
+"""
+
 
 @allure.epic("现货")
 @allure.feature("云钱包")
@@ -28,14 +40,14 @@ class TestCloudWallet:
     # TODO 会自动获取请求的用户ID(也可手动填入，目前不支持其他账号)
     user_id = 20220957
     # TODO 测试的币名
-    currency = 'GT'
+    currency = 'matic'
     # TODO 测试的链名字
-    protocol = 'GATE_CHAIN'
-    # todo 接受账户USERID
+    protocol = 'Polygon'
+    # todo 接受账户 USERID，一般不用修改
     receive_user_id = 20220958
     # todo 区块浏览器刷新频率
     refresh_time = 20
-    # todo 链上提币地址
+    # todo 链上提币地址，该地址为测试钱包的地址，一般不用修改
     withdraw_address = '0xc46b75dcAC5019a1F00E151E460e4efff3bD6BF6'
     # 记录原址的链名称
     init_protocol = None
@@ -258,7 +270,6 @@ class TestCloudWallet:
     @pytest.mark.run(order=3)
     @allure.story("提现 - 链上 - 小额自动审核")
     def test_transfer_in_blockchain(self):
-        return
         # 如果站内转账的测试用例执行失败，那么将不执行链上转账
         if not self.inner_transfer_success:
             return
@@ -346,8 +357,8 @@ class TestCloudWallet:
         循环外做确认到账的断言
         """
         assert Decimal(str(value)) == _amount
-        assert from_address == admin_address
-        assert to_address == self.withdraw_address
+        assert str(from_address).lower() == str(admin_address).lower()
+        assert str(to_address).lower() == str(self.withdraw_address).lower()
 
         SuperexTrade.user_currency_order(user_id=self.user_id, currency_chain_id=self.currency_id,
                                          protocol=self.init_protocol, currency=self.currency,

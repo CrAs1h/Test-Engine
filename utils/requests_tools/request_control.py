@@ -4,16 +4,17 @@ import ast
 import os
 import random
 import time
-import urllib
 from typing import Tuple, Dict, Union, Text, Any
 from functools import wraps
 from json import loads, dumps
 from json.decoder import JSONDecodeError
 
+import urllib
 from demjson import encode
 import requests
 import urllib3
 from requests_toolbelt import MultipartEncoder
+from urllib import parse
 
 from utils.logging.log_decorator import INFO
 from common.setting import ensure_path_sep
@@ -420,6 +421,7 @@ class FunctionTools:
             if args:
                 url = args[0]
                 params = args[1]
+                data = args[2]
                 try:
                     client = str(args[2]).lower()
                     is_assert_result = args[3]
@@ -429,8 +431,10 @@ class FunctionTools:
             elif kwargs:
                 url = kwargs.get('url', None)
                 params = kwargs.get('params', None)
+                data = kwargs.get('data', None)
                 client = str(kwargs.get('client', None)).lower()
                 is_assert_result = kwargs.get('is_assert_result', None)
+
             if url[0:7] == 'http://' or url[0:8] == 'https://':
                 # 直接使用传入的全链接
                 base_url = ''
@@ -440,9 +444,7 @@ class FunctionTools:
 
             # 组装 Headers
             headers = dict()
-            headers['Content-Type'] = 'application/json'
-            headers['version'] = '2.9.9'
-            headers['device'] = 'ios'
+            # headers['Content-Type'] = 'application/json'
 
             # 入参参数统一兼容
             if isinstance(params, str):
@@ -469,12 +471,23 @@ class FunctionTools:
             INFO.logger.info("Request Headers:" + encode(headers).encode("GBK").decode("unicode_escape"))
             if params:
                 INFO.logger.info("Request Data：" + encode(loads(params)).encode("GBK").decode("unicode_escape"))
+            if data:
+                INFO.logger.info("Request Data：" + str(data))
             # 调用接口
             try:
+
                 if request_method == 'post':
-                    result = requests.post(url=base_url + url, data=params, headers=headers, timeout=40)
+                    if data:
+                        params = parse.urlencode(data)
+                        result = requests.post(url=base_url + url+ '?' + params, headers=headers, timeout=40)
+                    else:
+                        result = requests.post(url=base_url + url, data=params, headers=headers, timeout=40)
                 elif request_method == 'get':
-                    result = requests.get(url=base_url + url, data=params, headers=headers, timeout=40)
+                    if data:
+                        params = parse.urlencode(data)
+                        result = requests.get(url=base_url + url + '?' + params, headers=headers, timeout=40)
+                    else:
+                        result = requests.get(url=base_url + url, data=params, headers=headers, timeout=40)
                 else:
                     raise ValueError('request_method 请求方法错误')
             except ConnectionError or TimeoutError:
@@ -541,21 +554,27 @@ class HttpRequest:
 
     @staticmethod
     @FunctionTools.request_processes
-    def post(url="", params=None, client="", **kwargs):
+    def post(url="", params=None, data=None, client="", **kwargs):
         """
         可使用：app/admin
         :param url: 如果传入的是以HTTP开始的全链接请求，不再拼接BaseUrl
         :param params: 如果使用Json.dumps自动以application/json方式请求；如果类型为dict以from-data请求
-        :param client: store_admin:商户后台,store_app:商家APP,admin:总后台,app:销巴生活,inner:内部调用接口
+        :param client: app,admin
         :return:
         """
         pass
 
     @staticmethod
     @FunctionTools.request_processes
-    def get(url="", params=None, client="", is_assert_result=True, **kwargs):
+    def get(url="", params=None, data=None, client="", is_assert_result=True, **kwargs):
         pass
 
 
 if __name__ == '__main__':
-    pass
+    params = dict()
+    params['protocol'] = 1
+    params['isToken'] = 1
+    from urllib import parse
+
+    # 请求归集
+    HttpRequest.post(url=f'/manager/wallet-order/collect', data=params, client='admin')

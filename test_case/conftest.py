@@ -80,7 +80,6 @@ def admin_login():
     后台ADMIN登录
     :return: admin_token
     """
-    return
     url = config.host + '/manager/login'
     data = dict()
     data['userName'] = 'Otter'
