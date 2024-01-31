@@ -21,6 +21,7 @@ from utils.selenium.blockchina_browser import BlockchainBrowser
 """
 测试内容：
 * 链上充值（包含归集以及代币充值GAS的测试流程）
+* 测试成功后会删除该用户的所有充值、归集、GAS充值订单
 
 注意事项：
 * 【必读！！！】测试币的所有配置都使用【后台】的【默认配置】进行充提操作
@@ -34,15 +35,15 @@ from utils.selenium.blockchina_browser import BlockchainBrowser
 @allure.severity("normal")
 class TestCloudWallet:
     # TODO 交易哈希
-    hash = '0x460f85a6414b47bf42a70813db44d2ead6da5cdee53114a2e794c31ebe652886'
+    hash = '0xdd654dc7aef6f6028a0e7d6fd4a3831b5b9e27514321fa315c3045e8bf59918f'
     # TODO 测试的币名
     # currency = 'usdt'
-    currency = 'usdt'
+    currency = 'blok'
     # TODO 是否是代币
     is_token = True
     # TODO 测试的链名字
     # protocol = 'AVALANCHEC'
-    protocol = 'AVALANCHEC'
+    protocol = 'polygon'
     # TODO 如果该值大于0则需要测试归集，归集的最小数量，通常转入金额是他的 1.5倍，且大于最小充值金额
     collection_min_amount = Decimal('0.00063')
     # TODO 用户ID
@@ -50,7 +51,7 @@ class TestCloudWallet:
     # TODO 浏览器刷新频率
     refresh_time = 20
     # TODO 等待扫块的定时同步订单状态，这边使用最长的等待时间
-    scan_block_time = 60
+    scan_block_time = 77
 
     # 0x84b70b69433edc675fcf9247d55137bcdfbba2a6
     # 充值地址
@@ -352,8 +353,8 @@ class TestCloudWallet:
         HttpRequest.post(url=f'/manager/wallet-order/collect', data=params, client='admin')
         sleep(2)
 
-        # 断言充值GAS订单是否生成广播
-        gas_order = SuperexTrade.user_currency_order(user_id=self.user_id, currency_chain_id=self.main_currency_id,
+        # 断言充值GAS订单是否生成广播【注意这里的USERID 是 0】
+        gas_order = SuperexTrade.user_currency_order(user_id=0, currency_chain_id=self.main_currency_id,
                                                      protocol=self.init_protocol, currency=self.main_currency_name,
                                                      from_address=self.platform_wallet_address,
                                                      to_address=self.charge_address, type=3, status=1, _assert=True)
@@ -384,11 +385,12 @@ class TestCloudWallet:
         INFO.logger.warning('链上订单状态发生变更')
         sleep(self.scan_block_time)
 
-        # 断言归集订单是否成功
-        SuperexTrade.user_currency_order(user_id=self.user_id, currency_chain_id=self.main_currency_id,
+        # 断言充值GAS订单是否成功 【注意这里的USERID 是 0】
+        total = Decimal(value) + Decimal(gas)
+        SuperexTrade.user_currency_order(user_id=0, currency_chain_id=self.main_currency_id,
                                          protocol=self.init_protocol, currency=self.main_currency_name,
                                          from_address=from_address, to_address=to_address, tx_id=gas_hash,
-                                         amount=value, gas=gas, total=value, type=3, status=2, _assert=True)
+                                         amount=value, gas=gas, total=str(total), type=3, status=2, _assert=True)
 
         INFO.logger.info('链上GAS充值断言成功')
         # 主链币 获取钱包余额
@@ -402,7 +404,7 @@ class TestCloudWallet:
         usdt = Calculate().change_usdt_amount(difference_value, self.main_currency_name)
         INFO.logger.warning(f"平台钱包主链币充值GAS操作差值（USDT）：{usdt}")
         # 断言减少的GAS 是否是充值GAS
-        assert difference_value == Decimal(value), '断言减少的GAS 是否是充值GAS'
+        assert difference_value == Decimal(total), '断言减少的GAS 是否是充值GAS'
 
         INFO.logger.info('链上GAS充值测试通过！')
 
@@ -434,6 +436,11 @@ class TestCloudWallet:
         _sql = (f"delete from `superex_trade`.user_currency_order "
                 f"where user_id = {self.user_id} and currency = '{self.currency}'")
         self.db.execute(_sql)
+
+        if self.is_token:
+            _sql = (f"delete from `superex_trade`.user_currency_order "
+                    f"where user_id = {self.user_id} and currency = '{self.main_currency_name}'")
+            self.db.execute(_sql)
 
 
 if __name__ == '__main__':

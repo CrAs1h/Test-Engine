@@ -38,7 +38,7 @@ class BlockchainBrowser:
                     _value = self.driver.find_element(By.XPATH, xpath_value).text
                     _from_address = self.driver.find_element(By.XPATH, xpath_from).text
                     _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href')
-                    _to_address = _to_address.split('/')[-1]
+                    _to_address = _to_address.split('/')[-1].split('?')[1][2:]
                     _gas = self.driver.find_element(By.XPATH, xpath_gas).text
                     _gas = Decimal(_gas.replace(' MATIC', ''))
                     _status = self.driver.find_element(By.XPATH, xpath_status).text
@@ -124,10 +124,10 @@ class BlockchainBrowser:
 
 
 if __name__ == '__main__':
-    url = 'https://polygonscan.com/tx/0x7d5fc6a822d406208c6319d7e645e55e13b9e995d12ad3046c1b9ccf5cdb6b69'
+    url = 'https://polygonscan.com/tx/0x7eb8ca06b1a0763e5cd3a6d25502c9a3f73a67352425cc953e37506301ce7b7b'
     # url = 'https://snowtrace.io/tx/0x7fbaad2997472df1e58a0e65424b28889633a6eaac6837dc54400d4e6bb1a8a6'
     c = BlockchainBrowser(url)
-    f = c.avalanchec(is_token=True)
+    f = c.polygon(is_token=True)
     while True:
         # 循环内做确认中的状态断言
         transactions = next(f)
