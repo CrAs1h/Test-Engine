@@ -35,7 +35,7 @@ from utils.selenium.blockchina_browser import BlockchainBrowser
 @allure.severity("normal")
 class TestCloudWallet:
     # TODO 交易哈希
-    hash = '0xdd654dc7aef6f6028a0e7d6fd4a3831b5b9e27514321fa315c3045e8bf59918f'
+    hash = '0x6090c0e1538b00d8e4a6d64080e211a118878edc0d88410c8877b98be3ad4951'
     # TODO 测试的币名
     # currency = 'usdt'
     currency = 'blok'
@@ -325,10 +325,10 @@ class TestCloudWallet:
         INFO.logger.warning(f"平台钱包归集后的余额：{platform_after_balance}")
         INFO.logger.warning(f"平台钱包本次操作差值：{difference_value}")
 
-        # 断言增加的金额是否是转账金额
-        assert difference_value == Decimal(value), '断言增加的金额是否是转账金额'
+        # 断言增加的金额是否是转账金额 (不包含GAS)
+        assert difference_value == Decimal(charge_value) - Decimal(gas), '断言增加的金额是否是转账金额'
         # 断言是否全部转出
-        assert Decimal(value) == Decimal(collect_amount) + Decimal(collect_gas), '断言是否全部转出'
+        assert Decimal(charge_value) == Decimal(collect_amount) + Decimal(collect_gas), '断言是否全部转出'
 
         INFO.logger.info('测试通过！')
         TestCloudWallet.test_case_passed = True
@@ -437,10 +437,11 @@ class TestCloudWallet:
                 f"where user_id = {self.user_id} and currency = '{self.currency}'")
         self.db.execute(_sql)
 
-        if self.is_token:
-            _sql = (f"delete from `superex_trade`.user_currency_order "
-                    f"where user_id = {self.user_id} and currency = '{self.main_currency_name}'")
-            self.db.execute(_sql)
+        # 删除充值GAS的订单
+        # if self.is_token:
+        #     _sql = (f"# delete from `superex_trade`.user_currency_order "
+        #             f"where user_id = {self.user_id} and currency = '{self.main_currency_name}'")
+        #     self.db.execute(_sql)
 
 
 if __name__ == '__main__':
