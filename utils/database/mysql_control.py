@@ -340,10 +340,12 @@ if __name__ == '__main__':
     #
     # SuperexTrade().currency()
     # SuperexOtc().otc_user_assets(user_id=1)
-
-    from time import sleep
-
-    test = MysqlDB()
-    sql = "select * from `superex_trade`.spot_user_assets where user_id='20221021' and currency='btc' for update "
-    test.async_for_update(sql)
-    sleep(15)
+    db = MysqlDB()
+    from pymysql.err import IntegrityError
+    try:
+        _sql = (f"INSERT INTO `superex_trade`.`spot_user_assets` (`tenant_id`, `user_id`, `currency`, `available`,"
+                f" `frozen`,`create_time`) "
+                f"VALUES (1, 20200001, 'et', 20000, 0,'2024-01-01 00:00:00')")
+        db.execute(_sql)
+    except IntegrityError:
+        print(1)

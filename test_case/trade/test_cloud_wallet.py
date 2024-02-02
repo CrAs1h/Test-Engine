@@ -8,6 +8,7 @@ from decimal import Decimal
 
 import allure
 import pytest
+from pymysql.err import IntegrityError
 
 from common.setting import ensure_path_sep
 from model.superex_trade import SuperexTrade
@@ -40,15 +41,18 @@ class TestCloudWallet:
     # TODO 会自动获取请求的用户ID(也可手动填入，目前不支持其他账号)
     user_id = 20220957
     # TODO 测试的币名
-    currency = 'matic'
+    currency = 'oort'
     # TODO 测试的链名字
-    protocol = 'Polygon'
+    protocol = 'oort'
     # todo 接受账户 USERID，一般不用修改
     receive_user_id = 20220958
     # todo 区块浏览器刷新频率
     refresh_time = 20
     # todo 链上提币地址，该地址为测试钱包的地址，一般不用修改
-    withdraw_address = '0xc46b75dcAC5019a1F00E151E460e4efff3bD6BF6'
+    # withdraw_address = '0xc46b75dcAC5019a1F00E151E460e4efff3bD6BF6'
+    withdraw_address = '0xED5dD635551B7C5Ccf6bD1bD37fE4d66BB739F97'
+    # todo 扫块等待时间
+    scan_block_time = 10
     # 记录原址的链名称
     init_protocol = None
     # 增加的资产
@@ -191,9 +195,16 @@ class TestCloudWallet:
         :return:
         """
         # 给发送方(自己)增加资产
-        _sql = (f"update superex_trade.spot_user_assets set available={self.add_amount},frozen=0 "
-                f"where currency='{self.currency}' and user_id={self.user_id}")
-        self.db.execute(_sql)
+        try:
+            _sql = (f"INSERT INTO `superex_trade`.`spot_user_assets` (`tenant_id`, `user_id`, `currency`, `available`,"
+                    f" `frozen`,`create_time`) "
+                    f"VALUES (1, {self.user_id}, '{self.currency}', {self.add_amount}, 0,'2024-01-01 00:00:00')")
+            self.db.execute(_sql)
+        except IntegrityError:
+            _sql = (f"update superex_trade.spot_user_assets set available={self.add_amount},frozen=0 "
+                    f"where currency='{self.currency}' and user_id={self.user_id}")
+            self.db.execute(_sql)
+
         INFO.logger.info(f'已增加发送方资产：{self.add_amount}')
 
         # 增加自己的总入金金额（为了达成自动审核条件）
@@ -202,7 +213,7 @@ class TestCloudWallet:
                 f" `total`, `type`, `status`, `nonce`, `is_exception`, `inflow_min`, `confirmation_amount`, "
                 f"`block_time`, `reject_reason`, `exception_reason`, `create_time`, `updater`, `update_time`, "
                 f"`token_id`, `is_collect`, `latest_notes`) VALUES ({self.user_id}, {self.currency_id}, "
-                f"'{self.init_protocol}', '{self.currency}',"
+                f"'{str(self.init_protocol).upper()}', '{self.currency}',"
                 f" '0xa7be45ae5e7052d2a895b25f59109503deab9b4b', '{self.charge_address}',"
                 f" '', {self.add_amount}, 1, 0, 0,"
                 f" {self.add_amount}, 1, 2, NULL, 0, NULL, 20, NULL, NULL, NULL, '2024-01-05 13:52:40', "
@@ -232,7 +243,7 @@ class TestCloudWallet:
         # 组装请求
         data = dict()
         data['address'] = self.receive_address
-        data['num'] = self.transfer_amount
+        data['num'] = str(self.transfer_amount)
         data['mailCode'] = '111111'
         data['phoneCode'] = '111111'
         result = HttpRequest.post(url=f'/wallet/wallet/withdraw/{self.currency_id}', params=data, client='app')
@@ -343,7 +354,7 @@ class TestCloudWallet:
             gas = transactions.gas
             from_address = transactions.from_address
             to_address = transactions.to_address
-
+            height = transactions.height
             if transactions.status:
                 break
 
@@ -351,7 +362,7 @@ class TestCloudWallet:
 
         # 等待系统同步
         INFO.logger.info('链上订单状态发生变更')
-        sleep(10)
+        self.synchronous_height(height)
 
         """
         循环外做确认到账的断言
@@ -370,6 +381,26 @@ class TestCloudWallet:
 
         # 标记测试通过，清除测试数据
         TestCloudWallet.blockchain_success = True
+
+    def synchronous_height(self, height):
+        """
+        同步区块高度
+        :param height:
+        :return:
+        """
+        if height == 0:
+            sleep(self.scan_block_time * 20)
+            return
+        params = dict()
+        params['currency'] = self.currency
+        params['protocol'] = self.init_protocol
+        params['startIndex'] = height
+        params['endIndex'] = height
+
+        INFO.logger.info('')
+        INFO.logger.info('请求同步区块高度')
+        HttpRequest.post(url=f'/manager/wallet-order/block-reload', params=params, client='admin')
+        sleep(self.scan_block_time)
 
     @pytest.mark.run(order=4)
     @allure.story("清除测试数据，如果链上提币失败则不删除")

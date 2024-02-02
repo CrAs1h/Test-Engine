@@ -412,30 +412,17 @@ class FunctionTools:
         @wraps(func)
         def wraps_method(*args, **kwargs):
             request_method = func.__name__
-            url = ''
-            client = ''
-            params = dict()
 
-            # 获得原始请求的入参
-            is_assert_result = True
-            if args:
-                url = args[0]
-                params = args[1]
-                data = args[2]
-                try:
-                    client = str(args[2]).lower()
-                    is_assert_result = args[3]
-                except IndexError:
-                    pass
+            _url = kwargs.get('url', None)
+            _params = kwargs.get('params', None)
+            _client = str(kwargs.get('client', None)).lower()
+            _data = kwargs.get('data', None)
 
-            elif kwargs:
-                url = kwargs.get('url', None)
-                params = kwargs.get('params', None)
-                data = kwargs.get('data', None)
-                client = str(kwargs.get('client', None)).lower()
-                is_assert_result = kwargs.get('is_assert_result', None)
+            if _url is None:
+                # 可能没带参数名在 args 中
+                _url = args[0]
 
-            if url[0:7] == 'http://' or url[0:8] == 'https://':
+            if _url[0:7] == 'http://' or _url[0:8] == 'https://':
                 # 直接使用传入的全链接
                 base_url = ''
             else:
@@ -444,55 +431,53 @@ class FunctionTools:
 
             # 组装 Headers
             headers = dict()
-            # headers['Content-Type'] = 'application/json'
 
             # 入参参数统一兼容
-            if isinstance(params, str):
+            if isinstance(_params, str):
                 try:
                     # 如果能转成功代表是JSON类型使用
-                    loads(params)
+                    loads(_params)
                 except TypeError:
                     raise ValueError("您传入的[params]有误")
-            elif isinstance(params, dict):
-                params = dumps(params)
-            elif params is None or params == '':
+            elif isinstance(_params, dict):
+                _params = dumps(_params)
+            elif _params is None or _params == '':
                 pass
             else:
                 raise ValueError("您传入的[params]有误")
 
-            if client == "app":
-                headers['x-api-key'] = FunctionTools.get_login_token(client)
-            elif client in ['admin']:
-                headers['token'] = FunctionTools.get_login_token(client)
+            if _client == "app":
+                headers['x-api-key'] = FunctionTools.get_login_token(_client)
+            elif _client in ['admin']:
+                headers['token'] = FunctionTools.get_login_token(_client)
 
             INFO.logger.info("Request Method： %s" % str(request_method).upper())
-            INFO.logger.info("Request URL：" + base_url + url)
+            INFO.logger.info("Request URL：" + base_url + _url)
             # 控制台输出太多暂时注释
             INFO.logger.info("Request Headers:" + encode(headers).encode("GBK").decode("unicode_escape"))
-            if params:
-                INFO.logger.info("Request Data：" + encode(loads(params)).encode("GBK").decode("unicode_escape"))
-            if data:
-                INFO.logger.info("Request Data：" + str(data))
+            if _params:
+                INFO.logger.info("Request Data：" + encode(loads(_params)).encode("GBK").decode("unicode_escape"))
+            if _data is None:
+                INFO.logger.info("Request Data：" + str(_data))
             # 调用接口
             try:
-
                 if request_method == 'post':
-                    if data:
-                        params = parse.urlencode(data)
-                        result = requests.post(url=base_url + url+ '?' + params, headers=headers, timeout=40)
+                    if _data is not None:
+                        result = requests.post(url=base_url + _url, data=_data, headers=headers, timeout=40)
                     else:
-                        result = requests.post(url=base_url + url, data=params, headers=headers, timeout=40)
+                        headers['Content-Type'] = 'application/json'
+                        result = requests.post(url=base_url + _url, data=_params, headers=headers, timeout=40)
                 elif request_method == 'get':
-                    if data:
-                        params = parse.urlencode(data)
-                        result = requests.get(url=base_url + url + '?' + params, headers=headers, timeout=40)
+                    if _data is not None:
+                        result = requests.get(url=base_url + _url, data=_data, headers=headers, timeout=40)
                     else:
-                        result = requests.get(url=base_url + url, data=params, headers=headers, timeout=40)
+                        headers['Content-Type'] = 'application/json'
+                        result = requests.get(url=base_url + _url, data=params, headers=headers, timeout=40)
                 else:
                     raise ValueError('request_method 请求方法错误')
             except ConnectionError or TimeoutError:
                 raise AssertionError('接口请求超时')
-            result_json = FunctionTools.result_processor(url, result)
+            result_json = FunctionTools.result_processor(_url, result)
 
             return result_json
 
@@ -554,19 +539,12 @@ class HttpRequest:
 
     @staticmethod
     @FunctionTools.request_processes
-    def post(url="", params=None, data=None, client="", **kwargs):
-        """
-        可使用：app/admin
-        :param url: 如果传入的是以HTTP开始的全链接请求，不再拼接BaseUrl
-        :param params: 如果使用Json.dumps自动以application/json方式请求；如果类型为dict以from-data请求
-        :param client: app,admin
-        :return:
-        """
+    def post(url="", params=None, **kwargs):
         pass
 
     @staticmethod
     @FunctionTools.request_processes
-    def get(url="", params=None, data=None, client="", is_assert_result=True, **kwargs):
+    def get(url="", params=None, data=None, **kwargs):
         pass
 
 

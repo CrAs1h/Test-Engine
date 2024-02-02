@@ -35,25 +35,22 @@ from utils.selenium.blockchina_browser import BlockchainBrowser
 @allure.severity("normal")
 class TestCloudWallet:
     # TODO 交易哈希
-    hash = '0x6090c0e1538b00d8e4a6d64080e211a118878edc0d88410c8877b98be3ad4951'
+    hash = '0x9d6c329741515d48a5f4354fc7837ce69eec726c63ac84ac767cb16ef554c790'
     # TODO 测试的币名
-    # currency = 'usdt'
-    currency = 'blok'
+    currency = 'oort'
     # TODO 是否是代币
-    is_token = True
+    is_token = False
     # TODO 测试的链名字
-    # protocol = 'AVALANCHEC'
-    protocol = 'polygon'
+    protocol = 'oort'
     # TODO 如果该值大于0则需要测试归集，归集的最小数量，通常转入金额是他的 1.5倍，且大于最小充值金额
     collection_min_amount = Decimal('0.00063')
     # TODO 用户ID
     user_id = 20220957
     # TODO 浏览器刷新频率
     refresh_time = 20
-    # TODO 等待扫块的定时同步订单状态，这边使用最长的等待时间
-    scan_block_time = 77
+    # TODO 等待扫块的定时同步订单状态，如果无法手动同步高度则时间为 * 20
+    scan_block_time = 10
 
-    # 0x84b70b69433edc675fcf9247d55137bcdfbba2a6
     # 充值地址
     charge_address = None
     # 原始链（无需配置自动赋值记录）
@@ -188,6 +185,7 @@ class TestCloudWallet:
             gas = transactions.gas
             from_address = transactions.from_address
             to_address = transactions.to_address
+            height = transactions.height
 
             if transactions.status:
                 break
@@ -197,7 +195,7 @@ class TestCloudWallet:
         c.__del__()
         INFO.logger.warning('链上订单状态发生变更')
         # 等待扫块的定时同步订单状态，这边使用最长的等待时间
-        sleep(self.scan_block_time)
+        self.synchronous_height(height)
 
         # 归集最低金额提示验证
         if value < self.collection_min_amount:
@@ -300,6 +298,7 @@ class TestCloudWallet:
             gas = transactions.gas
             from_address = transactions.from_address
             to_address = transactions.to_address
+            height = transactions.height
 
             if transactions.status:
                 break
@@ -309,7 +308,7 @@ class TestCloudWallet:
         c.__del__()
         # 等待系统同步
         INFO.logger.warning('链上订单状态发生变更')
-        sleep(self.scan_block_time)
+        self.synchronous_height(height)
 
         # 断言归集订单是否成功
         SuperexTrade.user_currency_order(user_id=self.user_id, currency_chain_id=self.currency_id,
@@ -326,9 +325,9 @@ class TestCloudWallet:
         INFO.logger.warning(f"平台钱包本次操作差值：{difference_value}")
 
         # 断言增加的金额是否是转账金额 (不包含GAS)
-        assert difference_value == Decimal(charge_value) - Decimal(gas), '断言增加的金额是否是转账金额'
+        assert difference_value == (Decimal(charge_value) - Decimal(gas)), '断言增加的金额是否是转账金额'
         # 断言是否全部转出
-        assert Decimal(charge_value) == Decimal(collect_amount) + Decimal(collect_gas), '断言是否全部转出'
+        assert Decimal(charge_value) == (Decimal(collect_amount) + Decimal(gas)), '断言是否全部转出'
 
         INFO.logger.info('测试通过！')
         TestCloudWallet.test_case_passed = True
@@ -426,6 +425,26 @@ class TestCloudWallet:
         balance = result['data'][str(currency).lower()]
 
         return balance
+
+    def synchronous_height(self, height):
+        """
+        同步区块高度
+        :param height:
+        :return:
+        """
+        if height == 0:
+            sleep(self.scan_block_time * 20)
+            return
+        params = dict()
+        params['currency'] = self.currency
+        params['protocol'] = self.init_protocol
+        params['startIndex'] = height
+        params['endIndex'] = height
+
+        INFO.logger.info('')
+        INFO.logger.info('请求同步区块高度')
+        HttpRequest.post(url=f'/manager/wallet-order/block-reload', data=params, client='admin')
+        sleep(self.scan_block_time)
 
     def teardown_class(self):
         # 如果之前的测试用例没有通过，则不会执行下面的操作
