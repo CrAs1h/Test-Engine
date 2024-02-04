@@ -6,13 +6,13 @@
 # @File    ：view_api_group
 from flask import request
 
-from app.model.api_group import ApiGroup
-from app.model.api import Api
-from app.libs.red_print import RedPrint
-from app.libs.error_code import Success
-from app.libs.auth_token import auth
-from app.validators.forms_api_group import ApiGroupBaseForms, ApiGroupListForms
-from app.controller.api_group_controller import ApiGroupController
+from _apps.app.model.api_group import ApiGroup
+from _apps.app.model.api import Api
+from _apps.app.libs.red_print import RedPrint
+from _apps.app.libs.error_code import Success
+from _apps.app.libs.auth_token import auth
+from _apps.app.validators.forms_api_group import ApiGroupBaseForms, ApiGroupListForms
+from _apps.app.controller.api_group_controller import ApiGroupController
 
 api = RedPrint('api_group')
 

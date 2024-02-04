@@ -5,7 +5,6 @@
 import pymongo
 
 from utils import config
-from pymongo import ASCENDING, DESCENDING
 
 """
 使用方法见 MongoDB.md
@@ -92,7 +91,7 @@ class MongoDB:
 
 if __name__ == '__main__':
     mongo_db = MongoDB('superex', 'assets_statistics_day')
-    a = mongo_db.find_and_sort({"userId": 20220984}, [('window_start', ASCENDING)])
+    a = mongo_db.find_and_sort({"userId": 20220984}, [('window_start', 1)])
     print(a)
     from datetime import datetime
 

@@ -5,7 +5,6 @@ from typing import Text, Any
 import redis
 
 from utils import config
-from utils.logging.log_decorator import INFO
 
 
 class RedisHandler:
@@ -55,7 +54,7 @@ class RedisHandler:
             xx=name_exit
         )
 
-    def key_exit(self, key: Text):
+    def key_exist(self, key: Text):
         """
         判断redis中的key是否存在
         :param key:
@@ -108,11 +107,6 @@ class RedisHandler:
         """获取多个值"""
         results = self._redis.mget(*args)
         return results
-
-    # def del_all_cache(self):
-    #     """清理所有现在的数据"""
-    #     for key in self._redis.keys():
-    #         self.del_cache(key)
 
     def del_key(self, name):
         """

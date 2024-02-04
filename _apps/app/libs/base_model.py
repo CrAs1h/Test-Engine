@@ -11,7 +11,7 @@ from flask_sqlalchemy import SQLAlchemy as _SQLAlchemy
 from flask_sqlalchemy.query import Query as BaseQuery
 from sqlalchemy import Column, func, DATETIME, orm, inspect
 
-from app.libs.error_code import Fail
+from _apps.app.libs.error_code import Fail
 
 
 class SQLAlchemy(_SQLAlchemy):

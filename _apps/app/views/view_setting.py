@@ -6,12 +6,12 @@
 # @File     ：view_setting
 from flask import request
 
-from app.libs.red_print import RedPrint
-from app.libs.error_code import Success
-from app.libs.auth_token import auth
-from app.validators.forms_setting import SettingForm, SettingUpdateForm, SettingInfoForm
-from app.controller.setting_controller import SettingController
-from app.model.setting import Setting
+from _apps.app.libs.red_print import RedPrint
+from _apps.app.libs.error_code import Success
+from _apps.app.libs.auth_token import auth
+from _apps.app.validators.forms_setting import SettingForm, SettingUpdateForm, SettingInfoForm
+from _apps.app.controller.setting_controller import SettingController
+from _apps.app.model.setting import Setting
 
 api = RedPrint('setting')
 

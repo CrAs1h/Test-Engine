@@ -9,11 +9,11 @@ from time import time
 from werkzeug.security import check_password_hash
 from jwt import encode
 
-from setting import JWT_SECRET, JWT_EXPIRY_TIME
-from app.libs.red_print import RedPrint
-from app.validators.forms_user import UserLoginForm
-from app.model.user import User
-from app.libs.error_code import Success, AuthFailed
+from _apps.setting import JWT_SECRET, JWT_EXPIRY_TIME
+from _apps.app.libs.red_print import RedPrint
+from _apps.app.validators.forms_user import UserLoginForm
+from _apps.app.model.user import User
+from _apps.app.libs.error_code import Success, AuthFailed
 
 api = RedPrint('token')
 

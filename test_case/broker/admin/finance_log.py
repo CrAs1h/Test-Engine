@@ -40,6 +40,7 @@ class TestUserManage:
     def calculator(self, data_list):
         sum = 0
         for data in data_list:
+            withdrawal = 0
             if data['currency'] != 'usdt':
                 # 去 redis 拿当前现价
                 coin_price = eval(self.r.get_hget('spot:new:price', data['currency'] + '_usdt'))['price']

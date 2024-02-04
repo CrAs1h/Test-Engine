@@ -7,12 +7,12 @@
 from sqlalchemy import and_
 from flask import request
 
-from app.libs.red_print import RedPrint
-from app.libs.error_code import Success, Fail
-from app.libs.auth_token import auth
-from app.controller.tags_controller import TagsController
-from app.model.tags import Tags
-from app.validators.forms_tags import TagForms, TagUpdateForms
+from _apps.app.libs.red_print import RedPrint
+from _apps.app.libs.error_code import Success, Fail
+from _apps.app.libs.auth_token import auth
+from _apps.app.controller.tags_controller import TagsController
+from _apps.app.model.tags import Tags
+from _apps.app.validators.forms_tags import TagForms, TagUpdateForms
 
 api = RedPrint('tags')
 

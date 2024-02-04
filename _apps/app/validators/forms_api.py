@@ -7,7 +7,7 @@
 from wtforms import StringField, IntegerField
 from wtforms.validators import DataRequired, length, regexp, Optional
 
-from app.libs.forms import BaseForm as Form
+from _apps.app.libs.forms import BaseForm as Form
 
 
 class ApiBaseForms(Form):

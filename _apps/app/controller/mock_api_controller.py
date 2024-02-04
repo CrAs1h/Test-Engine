@@ -5,10 +5,10 @@
 # @Time    : 2022/7/26 16:04
 # @Site    : https://gitee.com/chunhuayuyun
 # @File    ：mock_api_controller.py
-from app.model.mock_api import MockApi
-from app.libs.base_model import db
+from _apps.app.model.mock_api import MockApi
+from _apps.app.libs.base_model import db
 from demjson import decode, JSONDecodeError
-from app.libs.error_code import APIException
+from _apps.app.libs.error_code import APIException
 
 
 class MockApiController:

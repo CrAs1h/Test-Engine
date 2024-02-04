@@ -8,7 +8,7 @@ from enum import Enum
 
 from sqlalchemy import Column, INTEGER, VARCHAR
 
-from app.libs.base_model import Base, MixinJSONSerializer
+from _apps.app.libs.base_model import Base, MixinJSONSerializer
 
 
 class TagsType(Enum):

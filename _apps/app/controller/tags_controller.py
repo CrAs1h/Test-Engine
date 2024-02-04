@@ -4,9 +4,9 @@
 # @Author  : linlvfei2008@126.com
 # @Time    : 2022/2/23 16:33
 # @File    ：tags_controller
-from app.model.tags import Tags
-from app.libs.base_model import db
-from app.libs.error_code import Fail
+from _apps.app.model.tags import Tags
+from _apps.app.libs.base_model import db
+from _apps.app.libs.error_code import Fail
 
 
 class TagsController:

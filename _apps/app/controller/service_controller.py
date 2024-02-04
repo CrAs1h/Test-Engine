@@ -5,9 +5,9 @@
 # @Time    : 2021/12/7 14:25
 # @Site    : https://gitee.com/chunhuayuyun
 # @File    ：service_controller.py
-from app.model.service import Service
-from app.libs.base_model import db
-from app.libs.error_code import Fail
+from _apps.app.model.service import Service
+from _apps.app.libs.base_model import db
+from _apps.app.libs.error_code import Fail
 
 
 class ServiceController:

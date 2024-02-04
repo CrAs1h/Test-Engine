@@ -4,7 +4,7 @@
 # @Author  : linlvfei2008@126.com
 # @Time    : 2022/1/21 15:57
 # @File    ：scope
-from app.libs.error_code import AuthFailed, Forbidden
+from _apps.app.libs.error_code import AuthFailed, Forbidden
 
 """
 权限的层级由小至大

@@ -5,7 +5,7 @@
 # @Time    : 2022/8/5 16:31
 # @File    ：mock_api_record
 from sqlalchemy import Column, INTEGER, VARCHAR, JSON
-from app.libs.base_model import Base, MixinJSONSerializer
+from _apps.app.libs.base_model import Base, MixinJSONSerializer
 
 
 class MockApiRecord(Base, MixinJSONSerializer):

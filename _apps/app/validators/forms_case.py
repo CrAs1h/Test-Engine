@@ -7,7 +7,7 @@
 from wtforms import StringField
 from wtforms.validators import DataRequired
 
-from app.libs.forms import BaseForm as Form
+from _apps.app.libs.forms import BaseForm as Form
 
 
 class CaseBaseForms(Form):

@@ -7,7 +7,7 @@
 from wtforms import Form
 from flask import request
 
-from app.libs.error_code import ParameterException
+from _apps.app.libs.error_code import ParameterException
 
 
 class BaseForm(Form):

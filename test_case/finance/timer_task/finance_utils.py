@@ -51,5 +51,4 @@ class FinanceAccount:
 
 if __name__ == '__main__':
     f = FinanceAccount()
-    a = f.reset_user_account(100)
-    print(a)
+    f.reset_user_account(100)

@@ -9,7 +9,7 @@ from enum import Enum, unique
 
 from sqlalchemy import Column, INTEGER, VARCHAR
 
-from app.libs.base_model import Base, MixinJSONSerializer
+from _apps.app.libs.base_model import Base, MixinJSONSerializer
 
 
 @unique

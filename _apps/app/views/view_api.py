@@ -7,12 +7,12 @@
 from flask import request
 from flasgger import swag_from
 
-from app.model.api import Api
-from app.libs.red_print import RedPrint
-from app.libs.error_code import Success, Fail
-from app.libs.auth_token import auth
-from app.validators.forms_api import ApiBaseForms, ApiListForms
-from app.controller.api_controller import ApiController
+from _apps.app.model.api import Api
+from _apps.app.libs.red_print import RedPrint
+from _apps.app.libs.error_code import Success, Fail
+from _apps.app.libs.auth_token import auth
+from _apps.app.validators.forms_api import ApiBaseForms, ApiListForms
+from _apps.app.controller.api_controller import ApiController
 
 api = RedPrint('api')
 

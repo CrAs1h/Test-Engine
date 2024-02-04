@@ -4,8 +4,8 @@
 # @Author  : linlvfei2008@126.com
 # @Time    : 2021/12/7 15:58
 # @File    ：setting_controller
-from app.libs.base_model import db
-from app.model.setting import Setting, SettingStatus
+from _apps.app.libs.base_model import db
+from _apps.app.model.setting import Setting, SettingStatus
 
 
 class SettingController:

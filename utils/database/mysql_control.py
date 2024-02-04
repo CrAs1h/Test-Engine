@@ -342,6 +342,7 @@ if __name__ == '__main__':
     # SuperexOtc().otc_user_assets(user_id=1)
     db = MysqlDB()
     from pymysql.err import IntegrityError
+
     try:
         _sql = (f"INSERT INTO `superex_trade`.`spot_user_assets` (`tenant_id`, `user_id`, `currency`, `available`,"
                 f" `frozen`,`create_time`) "

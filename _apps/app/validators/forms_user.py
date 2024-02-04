@@ -8,7 +8,7 @@
 from wtforms import StringField
 from wtforms.validators import DataRequired, length
 
-from app.libs.forms import BaseForm as Form
+from _apps.app.libs.forms import BaseForm as Form
 from wtforms import validators
 
 

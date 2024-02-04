@@ -7,13 +7,13 @@
 # @File    ：user.py
 from flask import request, g
 
-from app.libs.red_print import RedPrint
-from app.libs.error_code import Success, Fail
-from app.libs.auth_token import auth
-from app.validators.forms_user import UserRegisterForm, UserUpdateForm, UserUpdatePassWordForm
+from _apps.app.libs.red_print import RedPrint
+from _apps.app.libs.error_code import Success, Fail
+from _apps.app.libs.auth_token import auth
+from _apps.app.validators.forms_user import UserRegisterForm, UserUpdateForm, UserUpdatePassWordForm
 
-from app.controller.user_controller import UserController
-from app.model.user import User
+from _apps.app.controller.user_controller import UserController
+from _apps.app.model.user import User
 
 api = RedPrint('user')
 

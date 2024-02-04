@@ -5,8 +5,8 @@
 # @Time    : 2022/7/26 16:04
 # @Site    : https://gitee.com/chunhuayuyun
 # @File    ：mock_api_controller.py
-from app.model.mock_api_record import MockApiRecord
-from app.libs.base_model import db
+from _apps.app.model.mock_api_record import MockApiRecord
+from _apps.app.libs.base_model import db
 
 
 class MockApiRecordController:

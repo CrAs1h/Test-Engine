@@ -3,7 +3,7 @@
 # Author:   Otter.Lin
 # Describe:
 from decimal import Decimal
-from utils.database.redis_control import RedisHandler
+from utils.database.redis import RedisHandler
 from utils.logging.log_decorator import INFO
 
 

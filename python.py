@@ -31,12 +31,11 @@ from demjson import encode
 print(encode(data_list))
 print(encode(ba_data))
 
-
 ba_data = list()
 for x in range(0, 180):
     number = round(uniform(900, 1200), 6)
 
-    ba_dt = TimeUtils().calculate_time(now, days=-180+x)
+    ba_dt = TimeUtils().calculate_time(now, days=-180 + x)
     ba_t = TimeUtils().timestamp_convert(ba_dt) * 1000
 
     ba = {
@@ -54,15 +53,8 @@ for x in range(0, 180):
     ba_data.append(ba)
 print(encode(ba_data))
 
-
 a = '1'
 b = None
 
 if a:
     print(111111111111111111111)
-
-from requests import post
-a = {"token":"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ0b2tlbktleSI6ImFkbWluOmp3dDphZG1pbjozODpkY2NiMzk5ZTVkOGE0NTU4OGJlYzgwMGYiLCJzYWx0IjoiZDM4MTg4MGI1MDY0NDhkZGE3NTM2OTZlXzE5Mi4xNjguMTAuMTM3IiwibG9naW5UeXBlIjoiYWRtaW4iLCJzZXNzaW9uSWQiOiJzaGlybzpzZXNzaW9uOm1hbmFnZXI6MGZhYmE4YmEtMmRjZi00YzQ3LWI1MjQtZDkzZGMyYTUzYjUyIiwidXNlck5hbWUiOiJPdHRlciIsImV4cCI6MTcwNjg3MDEwNywidXNlcklkIjozOH0.yX58pfJWm5iUo50lcyrmqYlDYulLDJZNIV1g3qja0mk"}
-b= {"currency":"oort","endIndex":1606222,"protocol":"oort","startIndex":1606222}
-a= post('https://test-api.superex.bike/manager/wallet-order/block-reload',data=b,headers=a)
-print(a.text)

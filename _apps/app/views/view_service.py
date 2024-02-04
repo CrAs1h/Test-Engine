@@ -8,12 +8,12 @@
 from sqlalchemy import and_
 from flask import request
 
-from app.libs.red_print import RedPrint
-from app.libs.error_code import Success, Fail
-from app.libs.auth_token import auth
-from app.model.service import Service
-from app.validators.forms_service import ServiceBaseForms
-from app.controller.service_controller import ServiceController
+from _apps.app.libs.red_print import RedPrint
+from _apps.app.libs.error_code import Success, Fail
+from _apps.app.libs.auth_token import auth
+from _apps.app.model.service import Service
+from _apps.app.validators.forms_service import ServiceBaseForms
+from _apps.app.controller.service_controller import ServiceController
 
 api = RedPrint('service')
 

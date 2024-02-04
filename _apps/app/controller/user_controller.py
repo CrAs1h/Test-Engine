@@ -5,8 +5,8 @@
 # @Time    : 2021/12/7 13:55
 # @Site    : https://gitee.com/chunhuayuyun
 # @File    ：user_controller.py
-from app.model.user import User, UserStatus
-from app.libs.base_model import db
+from _apps.app.model.user import User, UserStatus
+from _apps.app.libs.base_model import db
 
 
 class UserController:

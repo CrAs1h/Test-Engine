@@ -7,13 +7,13 @@
 from flask import request
 from sqlalchemy import and_
 from demjson import JSONDecodeError
-from app.libs.red_print import RedPrint
-from app.libs.error_code import Success, NotFound, APIException
-from app.libs.auth_token import auth
-from app.controller.mock_api_controller import MockApiController
-from app.validators.forms_mock_api import MockApiBaseForms, MockApiListForms, MockApiUpdate
-from app.model.mock_api import MockApi
-from app.controller.mock_api_record_controller import MockApiRecordController
+from _apps.app.libs.red_print import RedPrint
+from _apps.app.libs.error_code import Success, NotFound, APIException
+from _apps.app.libs.auth_token import auth
+from _apps.app.controller.mock_api_controller import MockApiController
+from _apps.app.validators.forms_mock_api import MockApiBaseForms, MockApiListForms, MockApiUpdate
+from _apps.app.model.mock_api import MockApi
+from _apps.app.controller.mock_api_record_controller import MockApiRecordController
 
 api = RedPrint('mock_api')
 

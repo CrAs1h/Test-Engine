@@ -5,9 +5,9 @@
 # @Time    : 2021/03/07 16:04
 # @Site    : https://gitee.com/chunhuayuyun
 # @File    ：api_controller.py
-from app.model.api_group import ApiGroup
-from app.libs.base_model import db
-from app.libs.error_code import Fail
+from _apps.app.model.api_group import ApiGroup
+from _apps.app.libs.base_model import db
+from _apps.app.libs.error_code import Fail
 
 
 class ApiGroupController:

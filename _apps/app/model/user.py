@@ -9,7 +9,7 @@ from enum import IntEnum
 from sqlalchemy import Column, INTEGER, VARCHAR, SMALLINT
 from werkzeug.security import generate_password_hash
 
-from app.libs.base_model import Base
+from _apps.app.libs.base_model import Base
 
 
 class UserStatus(IntEnum):

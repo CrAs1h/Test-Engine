@@ -10,9 +10,9 @@ from jwt.exceptions import ExpiredSignatureError, InvalidSignatureError, DecodeE
 from flask_httpauth import HTTPTokenAuth
 from flask import g, request
 
-from setting import JWT_SECRET
-from app.libs.error_code import AuthFailed
-from app.libs.scope import is_in_scope
+from _apps.setting import JWT_SECRET
+from _apps.app.libs.error_code import AuthFailed
+from _apps.app.libs.scope import is_in_scope
 
 auth = HTTPTokenAuth()
 

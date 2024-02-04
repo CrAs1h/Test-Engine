@@ -75,6 +75,7 @@ def get_swap_amount(user_id, is_account=True, price='mysql'):
     获取合约的资产总值
     :param user_id:
     :param is_account:
+    :param price:
     :return:
     """
     coin_list = dict()
@@ -192,6 +193,7 @@ def get_p2p_amount(user_id, is_account=True, price='mysql'):
     获取P2P资产
     :param user_id:
     :param is_account:
+    :param price:
     :return:
     """
     # 获取P2P当前资产
@@ -316,6 +318,7 @@ def get_et_rewards_amount(user_id, is_account=True, price='mysql'):
     """
     :param user_id:
     :param is_account:
+    :param price:
     :return:
     """
     coin_list = dict()
@@ -358,6 +361,7 @@ def get_scs_amount(user_id, is_account=True, price='mysql'):
     """
     :param user_id:
     :param is_account:
+    :param price:
     :return:
     """
     coin_list = dict()
@@ -514,8 +518,6 @@ def get_spot_trade(user_id, currency):
         symbol = order['symbol']
         # 1 买， 2 卖
         trade_type = order['trade_type']
-        price = order['price']
-        amount = order['trade_number']
         usdt_price = order['usdt_price']
         if currency in symbol:
             left, right = str(symbol).split('_')
@@ -533,7 +535,6 @@ def get_spot_trade(user_id, currency):
                     buy += usdt_price
             else:
                 raise ValueError('trade_type error')
-    # return 0, 0
     return buy, shell
 
 
@@ -860,7 +861,8 @@ def add_spot_seven_day(user_id):
         ads_now = TimeUtils().calculate_time(time_format='D', time_type='str', days=x) + ' 00:00:00'
         ads_time = TimeUtils().calculate_time(now, time_format='D', time_type='str', days=-1)
 
-        sql = f"INSERT INTO ads_user_assets_statistics_spot_day PARTITION(dt='{ads_time}') VALUES('{_id}',{user_id},{usdt},'{ads_now}')"
+        sql = (f"INSERT INTO ads_user_assets_statistics_spot_day PARTITION(dt='{ads_time}') "
+               f"VALUES('{_id}',{user_id},{usdt},'{ads_now}')")
         print(sql)
         imp.execute(sql)
         print()

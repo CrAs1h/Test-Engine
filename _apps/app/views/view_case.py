@@ -5,11 +5,11 @@
 # @Describe:
 from flask import request
 
-from app.libs.red_print import RedPrint
-from app.libs.error_code import Success
-from app.libs.auth_token import auth
-from app.validators.forms_case import CaseBaseForms, CaseInfoForms
-from app.controller.case_controller import CaseController
+from _apps.app.libs.red_print import RedPrint
+from _apps.app.libs.error_code import Success
+from _apps.app.libs.auth_token import auth
+from _apps.app.validators.forms_case import CaseBaseForms, CaseInfoForms
+from _apps.app.controller.case_controller import CaseController
 
 api = RedPrint('case')
 
