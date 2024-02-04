@@ -35,13 +35,13 @@ from utils.selenium.blockchina_browser import BlockchainBrowser
 @allure.severity("normal")
 class TestCloudWallet:
     # TODO 交易哈希
-    hash = '0x9d6c329741515d48a5f4354fc7837ce69eec726c63ac84ac767cb16ef554c790'
+    hash = '0xe0ef3124ecba989295a5a95b084e46142eb6776c62ea80a9a775281fe468cffe'
     # TODO 测试的币名
-    currency = 'oort'
+    currency = 'octa'
     # TODO 是否是代币
     is_token = False
     # TODO 测试的链名字
-    protocol = 'oort'
+    protocol = 'octa'
     # TODO 如果该值大于0则需要测试归集，归集的最小数量，通常转入金额是他的 1.5倍，且大于最小充值金额
     collection_min_amount = Decimal('0.00063')
     # TODO 用户ID
@@ -283,7 +283,7 @@ class TestCloudWallet:
                                                          type=4, status=1, _assert=True)
         collect_hash = collect_order[0]['tx_id']
         collect_amount = collect_order[0]['amount']
-        collect_gas = collect_order[0]['gas']
+        # collect_gas = collect_order[0]['gas']
 
         # 使用归集订单的hash
         url = self.base_url.replace('${txId}', collect_hash)

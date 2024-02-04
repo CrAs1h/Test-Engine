@@ -41,9 +41,9 @@ class TestCloudWallet:
     # TODO 会自动获取请求的用户ID(也可手动填入，目前不支持其他账号)
     user_id = 20220957
     # TODO 测试的币名
-    currency = 'oort'
+    currency = 'octa'
     # TODO 测试的链名字
-    protocol = 'oort'
+    protocol = 'octa'
     # todo 接受账户 USERID，一般不用修改
     receive_user_id = 20220958
     # todo 区块浏览器刷新频率
@@ -220,9 +220,13 @@ class TestCloudWallet:
             INFO.logger.info(f'接收者ID:{self.receive_user_id}, 钱包地址：{self.receive_address}')
 
         # 生成在最小提币数量，和自动审核数量之间的随机提币金额
-        TestCloudWallet.transfer_amount = round(
-            uniform(float(self.withdraw_min_amount), float(self.auto_audit_amount)), 3
-        )
+        if float(self.auto_audit_amount) == 0:
+            TestCloudWallet.transfer_amount = float(self.withdraw_min_amount)
+        else:
+
+            TestCloudWallet.transfer_amount = round(
+                uniform(float(self.withdraw_min_amount), float(self.auto_audit_amount)), 3
+            )
 
         INFO.logger.info('发起站内转账')
         self.send_withdraw(self.transfer_amount, self.receive_address)

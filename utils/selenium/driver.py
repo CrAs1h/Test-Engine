@@ -4,8 +4,7 @@
 # Describe:
 """
 # 基础使用教程
-https://oollxianluo.blog.csdn.net/article/details/133297479?spm=1001.2101.3001.6650.3&utm_medium=distribute.pc_relevant.none-task-blog-2%7Edefault%7EYuanLiJiHua%7EPosition-3-133297479-blog-82222854.235%5Ev39%5Epc_relevant_default_base&depth_1-utm_source=distribute.pc_relevant.none-task-blog-2%7Edefault%7EYuanLiJiHua%7EPosition-3-133297479-blog-82222854.235%5Ev39%5Epc_relevant_default_base&utm_relevant_index=4
-ps : 可以绕过安装浏览器驱动部分，因为现在的 PYTHON 包自己就带了驱动
+https://oollxianluo.blog.csdn.net/article/details/133297479
 """
 # https://googlechromelabs.github.io/chrome-for-testing/
 # https://kling.cn/detail/65535bd709082.html

@@ -28,7 +28,6 @@ class BlockchainBrowser:
         # 有些浏览器是渲染完页面通过JS加载数据，需要等待数据加载完成
         self.sleep_time = 10
 
-    # todo 高度获取没写
     def polygon(self, is_token: bool = False) -> TransferInfo:
         while True:
             try:
@@ -38,6 +37,7 @@ class BlockchainBrowser:
                     xpath_from = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[7]/div[2]/div/span/a'
                     xpath_to = '//*[@id="nav_pane_erc20_transfer"]/div/div/span[2]/a[2]'
                     xpath_gas = '//*[@id="ContentPlaceHolder1_spanTxFee"]/div/span[1]'
+                    xpath_height = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[3]/div[2]/div/span[1]/a'
                     xpath_status = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[2]/div[2]/span'
 
                     _value = self.driver.find_element(By.XPATH, xpath_value).text
@@ -46,6 +46,7 @@ class BlockchainBrowser:
                     _to_address = _to_address.split('/')[-1].split('?')[1][2:]
                     _gas = self.driver.find_element(By.XPATH, xpath_gas).text
                     _gas = Decimal(_gas.replace(' MATIC', ''))
+                    _height = self.driver.find_element(By.XPATH, xpath_height).text
                     _status = self.driver.find_element(By.XPATH, xpath_status).text
 
                 else:
@@ -54,6 +55,7 @@ class BlockchainBrowser:
                     xpath_from = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[7]/div[2]/div/span/a'
                     xpath_to = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[8]/div[2]/div/span/a'
                     xpath_gas = '//*[@id="ContentPlaceHolder1_spanTxFee"]/div/span[1]'
+                    xpath_height = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[3]/div[2]/div/span[1]/a'
                     xpath_status = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[2]/div[2]/span'
 
                     _value = self.driver.find_element(By.XPATH, xpath_value).text
@@ -61,6 +63,7 @@ class BlockchainBrowser:
                     _to_address = self.driver.find_element(By.XPATH, xpath_to).text
                     _gas = self.driver.find_element(By.XPATH, xpath_gas).text
                     _gas = Decimal(_gas.replace(' MATIC', ''))
+                    _height = self.driver.find_element(By.XPATH, xpath_height).text
                     _status = self.driver.find_element(By.XPATH, xpath_status).text
 
                 if _status == 'Success':
@@ -68,7 +71,7 @@ class BlockchainBrowser:
                 else:
                     _status = False
 
-                yield TransferInfo(_value, _from_address, _to_address, _gas, _status)
+                yield TransferInfo(_value, _from_address, _to_address, _gas, _status, _height)
 
             except (NoSuchElementException, StaleElementReferenceException):
                 INFO.logger.warning('链上交易处理中...')
@@ -76,7 +79,6 @@ class BlockchainBrowser:
 
             self.driver.refresh()
 
-    # todo 高度获取没写
     def avalanchec(self, is_token: bool = False) -> TransferInfo:
         while True:
             try:
@@ -88,6 +90,7 @@ class BlockchainBrowser:
                     xpath_to = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[8]/div[2]/ul/li/div/a[2]'
                     xpath_gas = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[10]/div[2]/span/span'
                     xpath_status = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[3]/div[2]/span'
+                    xpath_height = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[4]/div[2]/a/span'
 
                     _value = self.driver.find_element(By.XPATH, xpath_value).text
                     _value = Decimal(_value.split(' ')[0])
@@ -97,12 +100,14 @@ class BlockchainBrowser:
                     _gas = self.driver.find_element(By.XPATH, xpath_gas).text
                     _gas = Decimal(_gas.split(' ')[0])
                     _status = self.driver.find_element(By.XPATH, xpath_status).text
+                    _height = self.driver.find_element(By.XPATH, xpath_height).text
                 else:
                     xpath_value = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[9]/div[2]/span'
                     xpath_from = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[7]/div[2]/div/a/span[2]'
                     xpath_to = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[8]/div[2]/div/div/div/a/span'
                     xpath_gas = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[10]/div[2]/span/span'
                     xpath_status = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[3]/div[2]/span'
+                    xpath_height = '//*[@id="__next"]/div/div/div/div/div[2]/div/div[2]/div[4]/div[2]/a/span'
 
                     _value = self.driver.find_element(By.XPATH, xpath_value).text
                     _value = Decimal(_value.split(' ')[0])
@@ -111,6 +116,7 @@ class BlockchainBrowser:
                     _gas = self.driver.find_element(By.XPATH, xpath_gas).text
                     _gas = Decimal(_gas.split(' ')[0])
                     _status = self.driver.find_element(By.XPATH, xpath_status).text
+                    _height = self.driver.find_element(By.XPATH, xpath_height).text
 
                 if _status == 'Success':
                     _status = True
@@ -141,8 +147,7 @@ class BlockchainBrowser:
                     _value = self.driver.find_element(By.XPATH, xpath_value).text
                     _value = Decimal(_value.split(' ')[0])
                     _from_address = self.driver.find_element(By.XPATH, xpath_from).text
-                    _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href')
-                    _to_address = _to_address.split('/')[-1]
+                    _to_address = self.driver.find_element(By.XPATH, xpath_to).text
                     _gas = self.driver.find_element(By.XPATH, xpath_gas).text
                     _gas = Decimal(_gas.split(' ')[0])
                     _status = self.driver.find_element(By.XPATH, xpath_status).text
@@ -181,15 +186,72 @@ class BlockchainBrowser:
 
             self.driver.refresh()
 
+    def octa(self, is_token: bool = False) -> TransferInfo:
+        while True:
+            try:
+                # 可能出现页面自动刷新的情况，这边等他刷新完
+                sleep(self.sleep_time)
+                if is_token:
+                    xpath_value = ''
+                    xpath_from = ''
+                    xpath_to = ''
+                    xpath_gas = ''
+                    xpath_status = ''
+                    xpath_height = ''
+
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text
+                    _from_address = self.driver.find_element(By.XPATH, xpath_from).text
+                    _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href')
+                    _gas = self.driver.find_element(By.XPATH, xpath_gas).text
+                    _status = self.driver.find_element(By.XPATH, xpath_status).text
+                    _height = self.driver.find_element(By.XPATH, xpath_height).text
+
+                else:
+
+                    xpath_value = '/html/body/div[1]/main/section/section/div[1]/div/div/div/dl[8]/dd'
+                    xpath_from = '/html/body/div[1]/main/section/section/div[1]/div/div/div/dl[6]/dd/a/span/span[1]'
+                    xpath_to = '/html/body/div[1]/main/section/section/div[1]/div/div/div/dl[7]/dd/a/span/span[1]'
+                    xpath_gas = '/html/body/div[1]/main/section/section/div[1]/div/div/div/dl[9]/dd'
+                    xpath_status = '/html/body/div[1]/main/section/section/div[1]/div/div/div/dl[2]/dd/span'
+                    xpath_height = '/html/body/div[1]/main/section/section/div[1]/div/div/div/dl[4]/dd/a'
+
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text
+                    temp = _value.replace(' ', '')
+                    octa_index = temp.index('OCTA')
+                    _value = temp[0:octa_index]
+
+                    _from_address = self.driver.find_element(By.XPATH, xpath_from).text
+                    _to_address = self.driver.find_element(By.XPATH, xpath_to).text
+                    _gas = self.driver.find_element(By.XPATH, xpath_gas).text
+                    temp = _gas.replace(' ', '')
+                    octa_index = temp.index('OCTA')
+                    _gas = temp[0:octa_index]
+
+                    _status = self.driver.find_element(By.XPATH, xpath_status).text
+                    _height = self.driver.find_element(By.XPATH, xpath_height).text
+
+                if _status == 'Success':
+                    _status = True
+                else:
+                    _status = False
+
+                yield TransferInfo(_value, _from_address, _to_address, _gas, _status, _height)
+
+            except (NoSuchElementException, StaleElementReferenceException):
+                INFO.logger.warning('链上交易处理中...')
+                yield TransferInfo()
+
+            self.driver.refresh()
+
     def __del__(self):
         self.driver.quit()
 
 
 if __name__ == '__main__':
-    url = 'https://mainnet-scan.oortech.com/tx/0xd0776f466348cc29f3de8b13d595d6f7a5f345e89c2761836f6832fe0203c0f6'
+    url = 'https://explorer.octa.space/tx/0x24987fc712cf589a58ba70f1917f40c6cb6859c67b1ff2000040abc206c6731f'
     # url = 'https://snowtrace.io/tx/0x7fbaad2997472df1e58a0e65424b28889633a6eaac6837dc54400d4e6bb1a8a6'
     c = BlockchainBrowser(url)
-    f = c.oort(is_token=False)
+    f = c.octa(is_token=False)
     while True:
         # 循环内做确认中的状态断言
         transactions = next(f)
