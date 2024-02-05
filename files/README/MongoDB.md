@@ -6,7 +6,7 @@
 from utils.database.mongo_control import MongoDB
 
 mongo_db = MongoDB('superex', 'assets_statistics_day')
-mongo_db.get_one()
+mongo_db.find_one({"test": 123})
 ```
 
 ## 查询表达式
