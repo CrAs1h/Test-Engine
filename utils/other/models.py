@@ -159,14 +159,6 @@ class RedisDB(BaseModel):
     user: Union[int, None] = None
 
 
-class RedShift(BaseModel):
-    host: Union[Text, None] = None
-    port: Union[Text, None] = None
-    database: Union[Text, None] = None
-    password: Union[Text, None] = None
-    user: Union[Text, None] = None
-
-
 class Webhook(BaseModel):
     webhook: Union[Text, None]
 
@@ -189,7 +181,6 @@ class Config(BaseModel):
     mongo_db: "MongoDB"
     mysql_db: "MySqlDB"
     redis_db: 'RedisDB'
-    redshift: 'RedShift'
     mirror_source: Text
     wechat: "Webhook"
     email: "Email"

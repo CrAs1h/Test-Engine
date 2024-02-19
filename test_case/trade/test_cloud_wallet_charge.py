@@ -35,13 +35,13 @@ from utils.selenium.blockchina_browser import BlockchainBrowser
 @allure.severity("normal")
 class TestCloudWallet:
     # TODO 交易哈希
-    hash = '0xe0ef3124ecba989295a5a95b084e46142eb6776c62ea80a9a775281fe468cffe'
+    hash = '0xa963e0baf7c59bd3d4c9bf6d4ad969bc39358a39caef36e3902761173c156f27'
     # TODO 测试的币名
-    currency = 'octa'
+    currency = 'xeta'
     # TODO 是否是代币
     is_token = False
     # TODO 测试的链名字
-    protocol = 'octa'
+    protocol = 'XANA'
     # TODO 如果该值大于0则需要测试归集，归集的最小数量，通常转入金额是他的 1.5倍，且大于最小充值金额
     collection_min_amount = Decimal('0.00063')
     # TODO 用户ID

@@ -243,15 +243,68 @@ class BlockchainBrowser:
 
             self.driver.refresh()
 
+    def xana(self, is_token: bool = False) -> TransferInfo:
+        while True:
+            try:
+                # 可能出现页面自动刷新的情况，这边等他刷新完
+                sleep(self.sleep_time)
+                if is_token:
+                    xpath_value = ''
+                    xpath_from = ''
+                    xpath_to = ''
+                    xpath_gas = ''
+                    xpath_status = ''
+                    xpath_height = ''
+
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text
+                    _from_address = self.driver.find_element(By.XPATH, xpath_from).text
+                    _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href')
+                    _gas = self.driver.find_element(By.XPATH, xpath_gas).text
+                    _status = self.driver.find_element(By.XPATH, xpath_status).text
+                    _height = self.driver.find_element(By.XPATH, xpath_height).text
+
+                else:
+
+                    xpath_value = '/html/body/div[1]/main/section/section/div[1]/div/div/div/dl[8]/dd'
+                    xpath_from = '/html/body/div[1]/main/section/section/div[1]/div/div/div/dl[6]/dd/a/span/span[1]'
+                    xpath_to = '/html/body/div[1]/main/section/section/div[1]/div/div/div/dl[7]/dd/a/span/span[1]'
+                    xpath_gas = '/html/body/div[1]/main/section/section/div[1]/div/div/div/dl[9]/dd'
+                    xpath_status = '/html/body/div[1]/main/section/section/div[1]/div/div/div/dl[2]/dd/span'
+                    xpath_height = '/html/body/div[1]/main/section/section/div[1]/div/div/div/dl[4]/dd/a'
+
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text
+                    _value = _value.replace(' ', '').replace('XETA', '')
+
+                    _from_address = self.driver.find_element(By.XPATH, xpath_from).text
+                    _to_address = self.driver.find_element(By.XPATH, xpath_to).text
+                    _gas = self.driver.find_element(By.XPATH, xpath_gas).text
+                    _gas = _gas.replace(' ', '').replace('XETA', '')
+
+                    _status = self.driver.find_element(By.XPATH, xpath_status).text.replace(' ', '')
+                    _height = self.driver.find_element(By.XPATH, xpath_height).text
+
+                if _status == 'Success':
+                    _status = True
+                else:
+                    _status = False
+
+                yield TransferInfo(_value, _from_address, _to_address, _gas, _status, _height)
+
+            except (NoSuchElementException, StaleElementReferenceException):
+                INFO.logger.warning('链上交易处理中...')
+                yield TransferInfo()
+
+            self.driver.refresh()
+
     def __del__(self):
         self.driver.quit()
 
 
 if __name__ == '__main__':
-    url = 'https://explorer.octa.space/tx/0x24987fc712cf589a58ba70f1917f40c6cb6859c67b1ff2000040abc206c6731f'
+    url = 'https://xanachain.xana.net/tx/0xd968780073ff1712e21388f5f73196070f482e30149499b1943b1cbea06c9ec5'
     # url = 'https://snowtrace.io/tx/0x7fbaad2997472df1e58a0e65424b28889633a6eaac6837dc54400d4e6bb1a8a6'
     c = BlockchainBrowser(url)
-    f = c.octa(is_token=False)
+    f = c.xana(is_token=False)
     while True:
         # 循环内做确认中的状态断言
         transactions = next(f)

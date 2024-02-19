@@ -41,9 +41,9 @@ class TestCloudWallet:
     # TODO 会自动获取请求的用户ID(也可手动填入，目前不支持其他账号)
     user_id = 20220957
     # TODO 测试的币名
-    currency = 'octa'
+    currency = 'xeta'
     # TODO 测试的链名字
-    protocol = 'octa'
+    protocol = 'XANA'
     # todo 接受账户 USERID，一般不用修改
     receive_user_id = 20220958
     # todo 区块浏览器刷新频率
