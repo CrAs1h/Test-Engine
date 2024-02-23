@@ -257,7 +257,7 @@ class SqlTools:
                     condition += f' and {key} {value}'
                 elif str(value).lower()[:7] == "between":
                     condition += f' and {key} {value}'
-                elif key == ' limit':
+                elif key == 'limit':
                     limit = value
                 elif key == '_assert':
                     assert_flag = True
