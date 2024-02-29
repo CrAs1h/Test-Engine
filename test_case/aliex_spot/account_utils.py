@@ -711,6 +711,7 @@ def avg_price(user_id, _amount, last_price, currency, time):
     # 交易订单部分
     order_data = SuperexTrade.spot_order_record(
         user_id=user_id,
+
         symbol=f"like '%{currency}%'",
         create_time=f">='{time}'",
         order_by='create_time desc,id desc'

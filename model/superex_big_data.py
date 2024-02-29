@@ -184,6 +184,33 @@ class SuperexBigData:
 
     @staticmethod
     @SqlTools.table_custom_condition
+    def single_currency_chain_min_price(*args, **kwargs):
+        """
+        :return:
+        """
+        sql = "select * from `superex_big_data`.single_currency_chain_min_price"
+        return sql
+
+    @staticmethod
+    @SqlTools.table_custom_condition
+    def single_currency_ieo(*args, **kwargs):
+        """
+        :return:
+        """
+        sql = "select * from `superex_big_data`.single_currency_ieo"
+        return sql
+
+    @staticmethod
+    @SqlTools.table_custom_condition
+    def single_currency_k_line(*args, **kwargs):
+        """
+        :return:
+        """
+        sql = "select * from `superex_big_data`.single_currency_k_line"
+        return sql
+
+    @staticmethod
+    @SqlTools.table_custom_condition
     def snapshoot_platform_assets_statistics(*args, **kwargs):
         """
         :return:
