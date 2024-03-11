@@ -296,15 +296,68 @@ class BlockchainBrowser:
 
             self.driver.refresh()
 
+    def akash(self, is_token: bool = False) -> TransferInfo:
+        while True:
+            try:
+                # 可能出现页面自动刷新的情况，这边等他刷新完
+                sleep(self.sleep_time)
+                if is_token:
+                    xpath_value = ''
+                    xpath_from = ''
+                    xpath_to = ''
+                    xpath_gas = ''
+                    xpath_status = ''
+                    xpath_height = ''
+
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text
+                    _from_address = self.driver.find_element(By.XPATH, xpath_from).text
+                    _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href')
+                    _gas = self.driver.find_element(By.XPATH, xpath_gas).text
+                    _status = self.driver.find_element(By.XPATH, xpath_status).text
+                    _height = self.driver.find_element(By.XPATH, xpath_height).text
+
+                else:
+
+                    xpath_value = '//*[@id="__next"]/div[1]/div[1]/div[3]/div[3]/div/span/div[2]/div[2]/div/div/div/div/div/div/span/p/b'
+                    xpath_from = '//*[@id="__next"]/div[1]/div[1]/div[3]/div[3]/div/span/div[2]/div[2]/div/div/div/div/div/div/span/p/a[1]'
+                    xpath_to = '//*[@id="__next"]/div[1]/div[1]/div[3]/div[3]/div/span/div[2]/div[2]/div/div/div/div/div/div/span/p/a[2]'
+                    xpath_gas = '//*[@id="__next"]/div[1]/div[1]/div[3]/div[3]/div/span/div[1]/div[5]/p[2]'
+                    xpath_status = '//*[@id="__next"]/div[1]/div[1]/div[3]/div[3]/div/span/div[1]/div[7]/div/span/span'
+                    xpath_height = '//*[@id="__next"]/div[1]/div[1]/div[3]/div[3]/div/span/div[1]/div[3]/div/a'
+
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text
+                    _value = _value.replace(' ', '').replace('AKT', '')
+
+                    _from_address = self.driver.find_element(By.XPATH, xpath_from).text
+                    _to_address = self.driver.find_element(By.XPATH, xpath_to).text
+                    _gas = self.driver.find_element(By.XPATH, xpath_gas).text
+                    _gas = _gas.replace(' ', '').replace('AKT', '')
+
+                    _status = self.driver.find_element(By.XPATH, xpath_status).text.replace(' ', '')
+                    _height = self.driver.find_element(By.XPATH, xpath_height).text
+                    _height = _height.replace(',','')
+
+                if _status == 'Success':
+                    _status = True
+                else:
+                    _status = False
+
+                yield TransferInfo(_value, _from_address, _to_address, _gas, _status, _height)
+
+            except (NoSuchElementException, StaleElementReferenceException):
+                INFO.logger.warning('链上交易处理中...')
+                yield TransferInfo()
+
+            self.driver.refresh()
+
     def __del__(self):
         self.driver.quit()
 
 
 if __name__ == '__main__':
-    url = 'https://xanachain.xana.net/tx/0xd968780073ff1712e21388f5f73196070f482e30149499b1943b1cbea06c9ec5'
-    # url = 'https://snowtrace.io/tx/0x7fbaad2997472df1e58a0e65424b28889633a6eaac6837dc54400d4e6bb1a8a6'
+    url = 'https://bigdipper.live/akash/transactions/E083112009911368328E71AE9735EF67F72CF3C06B47EAA1772C8EC725D80A1A'
     c = BlockchainBrowser(url)
-    f = c.xana(is_token=False)
+    f = c.akash(is_token=False)
     while True:
         # 循环内做确认中的状态断言
         transactions = next(f)
