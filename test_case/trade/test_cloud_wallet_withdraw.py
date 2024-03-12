@@ -41,16 +41,16 @@ class TestCloudWallet:
     # TODO 会自动获取请求的用户ID(也可手动填入，目前不支持其他账号)
     user_id = 20220957
     # TODO 测试的币名
-    currency = 'Akt'
+    currency = 'OORT'
     # TODO 测试的链名字
-    protocol = 'AKASH'
+    protocol = 'OORT'
     # todo 接受账户 USERID，一般不用修改，
     # todo 请确保接受者的钱包已经创建
     receive_user_id = 20220958
     # todo 区块浏览器刷新频率
     refresh_time = 20
     # todo 链上提币地址，该地址为测试钱包的地址，一般不用修改
-    withdraw_address = 'akash1lu753zvqm624a6gmyfzgu87q87v9tfe0pxz4xg'
+    withdraw_address = '0xED5dD635551B7C5Ccf6bD1bD37fE4d66BB739F97'
     # todo 扫块等待时间
     scan_block_time = 10
     # 记录原址的链名称

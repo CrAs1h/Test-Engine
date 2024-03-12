@@ -24,10 +24,10 @@ class MongoDB:
 
     @staticmethod
     def _get_connect(host):
-        if host == '192.168.10.245':
-            return 'root', 'TS_mongo245', 27017
-        elif host == '192.168.10.243':
-            return 'mongodb', 'TS_mongod888', 27017
+        if host == '192.168.66.112':
+            return 'test-superex', 'TS_test_mongo112', 27017
+        elif host == '192.168.66.113':
+            return 'dev-superex', 'TS_dev_mongo113', 27017
         else:
             raise ValueError('请配置连接信息')
 

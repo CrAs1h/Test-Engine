@@ -62,10 +62,10 @@ class MysqlDB:
             :param host:
             :return:
             """
-            if host == '192.168.10.251':
-                return 'root', 'TS_mysql251', 3306
-            elif host == '192.168.10.79':
-                return 'dev_nova', 'TSmysql123', 3336
+            if host == '192.168.66.110':
+                return 'test-superex', 'TEST_Jd4W3zIYZmUboJZ', 3306
+            elif host == '192.168.66.111':
+                return 'dev_nova', 'DEV_LGPOiBLFdlPsh5W', 3306
             else:
                 raise ValueTypeError('请前往mysql_control 配置账号密码')
 

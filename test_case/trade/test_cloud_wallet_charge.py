@@ -35,13 +35,13 @@ from utils.selenium.blockchina_browser import BlockchainBrowser
 @allure.severity("normal")
 class TestCloudWallet:
     # TODO 交易哈希
-    hash = '1B921C64F32968CF3FBB1C8632D520953F985B45CEDB7607E226804371DC0B35'
-    # TODO 测试的币名
-    currency = 'akt'
+    hash = '0x3376273c8fbeabb6c52f28522792c8a4d00ee6502a0fe1d4faa760a787f54768'
+    # TODO 测试的币名(一定要注意大小写)
+    currency = 'OORT'
     # TODO 是否是代币
     is_token = False
     # TODO 测试的链名字
-    protocol = 'akash'
+    protocol = 'OORT'
     # TODO 如果该值大于0则需要测试归集，归集的最小数量，通常转入金额是他的 1.5倍，且大于最小充值金额
     collection_min_amount = Decimal('0.00063')
     # TODO 用户ID
@@ -424,7 +424,7 @@ class TestCloudWallet:
         INFO.logger.info('请求后台查询平台账户余额')
         result = HttpRequest.post(url=f'/manager/admin-address/balances', data=params_balances, client='admin',
                                   verify=False)
-        balance = result['data'][str(currency).lower()]
+        balance = result['data'][currency]
 
         return balance
 

@@ -26,10 +26,10 @@ class RedisHandler:
 
     @staticmethod
     def _get_connect(host):
-        if host == '192.168.10.78':
-            return 6379, 0, 'TSredis78'
-        elif host == '192.168.10.79':
-            return 36379, 0, 'TS_redis123'
+        if host == '192.168.66.112':
+            return 6379, 0, 'TS_test_redis112'
+        elif host == '192.168.66.113':
+            return 6379, 0, 'TS_dev_redis113'
         else:
             raise ValueError('host 配置未填写')
 

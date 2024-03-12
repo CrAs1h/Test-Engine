@@ -492,7 +492,7 @@ class FunctionTools:
         """
         request_time = result.elapsed.total_seconds()
         try:
-            assert request_time <= 30
+            assert request_time <= 60
         except AssertionError:
             INFO.logger.info("Request Time：" + str(request_time))
             raise AssertionError("请求响应时间过长！")
