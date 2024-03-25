@@ -61,3 +61,5 @@ if a:
 
 a ={"code":200,"data":{"OORT":"5.75308"}}
 print(a['data']['OORT'])
+is_assert_upper, is_assert_lower = False,False
+print(is_assert_lower,is_assert_upper)

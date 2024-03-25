@@ -6,9 +6,8 @@ from time import sleep
 from decimal import Decimal
 
 from json import dumps
-from requests import post
+from requests import post, get
 import allure
-import pytest
 
 from utils.database.model.spot import ModelSpot
 from utils.database.model.trade import ModelTrade
@@ -34,16 +33,17 @@ class TestRebate:
     _mbw = ModelBrokerWithDraw()
     r = RedisHandler()
 
-    base_url = 'http://192.168.10.215:51035'
+    base_url = 'http://192.168.66.164:32089'
+    kafka_url = 'http://192.168.66.166:31214'
     headers = {'Content-Type': 'application/json'}
-    # redis_key = 'spot:new:price:copy'
-    redis_key = 'spot:new:price'
+    redis_key = 'spot:new:price:copy'
+    # redis_key = 'spot:new:price'
 
     order_list = list()
     # 确定返佣系统，是代理商还是常规返佣
     rebate_system = None
     # 获取当前时间 年-月-日
-    current_time = TimeUtils().get_current_datetime('D') + ' 00:00:00'
+    current_time = TimeUtils().get_now_time(time_format='D', time_type='datetime')
     # 报表
     upper_day = None
     upper_all = None
@@ -60,18 +60,12 @@ class TestRebate:
 
     @classmethod
     def setup_class(cls):
-        # 这是交易者的ID ,即下级
-        cls.lower_user_id = 20221138
-        # cls.lower_user_id = 20221044
+        # TODO 这是交易者的ID ,即下级
+        cls.lower_user_id = 20221128
+        # TODO 1，合约；2，现货
         cls.trade_type = 1
-        # rats-brc20
-        # 1，合约；2，现货
-        cls.order_id = 335071245309968377
+        cls.order_id = 390176768187039744
         cls.sleep_time = 7
-        # 现货
-        # 334412857093390336
-        # 合约
-        # 335071245309968384
 
     @allure.story("返佣断言")
     def test_rebate(self):
@@ -227,6 +221,7 @@ class TestRebate:
         :param operating_amount: 所有币种的操作金额
         :return:
         """
+        sleep(3)
         INFO.logger.warning(original_data)
         INFO.logger.warning(operating_amount)
         # 返佣系統 1 常规，2 代理商
@@ -371,24 +366,30 @@ class TestRebate:
             for item in self.order_list:
                 one = dict()
                 one['id'] = item['id']
-                one['userId'] = item['user_id']
-                one['orderId'] = item['order_id']
-                one['orderOppositeId'] = item['order_opposite_id']
+                one['user_id'] = item['user_id']
+                one['order_id'] = item['order_id']
+                one['order_opposite_id'] = item['order_opposite_id']
                 one['symbol'] = item['symbol']
                 # 成交记录类型: 1=买单 2=卖单
-                one['tradeType'] = item['trade_type']
-                one['tradePrice'] = str(item['trade_price'])
-                one['tradeVolume'] = str(item['trade_volume'])
+                one['trade_type'] = item['trade_type']
+                one['trade_price'] = str(item['trade_price'])
+                one['trade_volume'] = str(item['trade_volume'])
                 one['profit'] = str(item['profit'])
                 one['fee'] = str(item['fee'])
-                one['feeCurrency'] = item['fee_currency']
+                one['fee_currency'] = item['fee_currency']
                 # 流动性方向,1:taker;2:maker
                 one['role'] = item['role']
-                data.append(one)
-            # 发送请求
-            INFO.logger.warning(data)
-            result = post(url=self.base_url + '/v3/public/mq-order-test', data=dumps(data), headers=self.headers)
-            INFO.logger.warning(result.json())
+
+                data = {
+                    'topic': 'superex_swap_front_order_record',
+                    'msg': one
+                }
+                # 发送请求
+                INFO.logger.warning(data)
+                result = get(
+                    url=self.kafka_url + f'/v3/private/price-warnings-push?topic=superex_swap_front_order_record&msg={one}')
+                print(result.text)
+
 
         else:
             for item in self.order_list:
@@ -409,7 +410,8 @@ class TestRebate:
                 data.append(one)
             # 发送请求
             INFO.logger.warning(data)
-            result = post(url=self.base_url + '/v3/public/spot-mq-order-test', data=dumps(data), headers=self.headers)
+            result = post(url=self.base_url + '/v3/public/spot-mq-order-test?count=1', data=dumps(data),
+                          headers=self.headers)
             INFO.logger.warning(result.json())
 
         # 等待队列相应
@@ -593,9 +595,4 @@ class TestRebate:
 
 
 if __name__ == '__main__':
-    pytest.main([
-        'te1st_v3_product_purchase.py',
-        '-s',
-        '-W',
-        'ignore:Module already imported:pytest.PytestWarning'
-    ])
+    pass

@@ -42,7 +42,7 @@ class TestSpotCoinIncome:
         current_number = SuperexTrade.spot_user_assets(user_id=self.user_id, currency=self.currency)[0]['available']
         mg = MongoDB('superex', 'user_currency_avg')
         # db_avg = SuperexBigData.user_currency_avg(user_id=self.user_id, currency=self.currency)[0]['avg_usdt']
-        db_avg = mg.find_one({"user_id":1})
+        db_avg = mg.find_one({"user_id": 1})
         # 计算平均价
         _avg_price = avg_price(self.user_id, self.before_amount, self.before_avg_price, self.currency, self.yesterday)
 
@@ -78,7 +78,6 @@ class TestSpotCoinIncome:
             if account['amount'] == Decimal('0.0') or currency == 'usdt':
                 continue
             if currency == 'trx':
-                print(1)
                 pass
             # 获取最新价
             new_currency_price = Calculate().change_usdt_big_data(1, currency)
