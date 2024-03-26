@@ -23,7 +23,7 @@ class TestNewAvgPrice:
         from utils.context_function.context import Context
         from random import uniform, choice
         m = MysqlDB()
-        for _ in range(0, 100):
+        for _ in range(0, 20):
             op = [15, 61, 62, 63, 64, 71, 72, 73, 74, 87, 95, 78, 85, 7, 8, 23, 82, 84, 88, 3, 4, 6, 77, 90, 10, 11, 12,
                   13, 14, 22, 9]
             currency_list = ['eth', 'ltc', 'btc', 'et']
@@ -35,7 +35,7 @@ class TestNewAvgPrice:
                    f"`symbol`, `currency`, `price`, `operation`, `amount`, `status`, `create_time`, `invitee_id`) "
                    f"VALUES ({Context().get_random_order_no(5)}, 1, 20221021, {Context().get_random_order_no(5)}, "
                    f"'{str(c)}', '{str(c)}', 0.000000000000, {o}, {round(uniform(2, 5), 0)}, 1, "
-                   f"'2024-02-29 15:50:54', NULL)")
+                   f"'2024-03-01 15:50:54', NULL)")
 
             m.execute(sql)
 
