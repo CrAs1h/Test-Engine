@@ -41,16 +41,15 @@ class TestCloudWallet:
     # TODO 会自动获取请求的用户ID(也可手动填入，目前不支持其他账号)
     user_id = 20220957
     # TODO 测试的币名
-    currency = 'xeta'
+    currency = 'Akt'
     # TODO 测试的链名字
-    protocol = 'XANA'
-    # todo 接受账户 USERID，一般不用修改
+    protocol = 'Akash'
+    # todo 接受账户 USERID，一般不用修改，(请确保接受者的钱包已经创建)
     receive_user_id = 20220958
     # todo 区块浏览器刷新频率
     refresh_time = 20
     # todo 链上提币地址，该地址为测试钱包的地址，一般不用修改
-    # withdraw_address = '0xc46b75dcAC5019a1F00E151E460e4efff3bD6BF6'
-    withdraw_address = '0xED5dD635551B7C5Ccf6bD1bD37fE4d66BB739F97'
+    withdraw_address = 'akash1lu753zvqm624a6gmyfzgu87q87v9tfe0pxz4xg'
     # todo 扫块等待时间
     scan_block_time = 10
     # 记录原址的链名称
@@ -152,7 +151,8 @@ class TestCloudWallet:
                 f"where currency='{self.currency}' and protocol='{self.protocol}' and user_id={self.user_id}"
             )
         # 请求获取地址
-        result = HttpRequest.post(url=f'/wallet/user-wallet-address/recharge-address/{self.currency_id}', client='app')
+        result = HttpRequest.post(url=f'/wallet/user-wallet-address/recharge-address/{self.currency_id}', client='app',
+                                  verify=False)
         # 等待请求生成数据
         sleep(1)
         # 获取数据库钱包地址
@@ -178,7 +178,8 @@ class TestCloudWallet:
 
         # 第二次测试，测试场景：已有钱包地址直接获取
         # 请求获取地址
-        result = HttpRequest.post(url=f'/wallet/user-wallet-address/recharge-address/{self.currency_id}', client='app')
+        result = HttpRequest.post(url=f'/wallet/user-wallet-address/recharge-address/{self.currency_id}', client='app',
+                                  verify=False)
         assert result['data']['address'] == TestCloudWallet.charge_address
 
     @pytest.mark.run(order=2)
@@ -242,7 +243,7 @@ class TestCloudWallet:
             _id = order_info[0]['id']
             # 意味要走审核，否则就是提现成功，走断言
             if status == 0:
-                result = HttpRequest.post(f'/manager/wallet-order/confirm/{_id}', client='admin')
+                result = HttpRequest.post(f'/manager/wallet-order/confirm/{_id}', client='admin', verify=False)
                 assert result['data'], '后台审核结果断言失败'
         else:
             raise AssertionError(f"查询提现订单时断言错误，当前订单为[{len(order_info)}]")
@@ -314,7 +315,7 @@ class TestCloudWallet:
             _id = order_info[0]['id']
             # 意味要走审核，否则就是提现成功，走断言
             if status == 0:
-                result = HttpRequest.post(f'/manager/wallet-order/confirm/{_id}', client='admin')
+                result = HttpRequest.post(f'/manager/wallet-order/confirm/{_id}', client='admin', verify=False)
                 assert result['data'], '后台审核结果断言失败'
         else:
             raise AssertionError(f"查询提现订单时断言错误，当前订单为[{len(order_info)}]")
@@ -400,7 +401,7 @@ class TestCloudWallet:
 
         INFO.logger.info('')
         INFO.logger.info('请求同步区块高度')
-        HttpRequest.post(url=f'/manager/wallet-order/block-reload', data=params, client='admin')
+        HttpRequest.post(url=f'/manager/wallet-order/block-reload', data=params, client='admin', verify=False)
         sleep(self.scan_block_time)
 
     def send_withdraw(self, transfer_amount, address):
@@ -414,7 +415,8 @@ class TestCloudWallet:
         data['num'] = str(transfer_amount)
         data['mailCode'] = '111111'
         data['phoneCode'] = '111111'
-        result = HttpRequest.post(url=f'/wallet/wallet/withdraw/{self.currency_id}', params=data, client='app')
+        result = HttpRequest.post(url=f'/wallet/wallet/withdraw/{self.currency_id}', params=data, client='app',
+                                  verify=False)
         assert result['data']
         INFO.logger.info(f"转账金额：{transfer_amount}，转账审核门槛：{self.auto_audit_amount}")
 

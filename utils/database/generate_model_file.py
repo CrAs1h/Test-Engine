@@ -15,8 +15,8 @@ class GenerateModelFile:
 
     def __init__(self):
         self.host = config.mysql_db.host
-        self.username = config.mysql_db.user
-        self.password = config.mysql_db.password
+        self.username = 'dev_nova'
+        self.password = 'DEV_LGPOiBLFdlPsh5W'
 
         self.conn = pymysql.connect(
             host=self.host,

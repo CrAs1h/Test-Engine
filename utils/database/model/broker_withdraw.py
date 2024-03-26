@@ -131,7 +131,7 @@ class ModelBrokerWithDraw:
         :return:
         """
         sql = (f"select * from `superex_broker`.user_assets "
-               f"where user_id = {user_id} and user_type={user_type} and trade_type= {trade_type} "
+               f"where user_id= {user_id} and user_type={user_type} and trade_type= {trade_type} "
                f"and currency='{currency}' and pending={pending} and settled={settled} "
                f"and withdrawal ={withdrawal} and total={total}")
         result = self._db.query(sql)

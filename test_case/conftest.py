@@ -89,7 +89,7 @@ def admin_login():
     headers = {"Content-Type": "application/x-www-form-urlencoded"}
 
     # 请求登录接口 ，verify 关闭SSL认证
-    res = requests.post(url=url, data=data, headers=headers)
+    res = requests.post(url=url, data=data, headers=headers,verify=False)
     if res.status_code == 200:
         token = res.json()['data']
         CacheHandler.update_cache(cache_name='admin_token', value=token)

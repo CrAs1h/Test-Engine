@@ -35,13 +35,13 @@ from utils.selenium.blockchina_browser import BlockchainBrowser
 @allure.severity("normal")
 class TestCloudWallet:
     # TODO 交易哈希
-    hash = '0xa963e0baf7c59bd3d4c9bf6d4ad969bc39358a39caef36e3902761173c156f27'
-    # TODO 测试的币名
-    currency = 'xeta'
+    hash = '9A057379DE5F88E2F1F85B4D29A1C918F3F2B69A6E5FCF40DE128CA62B029BF8'
+    # TODO 测试的币名(一定要注意大小写)
+    currency = 'Akt'
     # TODO 是否是代币
     is_token = False
     # TODO 测试的链名字
-    protocol = 'XANA'
+    protocol = 'Akash'
     # TODO 如果该值大于0则需要测试归集，归集的最小数量，通常转入金额是他的 1.5倍，且大于最小充值金额
     collection_min_amount = Decimal('0.00063')
     # TODO 用户ID
@@ -126,7 +126,8 @@ class TestCloudWallet:
 
         # 获取钱包地址
         INFO.logger.info('请求获取钱包充值地址')
-        HttpRequest.post(url=f'/wallet/user-wallet-address/recharge-address/{self.currency_id}', client='app')
+        HttpRequest.post(url=f'/wallet/user-wallet-address/recharge-address/{self.currency_id}', client='app',
+                         verify=False)
         sleep(1)
 
         if self.protocol == 'WEB3J':
@@ -272,7 +273,7 @@ class TestCloudWallet:
 
         # 请求归集
         INFO.logger.info('请求后台进行归集')
-        HttpRequest.post(url=f'/manager/wallet-order/collect', data=params, client='admin')
+        HttpRequest.post(url=f'/manager/wallet-order/collect', data=params, client='admin', verify=False)
         sleep(2)
 
         # 断言归集订单是否广播出去生成交易 hash
@@ -349,7 +350,7 @@ class TestCloudWallet:
         # 请求归集
         INFO.logger.info('')
         INFO.logger.info('请求后台进行充值GAS操作')
-        HttpRequest.post(url=f'/manager/wallet-order/collect', data=params, client='admin')
+        HttpRequest.post(url=f'/manager/wallet-order/collect', data=params, client='admin', verify=False)
         sleep(2)
 
         # 断言充值GAS订单是否生成广播【注意这里的USERID 是 0】
@@ -421,8 +422,9 @@ class TestCloudWallet:
         # 查询余额
         INFO.logger.info('')
         INFO.logger.info('请求后台查询平台账户余额')
-        result = HttpRequest.post(url=f'/manager/admin-address/balances', data=params_balances, client='admin')
-        balance = result['data'][str(currency).lower()]
+        result = HttpRequest.post(url=f'/manager/admin-address/balances', data=params_balances, client='admin',
+                                  verify=False)
+        balance = result['data'][currency]
 
         return balance
 
@@ -443,7 +445,7 @@ class TestCloudWallet:
 
         INFO.logger.info('')
         INFO.logger.info('请求同步区块高度')
-        HttpRequest.post(url=f'/manager/wallet-order/block-reload', data=params, client='admin')
+        HttpRequest.post(url=f'/manager/wallet-order/block-reload', data=params, client='admin', verify=False)
         sleep(self.scan_block_time)
 
     def teardown_class(self):

@@ -39,7 +39,7 @@ class TestNewAvgPrice:
             ids = str(user_id) + '_' + currency
 
             if operation in [78, 85]:
-                # IEO
+                # IEO 收入，IEO增加冻结
                 try:
                     current_price = SuperexBigData.single_currency_ieo(currency=currency)[0]['avg_price']
                 except IndexError:
