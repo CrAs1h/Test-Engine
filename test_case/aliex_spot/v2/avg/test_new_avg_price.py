@@ -2,6 +2,8 @@
 # Time:     2024/2/26 17:29
 # Author:   Otter.Lin
 # Describe:
+import random
+
 import allure
 from decimal import InvalidOperation, Decimal
 
@@ -11,6 +13,9 @@ from utils.database.mongo_control import MongoDB
 from utils.context_function.time import TimeUtils
 from utils.context_function.calculate import Calculate
 from utils.context_function.calculate import round_
+from utils.database.mysql_control import MysqlDB
+from utils.context_function.context import Context
+from random import uniform
 
 
 @allure.epic("现货")
@@ -19,13 +24,16 @@ from utils.context_function.calculate import round_
 class TestNewAvgPrice:
     start_time = str(TimeUtils().get_now_time(time_format='D', time_type='datetime'))
     user_avg_list = dict()
-    user_id = 20221021
+    user_id = 20221022
     mg = MongoDB('superex', 'user_currency_avg')
 
     def test_new_avg_price(self):
         # 今日某个用户发生的信息
-        record_list = SuperexTrade.spot_finance_record(create_time=f">='{self.start_time}'", order_by='create_time asc',
-                                                       user_id=self.user_id)
+        record_list = SuperexTrade.spot_finance_record(
+            create_time=f">='{self.start_time}'",
+            order_by='create_time asc',
+            user_id=self.user_id
+        )
         for item in record_list:
             user_id = item['user_id']
             currency = item['currency']
@@ -40,18 +48,30 @@ class TestNewAvgPrice:
 
             if operation in [78, 85]:
                 # IEO 收入，IEO增加冻结
-                try:
-                    current_price = SuperexBigData.single_currency_ieo(currency=currency)[0]['avg_price']
-                except IndexError:
+                # current_price = SuperexBigData.single_currency_ieo(currency=currency)[0]['avg_price']
+                """
+                新的逻辑会保证IOE都会有价格，只有老的IEO没有价格
+                如果财务记录IEO类型没有价格就不会计算直接跳过
+                """
+                current_price = price
+                # 如果等于 0 则跳过
+                if current_price == 0:
                     continue
-            elif operation in [15, 61, 62, 63, 64, 71, 72, 73, 74, 87, 95]:
+            # 老的类型 [15, 61, 62, 63, 64, 71, 72, 73, 74, 87, 95]
+            # TODO 新的类型
+            elif operation in [15, 71, 72, 74, 87, 95]:
                 try:
                     current_price = SuperexBigData.single_currency_chain_min_price(currency=currency)[0]['avg_price']
                 except IndexError:
                     continue
             else:
-                if operation in [7, 8, 23, 82, 84, 88, 3, 4, 6, 77, 90, 10, 11, 12, 13, 14, 22, 91, 92, 93, 9]:
-                    current_price = Calculate().change_usdt_amount(1, currency)
+                # 老的类型  [7, 8, 23, 82, 84, 88, 3, 4, 6, 77, 90, 10, 11, 12, 13, 14, 22, 91, 92, 93, 9]
+                # 新的类型  [7, 23, 4, 9]
+                if operation in [7, 23, 4, 9]:
+                    if price != 0:
+                        current_price = price
+                    else:
+                        current_price = Calculate().change_usdt_amount(1, currency)
                 else:
                     continue
 
@@ -80,6 +100,7 @@ class TestNewAvgPrice:
                 'avg': last_avg_price,
                 'amount_usdt': last_amount_usdt
             }
+        print('我的计算结果')
         print(self.user_avg_list)
         self.assert_data(self.user_avg_list)
 
@@ -90,16 +111,39 @@ class TestNewAvgPrice:
             assert round_(value['amount'], 10) == round_(Decimal(str(mg_data['amount'])), 10)
 
     def test_add_data(self):
-        from utils.database.mysql_control import MysqlDB
-        from utils.context_function.context import Context
-        from random import uniform
         m = MysqlDB()
-        for i in [78, 85]:
-            # for i in [15,71,72,73,74,87,78,85]:
+        price = [10.1231, 10.1, 10.5]
+        a = [78, 85]
+        b = [15, 61, 62, 63, 64, 71, 72, 73, 74, 87, 95]
+        c = [7, 8, 23, 82, 84, 88, 3, 4, 6, 77, 90, 10, 11, 12, 13, 14, 22, 91, 92, 93, 9]
+        for i in c:
             sql = (f"INSERT INTO `superex_trade`.`spot_finance_record` (`id`, `tenant_id`, `user_id`, `order_id`, "
                    f"`symbol`, `currency`, `price`, `operation`, `amount`, `status`, `create_time`, `invitee_id`) "
-                   f"VALUES ({Context().get_random_order_no(5)}, 1, 20221021, {Context().get_random_order_no(5)}, "
-                   f"'ltc', 'ltc', 0.000000000000, {i}, {round(uniform(2, 5), 5)}, 1, '2024-02-29 15:50:54', NULL)")
+                   f"VALUES ({Context().get_random_order_no(5)}, 1, 20221022, {Context().get_random_order_no(5)}, "
+                   f"'sodi', 'sodi',{random.choice(price)}, {i}, {round(uniform(2, 5), 5)},"
+                   f" 1, '2024-03-27 11:00:00', NULL)")
+
+            m.execute(sql)
+
+    def test_add_data_mongo(self):
+        m = MysqlDB()
+        price = [10.1231, 10.1, 10.5]
+        user_ids = [20221022, 20221126, 20221133]
+        # user_ids = [20221022]
+        currencies = ['sodi', 'btc', 'thx']
+        a = [78, 85]
+        b = [15, 61, 62, 63, 64, 71, 72, 73, 74, 87, 95]
+        c = [7, 8, 23, 82, 84, 88, 3, 4, 6, 77, 90, 10, 11, 12, 13, 14, 22, 91, 92, 93, 9]
+        for _ in range(0, 50):
+            coin = random.choice(currencies)
+            op = random.choice(a + b + c)
+            sql = (f"INSERT INTO `superex_trade`.`spot_finance_record` (`id`, `tenant_id`, `user_id`, `order_id`, "
+                   f"`symbol`, `currency`, `price`, `operation`, `amount`, `status`, `create_time`, `invitee_id`) "
+                   f"VALUES ({Context().get_random_order_no(5)}, 1, {random.choice(user_ids)}, "
+                   f"{Context().get_random_order_no(5)}, "
+                   f"'{coin}', '{coin}',{random.choice(price)}, {op}, {round(uniform(2, 5), 5)},"
+                   f" 1, '2024-03-27 11:00:00', NULL)")
+
             m.execute(sql)
 
 
