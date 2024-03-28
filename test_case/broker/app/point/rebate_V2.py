@@ -92,10 +92,10 @@ class TestRebate:
     @classmethod
     def setup_class(cls):
         # TODO 这是交易者的ID ,即下级
-        cls.lower_user_id = 20221133
+        cls.lower_user_id = 20221128
         # TODO 1，合约；2，现货
         cls.trade_type = 1
-        cls.order_id = 392046754602029056
+        cls.order_id = 392988090654392320
         cls.sleep_time = 7
 
     @allure.story("返佣断言")
@@ -533,8 +533,8 @@ class TestRebate:
         :return:
         """
         sleep(3)
-        INFO.logger.warning(original_data)
-        INFO.logger.warning(operating_amount)
+        INFO.logger.warning(f'原始数据：{original_data}')
+        INFO.logger.warning(f'操作数据：{operating_amount}')
         # 返佣系統 1 常规，2 代理商
 
         if self.rebate_system == 1:
@@ -609,7 +609,7 @@ class TestRebate:
                 continue
 
             # 计算佣金
-            if self.upper_point_switch:
+            if self.upper_point_switch and self.trade_type == 1:
                 upper_money = 0
             else:
                 upper_money = order['fee'] * upper_ratio * -1 / 100
@@ -617,7 +617,7 @@ class TestRebate:
                 upper_money = upper_money + upper_execute_data[order['fee_currency']]
             upper_execute_data[order['fee_currency']] = upper_money
 
-            if self.lower_point_switch:
+            if self.lower_point_switch and self.trade_type == 1:
                 lower_money = 0
             else:
                 lower_money = order['fee'] * lower_ratio * -1 / 100
@@ -639,7 +639,7 @@ class TestRebate:
             TestRebate.lower_all['fee'] = self.lower_all['fee'] + fee_amount * -1
 
             """加入合约积分返佣系统逻辑"""
-            if not self.upper_point_switch:
+            if not self.upper_point_switch or self.trade_type == 2:
                 # 计算佣金
                 TestRebate.upper_day['rebate'] = self.upper_day['rebate'] + fee_amount * upper_ratio * -1 / 100
                 TestRebate.upper_all['rebate'] = self.upper_all['rebate'] + fee_amount * upper_ratio * -1 / 100
@@ -651,7 +651,7 @@ class TestRebate:
                 # 添加佣金累计
                 TestRebate.upper_profit = self.upper_profit + Decimal('0')
 
-            if not self.lower_point_switch:
+            if not self.lower_point_switch or self.trade_type == 2:
                 # 计算佣金
                 TestRebate.lower_day['rebate'] = self.lower_day['rebate'] + fee_amount * lower_ratio * -1 / 100
                 TestRebate.lower_all['rebate'] = self.lower_all['rebate'] + fee_amount * lower_ratio * -1 / 100
@@ -826,12 +826,12 @@ class TestRebate:
             if self.trade_type == 1 and order['fee_currency'] != 'usdt':
                 continue
             # 不 折 U 的 佣金
-            if self.upper_point_switch:
+            if self.upper_point_switch and self.trade_type == 1:
                 upper_no_us_profit = Decimal('0')
             else:
                 upper_no_us_profit = order['fee'] * -1 * upper_ratio / 100
 
-            if self.lower_point_switch:
+            if self.lower_point_switch and self.trade_type == 1:
                 lower_no_us_profit = Decimal('0')
             else:
                 lower_no_us_profit = order['fee'] * -1 * lower_ratio / 100
@@ -839,22 +839,22 @@ class TestRebate:
             if order['fee_currency'] != 'usdt':
                 # 去 redis 拿当前现价
                 coin_price = eval(self.r.get_hget(self.redis_key, order['fee_currency'] + '_usdt'))['price']
-                if self.upper_point_switch:
+                if self.upper_point_switch and self.trade_type == 1:
                     upper_profit = Decimal('0')
                 else:
                     upper_profit = order['fee'] * Decimal(str(coin_price)) * upper_ratio * -1 / 100
 
-                if self.lower_point_switch:
+                if self.lower_point_switch and self.trade_type == 1:
                     lower_profit = Decimal('0')
                 else:
                     lower_profit = order['fee'] * Decimal(str(coin_price)) * lower_ratio * -1 / 100
                 usdt_fee = order['fee'] * Decimal(str(coin_price)) * -1
             else:
-                if self.upper_point_switch:
+                if self.upper_point_switch and self.trade_type == 1:
                     upper_profit = Decimal('0')
                 else:
                     upper_profit = order['fee'] * upper_ratio * -1 / 100
-                if self.lower_point_switch:
+                if self.lower_point_switch and self.trade_type == 1:
                     lower_profit = Decimal('0')
                 else:
                     lower_profit = order['fee'] * lower_ratio * -1 / 100
