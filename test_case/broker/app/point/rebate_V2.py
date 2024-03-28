@@ -601,9 +601,9 @@ class TestRebate:
         lower_execute_data = dict()
         for order in order_list:
 
-            # 如果手续费是0 直接跳过
-            if order['fee'] == Decimal('0.0'):
-                continue
+            # 如果手续费是0 直接跳过  兼容两个系统
+            # if order['fee'] == Decimal('0.0') and :
+            #     continue
             # 如果是合约，手续费币种费U的也跳过
             if self.trade_type == 1 and order['fee_currency'] != 'usdt':
                 continue
