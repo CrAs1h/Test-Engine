@@ -94,8 +94,8 @@ class TestRebate:
         # TODO 这是交易者的ID ,即下级
         cls.lower_user_id = 20221128
         # TODO 1，合约；2，现货
-        cls.trade_type = 1
-        cls.order_id = 392988090654392320
+        cls.trade_type = 2
+        cls.order_id = 392978901093064704
         cls.sleep_time = 7
 
     @allure.story("返佣断言")

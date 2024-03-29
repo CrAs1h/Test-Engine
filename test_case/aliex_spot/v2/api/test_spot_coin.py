@@ -50,7 +50,9 @@ class TestSpotCoinIncome:
         INFO.logger.info(f'DB 数据平均价：{db_avg}')
 
         # 计算盈亏
+        # 累计盈亏 = (当前价格 - 平均价) * 当前数量
         earnings = (self.current_price - _avg_price) * current_number
+        # 累计盈亏率 = （当前价格 - 平均价） / 平均价
         ratio = round_((self.current_price - _avg_price) / _avg_price, 4)
 
         INFO.logger.error(f'PY 累计收益：{earnings}')

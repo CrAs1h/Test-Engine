@@ -128,13 +128,13 @@ class TestNewAvgPrice:
     def test_add_data_mongo(self):
         m = MysqlDB()
         price = [10.1231, 10.1, 10.5]
-        user_ids = [20221022, 20221126, 20221133]
-        # user_ids = [20221022]
+        # user_ids = [20221022, 20221126, 20221133]
+        user_ids = [20221022]
         currencies = ['sodi', 'btc', 'thx']
         a = [78, 85]
         b = [15, 61, 62, 63, 64, 71, 72, 73, 74, 87, 95]
         c = [7, 8, 23, 82, 84, 88, 3, 4, 6, 77, 90, 10, 11, 12, 13, 14, 22, 91, 92, 93, 9]
-        for _ in range(0, 50):
+        for _ in range(0, 10):
             coin = random.choice(currencies)
             op = random.choice(a + b + c)
             sql = (f"INSERT INTO `superex_trade`.`spot_finance_record` (`id`, `tenant_id`, `user_id`, `order_id`, "
@@ -142,7 +142,7 @@ class TestNewAvgPrice:
                    f"VALUES ({Context().get_random_order_no(5)}, 1, {random.choice(user_ids)}, "
                    f"{Context().get_random_order_no(5)}, "
                    f"'{coin}', '{coin}',{random.choice(price)}, {op}, {round(uniform(2, 5), 5)},"
-                   f" 1, '2024-03-27 11:00:00', NULL)")
+                   f" 1, '2024-03-28 17:00:00', NULL)")
 
             m.execute(sql)
 
