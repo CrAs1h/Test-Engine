@@ -252,7 +252,7 @@ class TestFlinkTaskMigration:
         # 获取OTC 订单
         otc_result = SuperexOtc().otc_order(
             order_status=3,
-            create_time=f"between '{self.yesterday_time}' and  '{self.today_time}'"
+            update_time=f"between '{self.yesterday_time}' and  '{self.today_time}'"
         )
         # 获取充值订单数据
         charge_result = SuperexTrade().user_currency_order(
@@ -264,15 +264,18 @@ class TestFlinkTaskMigration:
             buyer_id = order['buyer_id']
             creator = order['creator']
             currency = order['currency']
-            # buyer_id = creator 买方
             quantity = order['quantity']
+            currency_estimation = order['currency_estimation']
+            # 等于才是买，不等于是卖
             if buyer_id == creator:
-                # todo ???
-                pass
-            # 入金人数
-            in_user_list.add(buyer_id)
-            # 合计总入金
-            statistics['in_amount'] = statistics['in_amount'] + Calculate().change_usdt_amount(quantity, currency)
+                # # 排除做市商
+                # if buyer_id in self.diff_id:
+                #     continue
+
+                # 入金人数
+                in_user_list.add(buyer_id)
+                # 合计总入金
+                statistics['in_amount'] = statistics['in_amount'] + currency_estimation
 
         # 链上充值人数
         online_user = set()
@@ -285,21 +288,26 @@ class TestFlinkTaskMigration:
             currency = order['currency']
             amount = order['amount']
             charge_user_list.add(user_id)
+            price = order['new_price']
+            # if user_id in self.diff_id:
+            #     continue
             # 统计链上充值人数
             if order_type == 1:
                 online_user.add(user_id)
                 # 净充值计算
-                in_amount += Calculate().change_usdt_amount(amount, currency)
+                in_amount += price * amount
             elif order_type == 2:
-                out_amount += Calculate().change_usdt_amount(amount, currency)
+                out_amount +=  price * amount
             else:
                 pass
-            # 入金人数
-            in_user_list.add(user_id)
-            # 合计总入金
-            statistics['in_amount'] = statistics['in_amount'] + Calculate().change_usdt_amount(amount, currency)
 
-        # 查找重复ID
+            if order_type in [1, 11]:
+                # 入金人数
+                in_user_list.add(user_id)
+                # 合计总入金
+                statistics['in_amount'] = statistics['in_amount'] + price * amount
+
+        # 查找重复ID,来判断是不是首次充值
         charge_list = self.db.query(
             f"select DISTINCT(user_id) "
             f"from `superex_trade`.user_currency_order "
@@ -308,9 +316,10 @@ class TestFlinkTaskMigration:
         otc_list = self.db.query(
             f"select DISTINCT(buyer_id) "
             f"from `superex_otc`.otc_order "
-            f"where order_status=3 and create_time<= '{self.yesterday_time}'"
+            f"where order_status=3 and create_time<= '{self.yesterday_time}' "
+            f"and buyer_id <> creator"
         )
-        first_user_id = in_user_list
+        first_user_id = in_user_list.copy()
         for item in charge_list:
             user_id = item['user_id']
             if user_id in first_user_id:
@@ -351,7 +360,7 @@ class TestFlinkTaskMigration:
         count = 10
         now_date = TimeUtils().get_now_time()
         yesterday = TimeUtils().calculate_time(days=-1)
-        userid_list = [20221121, 20221021, 20221126, 20221129, 20221133, 20220323]
+        userid_list = [20221121,  randint(999999, 123112312)]
         price = [10.1231, 10.1, 10.5]
         coin_list = ['trx', 'usdt', 'btc', 'eth', 'dogs']
         op = [1, 2, 3, 4, 5, 6]
@@ -382,6 +391,7 @@ class TestFlinkTaskMigration:
                    f"{randint(1, 4)}, '{yesterday}','{yesterday}','{yesterday}','{yesterday}', NULL,"
                    f" '{yesterday}', 0, 15, 20220323, 0)")
             self.db.execute(sql)
+
 
 if __name__ == '__main__':
     pass

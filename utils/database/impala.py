@@ -6,7 +6,7 @@ from utils.logging.log_decorator import INFO, ERROR
 class Impala:
     def __init__(self, database: str = 'dws'):
         self._conn = connect(
-            host='bigdata-001',
+            host='192.168.66.131',
             port=21050,
             database=database,
             auth_mechanism='NOSASL'
