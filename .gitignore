@@ -7,3 +7,4 @@
 venv
 .gitee
 __pycache__
+.pyc
