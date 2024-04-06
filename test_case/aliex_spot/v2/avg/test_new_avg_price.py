@@ -86,14 +86,20 @@ class TestNewAvgPrice:
             last_amount = self.user_avg_list[ids]['amount']
             last_amount_usdt = self.user_avg_list[ids]['amount_usdt']
 
-            #  计算品均价
-            try:
-                last_avg_price = (last_avg_price * last_amount + current_price * amount) / (last_amount + amount)
-            except InvalidOperation:
-                continue
+            if operation in [3, 6, 77, 90, 8, 79, 10, 12, 93, 73]:
+                """
+                2024-04-03 增加这些类型，只扣减数量，不计算成本价
+                """
+                last_amount -= amount
+            else:
+                #  计算品均价
+                try:
+                    last_avg_price = (last_avg_price * last_amount + current_price * amount) / (last_amount + amount)
+                except InvalidOperation:
+                    continue
 
-            last_amount += amount
-            last_amount_usdt += current_price * amount
+                last_amount += amount
+                last_amount_usdt += current_price * amount
 
             TestNewAvgPrice.user_avg_list[str(ids)] = {
                 'amount': last_amount,

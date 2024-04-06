@@ -335,7 +335,57 @@ class BlockchainBrowser:
 
                     _status = self.driver.find_element(By.XPATH, xpath_status).text.replace(' ', '')
                     _height = self.driver.find_element(By.XPATH, xpath_height).text
-                    _height = _height.replace(',','')
+                    _height = _height.replace(',', '')
+
+                if _status == 'Success':
+                    _status = True
+                else:
+                    _status = False
+
+                yield TransferInfo(_value, _from_address, _to_address, _gas, _status, _height)
+
+            except (NoSuchElementException, StaleElementReferenceException):
+                INFO.logger.warning('链上交易处理中...')
+                yield TransferInfo()
+
+            self.driver.refresh()
+
+    def solana(self, is_token: bool = False) -> TransferInfo:
+        while True:
+            try:
+                # 可能出现页面自动刷新的情况，这边等他刷新完
+                sleep(self.sleep_time)
+                if is_token:
+                    xpath_value = '//*[@id="ix-4"]/div[2]/table/tbody/tr[2]/td[2]'
+                    xpath_from = '//*[@id="ix-1"]/div[2]/table/tbody/tr[3]/td[2]/div[1]/span[2]/a'
+                    xpath_to = ''
+                    xpath_gas = '/html/body/div[3]/div[3]/div[2]/div[2]/table/tbody/tr[8]/td[2]/span/span'
+                    xpath_status = '/html/body/div[3]/div[3]/div[2]/div[2]/table/tbody/tr[2]/td[2]/h3/span'
+                    xpath_height = '/html/body/div[3]/div[3]/div[2]/div[2]/table/tbody/tr[6]/td[2]/span/a'
+
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(' BONK','')
+                    _from_address = self.driver.find_element(By.XPATH, xpath_from).text
+                    # _to_address = self.driver.find_element(By.XPATH, xpath_to)
+                    _to_address = '2huzxeb1MBJy31vMx6AQPJkaHVhwj4HWsc4QareoYNf5'
+                    _gas = self.driver.find_element(By.XPATH, xpath_gas).text
+                    _status = self.driver.find_element(By.XPATH, xpath_status).text
+                    _height = self.driver.find_element(By.XPATH, xpath_height).text
+
+                else:
+                    xpath_value = '//*[@id="ix-3"]/div[2]/table/tbody/tr[4]/td[2]/span/span'
+                    xpath_from = '//*[@id="ix-3"]/div[2]/table/tbody/tr[2]/td[2]/div[1]/span[2]/a'
+                    xpath_to = '//*[@id="ix-3"]/div[2]/table/tbody/tr[3]/td[2]/div[1]/span[2]/a'
+                    xpath_gas = '/html/body/div[3]/div[3]/div[2]/div[2]/table/tbody/tr[8]/td[2]/span/span'
+                    xpath_status = '/html/body/div[3]/div[3]/div[2]/div[2]/table/tbody/tr[2]/td[2]/h3/span'
+                    xpath_height = '/html/body/div[3]/div[3]/div[2]/div[2]/table/tbody/tr[6]/td[2]/span/a'
+
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text
+                    _from_address = self.driver.find_element(By.XPATH, xpath_from).text
+                    _to_address = self.driver.find_element(By.XPATH, xpath_to).text
+                    _gas = self.driver.find_element(By.XPATH, xpath_gas).text
+                    _status = self.driver.find_element(By.XPATH, xpath_status).text
+                    _height = self.driver.find_element(By.XPATH, xpath_height).text
+                    _height = _height.replace(',', '')
 
                 if _status == 'Success':
                     _status = True
@@ -355,9 +405,9 @@ class BlockchainBrowser:
 
 
 if __name__ == '__main__':
-    url = 'https://bigdipper.live/akash/transactions/E083112009911368328E71AE9735EF67F72CF3C06B47EAA1772C8EC725D80A1A'
+    url = 'https://explorer.solana.com/tx/4ztRAZkTRtDBLPgBFJKMYN3ghMM1V9M2Vqy28dMD1x214hTcRArcoLAoFfADcP7DXoioJNqwFfB9xDB2u6SNYXSa'
     c = BlockchainBrowser(url)
-    f = c.akash(is_token=False)
+    f = c.solana(is_token=True)
     while True:
         # 循环内做确认中的状态断言
         transactions = next(f)
