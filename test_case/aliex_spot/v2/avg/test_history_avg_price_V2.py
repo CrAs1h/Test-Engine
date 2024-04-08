@@ -24,8 +24,8 @@ class TestHistoryAvgPrice:
     user_avg_list = dict()
     mg = MongoDB('superex', 'user_currency_avg')
     # todo 设置userid
-    user_id = 28533104
-    currency = '-tap'
+    user_id = 26892823
+    currency = 'btc'
     def test_history_avg_price(self):
         # record_list = SuperexTrade.spot_finance_record(
         #     create_time=f">='{self.start_time}'",
@@ -52,7 +52,7 @@ class TestHistoryAvgPrice:
             create_time = str(item['create_time'])
 
             # todo 2024-4-8 开发说去掉状态字段 finance_record_id = '2024040110592205576'
-            if currency == 'usdt' or price == 0:
+            if currency == 'usdt':
                 continue
 
             ids = str(user_id) + '_' + currency
