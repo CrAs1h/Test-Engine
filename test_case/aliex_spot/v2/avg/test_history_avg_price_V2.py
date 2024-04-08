@@ -83,7 +83,7 @@ class TestHistoryAvgPrice:
                 # 2024-04-03 增加这些类型，只扣减数量，不计算成本价
                 last_amount -= abs(amount)
                 if last_amount < 0:
-                    print(66666)
+                    print(11)
                     last_amount = 0
             else:
                 #  计算品均价
