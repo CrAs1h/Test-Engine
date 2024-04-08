@@ -31,7 +31,7 @@ class TestNewAvgPrice:
         # 今日某个用户发生的信息
         record_list = SuperexTrade.spot_finance_record(
             create_time=f">='{self.start_time}'",
-            order_by='create_time asc',
+            order_by='create_time asc,order_id asc',
             user_id=self.user_id
         )
         for item in record_list:
@@ -45,6 +45,17 @@ class TestNewAvgPrice:
                 continue
 
             ids = str(user_id) + '_' + currency
+
+            # 如果没有数据则需要初始化
+            if not self.user_avg_list.__contains__(ids):
+                TestNewAvgPrice.user_avg_list[ids] = {
+                    'amount': 0,
+                    'avg': 0,
+                    'amount_usdt': 0
+                }
+            last_avg_price = self.user_avg_list[ids]['avg']
+            last_amount = self.user_avg_list[ids]['amount']
+            last_amount_usdt = self.user_avg_list[ids]['amount_usdt']
 
             if operation in [78, 85]:
                 # IEO 收入，IEO增加冻结
@@ -64,33 +75,21 @@ class TestNewAvgPrice:
                     current_price = SuperexBigData.single_currency_chain_min_price(currency=currency)[0]['avg_price']
                 except IndexError:
                     continue
-            else:
+            elif operation in [7, 23, 4, 9]:
                 # 老的类型  [7, 8, 23, 82, 84, 88, 3, 4, 6, 77, 90, 10, 11, 12, 13, 14, 22, 91, 92, 93, 9]
                 # 新的类型  [7, 23, 4, 9]
-                if operation in [7, 23, 4, 9]:
-                    if price != 0:
-                        current_price = price
-                    else:
-                        current_price = Calculate().change_usdt_amount(1, currency)
+                if price != 0:
+                    current_price = price
                 else:
-                    continue
-
-            if not self.user_avg_list.__contains__(ids):
-                TestNewAvgPrice.user_avg_list[ids] = {
-                    'amount': 0,
-                    'avg': 0,
-                    'amount_usdt': 0
-                }
-
-            last_avg_price = self.user_avg_list[ids]['avg']
-            last_amount = self.user_avg_list[ids]['amount']
-            last_amount_usdt = self.user_avg_list[ids]['amount_usdt']
+                    current_price = Calculate().change_usdt_amount(1, currency)
+            elif operation in [3, 6, 77, 90, 8, 79, 10, 12, 93, 73]:
+                pass
+            else:
+                continue
 
             if operation in [3, 6, 77, 90, 8, 79, 10, 12, 93, 73]:
-                """
-                2024-04-03 增加这些类型，只扣减数量，不计算成本价
-                """
-                last_amount -= amount
+                # 2024-04-03 增加这些类型，只扣减数量，不计算成本价
+                last_amount -= abs(amount)
             else:
                 #  计算品均价
                 try:
@@ -118,17 +117,25 @@ class TestNewAvgPrice:
 
     def test_add_data(self):
         m = MysqlDB()
-        price = [10.1231, 10.1, 10.5]
+        price = [20.1231, 80.1, 10.5]
         a = [78, 85]
-        b = [15, 61, 62, 63, 64, 71, 72, 73, 74, 87, 95]
-        c = [7, 8, 23, 82, 84, 88, 3, 4, 6, 77, 90, 10, 11, 12, 13, 14, 22, 91, 92, 93, 9]
-        for i in c:
+        b = [15, 61, 62, 63, 64, 71, 72, 74, 87, 95]
+        c = [7,  23, 82, 84, 88, 3, 4, 6, 11,  13, 14, 22, 91, 92, 9]
+        # 如果之前没这个平均价，首次进来就是扣减类型，那么应该不处理
+        d = [3, 6, 77, 90, 8, 79, 10, 12, 93, 73]
+        currencies = ['trx', 'btc', 'eth']
+        for i in d:
+            currency = random.choice(currencies)
+            if i in d:
+                # 如果是扣减类型要取绝对值然后取负数
+                amount = round(uniform(-2, 2), 5)
+            else:
+                amount = round(uniform(2, 5), 5)
             sql = (f"INSERT INTO `superex_trade`.`spot_finance_record` (`id`, `tenant_id`, `user_id`, `order_id`, "
                    f"`symbol`, `currency`, `price`, `operation`, `amount`, `status`, `create_time`, `invitee_id`) "
                    f"VALUES ({Context().get_random_order_no(5)}, 1, 20221022, {Context().get_random_order_no(5)}, "
-                   f"'sodi', 'sodi',{random.choice(price)}, {i}, {round(uniform(2, 5), 5)},"
-                   f" 1, '2024-03-27 11:00:00', NULL)")
-
+                   f"'{currency}', '{currency}',{random.choice(price)}, {i}, {amount},"
+                   f" 1, '2024-04-07 09:00:00', NULL)")
             m.execute(sql)
 
     def test_add_data_mongo(self):

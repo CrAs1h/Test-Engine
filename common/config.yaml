@@ -17,16 +17,16 @@ excel_report: False
 # 数据库相关配置
 mysql_db:
   switch: True
-  host: 192.168.66.110   # 测试
-#  host: 192.168.66.111   # 开发
+#  host: 192.168.66.110   # 测试
+  host: 192.168.66.111   # 开发
 
 mongo_db:
-  host: 192.168.66.112    #  测试
-#  host: 192.168.66.113   #  开发
+#  host: 192.168.66.112    #  测试
+  host: 192.168.66.113   #  开发
 
 redis_db:
-  host: 192.168.66.112   #  测试
-#  host: 192.168.66.113   # 开发
+#  host: 192.168.66.112   #  测试
+  host: 192.168.66.113   # 开发
 
 # 镜像源
 mirror_source: http://mirrors.aliyun.com/pypi/simple/
