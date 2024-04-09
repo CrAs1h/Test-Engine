@@ -25,7 +25,8 @@ class TestHistoryAvgPrice:
     mg = MongoDB('superex', 'user_currency_avg')
     # todo 设置userid
     user_id = 26892823
-    currency = 'btc'
+    currency = 'eth'
+
     def test_history_avg_price(self):
         # record_list = SuperexTrade.spot_finance_record(
         #     create_time=f">='{self.start_time}'",
@@ -71,7 +72,9 @@ class TestHistoryAvgPrice:
             # 主处理逻辑
             if operation in [7, 23, 4, 9, 78, 85, 3, 6, 77, 90, 8, 79, 10, 12, 93, 73]:
                 current_price = price
-            elif operation in [15, 71, 72, 74, 87, 95]:
+                if price==0:
+                    continue
+            elif operation in [15, 71, 72, 74, 87, 95, 82]:
                 try:
                     current_price = SuperexBigData.single_currency_chain_min_price(currency=currency)[0]['avg_price']
                 except IndexError:
@@ -79,11 +82,10 @@ class TestHistoryAvgPrice:
             else:
                 continue
 
-            if operation in [3, 6, 77, 90, 8, 79, 10, 12, 93, 73]:
+            if operation in [3, 6, 77, 90, 8, 79, 10, 12, 93, 73, 82]:
                 # 2024-04-03 增加这些类型，只扣减数量，不计算成本价
                 last_amount -= abs(amount)
                 if last_amount < 0:
-                    print(11)
                     last_amount = 0
             else:
                 #  计算品均价

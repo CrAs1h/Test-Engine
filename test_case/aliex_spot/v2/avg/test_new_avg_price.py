@@ -22,9 +22,10 @@ from random import uniform
 @allure.feature("新的平均价验证")
 @allure.severity("normal")
 class TestNewAvgPrice:
+    # todo 设置用户ID
+    user_id = 20221021
     start_time = str(TimeUtils().get_now_time(time_format='D', time_type='datetime'))
     user_avg_list = dict()
-    user_id = 20221022
     mg = MongoDB('superex', 'user_currency_avg')
 
     def test_new_avg_price(self):
@@ -76,18 +77,16 @@ class TestNewAvgPrice:
                 except IndexError:
                     continue
             elif operation in [7, 23, 4, 9]:
-                # 老的类型  [7, 8, 23, 82, 84, 88, 3, 4, 6, 77, 90, 10, 11, 12, 13, 14, 22, 91, 92, 93, 9]
-                # 新的类型  [7, 23, 4, 9]
                 if price != 0:
                     current_price = price
                 else:
                     current_price = Calculate().change_usdt_amount(1, currency)
-            elif operation in [3, 6, 77, 90, 8, 79, 10, 12, 93, 73]:
+            elif operation in [3, 6, 77, 90, 8, 79, 10, 12, 93, 73, 82]:
                 pass
             else:
                 continue
 
-            if operation in [3, 6, 77, 90, 8, 79, 10, 12, 93, 73]:
+            if operation in [3, 6, 77, 90, 8, 79, 10, 12, 93, 73, 82]:
                 # 2024-04-03 增加这些类型，只扣减数量，不计算成本价
                 last_amount -= abs(amount)
             else:
@@ -112,19 +111,20 @@ class TestNewAvgPrice:
     def assert_data(self, avg_list: dict):
         for ids, value in avg_list.items():
             mg_data = self.mg.find_one({'_id': str(ids)})
-            assert round_(value['avg'], 10) == round_(Decimal(str(mg_data['avg_usdt'])), 10)
             assert round_(value['amount'], 10) == round_(Decimal(str(mg_data['amount'])), 10)
+            assert round_(value['avg'], 10) == round_(Decimal(str(mg_data['avg_usdt'])), 10)
+
 
     def test_add_data(self):
         m = MysqlDB()
-        price = [20.1231, 80.1, 10.5]
+        price = [0]
         a = [78, 85]
         b = [15, 61, 62, 63, 64, 71, 72, 74, 87, 95]
         c = [7,  23, 82, 84, 88, 3, 4, 6, 11,  13, 14, 22, 91, 92, 9]
         # 如果之前没这个平均价，首次进来就是扣减类型，那么应该不处理
-        d = [3, 6, 77, 90, 8, 79, 10, 12, 93, 73]
-        currencies = ['trx', 'btc', 'eth']
-        for i in d:
+        d = [3, 6, 77, 90, 8, 79, 10, 12, 93, 73, 82]
+        currencies = ['btc', 'eth']
+        for i in c:
             currency = random.choice(currencies)
             if i in d:
                 # 如果是扣减类型要取绝对值然后取负数
@@ -133,9 +133,9 @@ class TestNewAvgPrice:
                 amount = round(uniform(2, 5), 5)
             sql = (f"INSERT INTO `superex_trade`.`spot_finance_record` (`id`, `tenant_id`, `user_id`, `order_id`, "
                    f"`symbol`, `currency`, `price`, `operation`, `amount`, `status`, `create_time`, `invitee_id`) "
-                   f"VALUES ({Context().get_random_order_no(5)}, 1, 20221022, {Context().get_random_order_no(5)}, "
+                   f"VALUES ({Context().get_random_order_no(5)}, 1, 20221100, {Context().get_random_order_no(5)}, "
                    f"'{currency}', '{currency}',{random.choice(price)}, {i}, {amount},"
-                   f" 1, '2024-04-07 09:00:00', NULL)")
+                   f" 1, '2024-04-09 09:00:00', NULL)")
             m.execute(sql)
 
     def test_add_data_mongo(self):
