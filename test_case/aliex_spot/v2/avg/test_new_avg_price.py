@@ -9,6 +9,7 @@ from decimal import InvalidOperation, Decimal
 
 from model.superex_big_data import SuperexBigData
 from model.superex_trade import SuperexTrade
+from model.superex_usercenter import SuperexUsercenter
 from utils.database.mongo_control import MongoDB
 from utils.context_function.time import TimeUtils
 from utils.context_function.calculate import Calculate
@@ -157,6 +158,14 @@ class TestNewAvgPrice:
                    f"'{coin}', '{coin}',{random.choice(price)}, {op}, {round(uniform(2, 5), 5)},"
                    f" 1, '2024-03-28 17:00:00', NULL)")
 
+            m.execute(sql)
+
+    def test_add_user(self):
+        m = MysqlDB()
+        uids = SuperexUsercenter.user()
+        for item in uids:
+            uid = item['id']
+            sql = f"INSERT INTO `superex_big_data`.`user_hotspot`(`user_id`, `create_time`, `update_time`) VALUES ({uid}, '2024-04-09 09:36:52', '2024-04-09 09:36:52');"
             m.execute(sql)
 
 

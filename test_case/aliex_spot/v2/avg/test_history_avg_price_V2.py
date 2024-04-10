@@ -12,6 +12,7 @@ from decimal import InvalidOperation
 from utils.context_function.calculate import Calculate
 from utils.context_function.calculate import round_
 from utils.database.impala import Impala
+from utils.logging.log_decorator import INFO
 
 
 @allure.epic("现货")
@@ -20,12 +21,12 @@ from utils.database.impala import Impala
 class TestHistoryAvgPrice:
     imp = Impala('ods')
     # todo 设置开始时间
-    start_time = '2023-03-01 00:00:00'
+    start_time = '2023-03-02 00:00:00'
     user_avg_list = dict()
     mg = MongoDB('superex', 'user_currency_avg')
     # todo 设置userid
-    user_id = 26892823
-    currency = 'eth'
+    user_id = 20221021
+    currency = 'et'
 
     def test_history_avg_price(self):
         # record_list = SuperexTrade.spot_finance_record(
@@ -42,7 +43,8 @@ class TestHistoryAvgPrice:
                 f"order by id asc",
             is_print=True
         )
-
+        min_price = SuperexBigData.single_currency_chain_min_price(currency=self.currency, _is_print=False)[0][
+            'avg_price']
         for item in record_list:
             price = item['price']
             user_id = item['user_id']
@@ -70,32 +72,33 @@ class TestHistoryAvgPrice:
             last_amount_usdt = self.user_avg_list[ids]['amount_usdt']
 
             # 主处理逻辑
-            if operation in [7, 23, 4, 9, 78, 85, 3, 6, 77, 90, 8, 79, 10, 12, 93, 73]:
+            if operation in [7, 23, 4, 9, 78, 85]:
                 current_price = price
-                if price==0:
+                if current_price == 0:
                     continue
-            elif operation in [15, 71, 72, 74, 87, 95, 82]:
-                try:
-                    current_price = SuperexBigData.single_currency_chain_min_price(currency=currency)[0]['avg_price']
-                except IndexError:
+            elif operation in [15, 71, 72, 74, 87, 95]:
+                if price < 0:
                     continue
+                current_price = min_price
+            elif operation in [3, 6, 77, 90, 8, 79, 10, 12, 93, 73, 82]:
+                pass
             else:
                 continue
 
             if operation in [3, 6, 77, 90, 8, 79, 10, 12, 93, 73, 82]:
                 # 2024-04-03 增加这些类型，只扣减数量，不计算成本价
-                last_amount -= abs(amount)
+                last_amount += -1 * abs(amount)
                 if last_amount < 0:
                     last_amount = 0
             else:
                 #  计算品均价
                 try:
                     last_avg_price = (last_avg_price * last_amount + current_price * amount) / (last_amount + amount)
+                    last_amount += amount
+                    last_amount_usdt += current_price * amount
                 except InvalidOperation:
+                    # pass
                     continue
-
-                last_amount += amount
-                last_amount_usdt += current_price * amount
 
             TestHistoryAvgPrice.user_avg_list[str(ids)] = {
                 'amount': last_amount,
