@@ -90,15 +90,17 @@ class TestNewAvgPrice:
             if operation in [3, 6, 77, 90, 8, 79, 10, 12, 93, 73, 82]:
                 # 2024-04-03 增加这些类型，只扣减数量，不计算成本价
                 last_amount -= abs(amount)
+                if last_amount <= 0:
+                    last_amount = 0
+                    last_avg_price = 0
             else:
-                #  计算品均价
+                #  计算平均价
                 try:
                     last_avg_price = (last_avg_price * last_amount + current_price * amount) / (last_amount + amount)
+                    last_amount += amount
+                    last_amount_usdt += current_price * amount
                 except InvalidOperation:
                     continue
-
-                last_amount += amount
-                last_amount_usdt += current_price * amount
 
             TestNewAvgPrice.user_avg_list[str(ids)] = {
                 'amount': last_amount,
@@ -115,13 +117,12 @@ class TestNewAvgPrice:
             assert round_(value['amount'], 10) == round_(Decimal(str(mg_data['amount'])), 10)
             assert round_(value['avg'], 10) == round_(Decimal(str(mg_data['avg_usdt'])), 10)
 
-
     def test_add_data(self):
         m = MysqlDB()
         price = [0]
         a = [78, 85]
         b = [15, 61, 62, 63, 64, 71, 72, 74, 87, 95]
-        c = [7,  23, 82, 84, 88, 3, 4, 6, 11,  13, 14, 22, 91, 92, 9]
+        c = [7, 23, 82, 84, 88, 3, 4, 6, 11, 13, 14, 22, 91, 92, 9]
         # 如果之前没这个平均价，首次进来就是扣减类型，那么应该不处理
         d = [3, 6, 77, 90, 8, 79, 10, 12, 93, 73, 82]
         currencies = ['btc', 'eth']

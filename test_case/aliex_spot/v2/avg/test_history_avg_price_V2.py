@@ -25,7 +25,7 @@ class TestHistoryAvgPrice:
     user_avg_list = dict()
     mg = MongoDB('superex', 'user_currency_avg')
     # todo 设置userid
-    user_id = 20221021
+    user_id = 27034620
     currency = 'et'
 
     def test_history_avg_price(self):
@@ -90,6 +90,7 @@ class TestHistoryAvgPrice:
                 last_amount += -1 * abs(amount)
                 if last_amount < 0:
                     last_amount = 0
+                    last_avg_price = 0
             else:
                 #  计算品均价
                 try:
@@ -114,6 +115,50 @@ class TestHistoryAvgPrice:
             print(mg_data)
             assert round_(value['amount'], 8) == round_(Decimal(str(mg_data['amount'])), 8)
             assert round_(value['avg'], 8) == round_(Decimal(str(mg_data['avg_usdt'])), 8)
+
+    def test_online_data(self):
+        """
+        模拟计算当前现价
+        :return:
+        """
+        from utils.database.redis import RedisHandler
+        from utils.read_files_tools.excel_control import OperatorExcel
+        excel = OperatorExcel('all_data.xlsx')
+        _r = RedisHandler()
+        order_list = self.mg.find({})
+        redis_key = 'spot:new:price'
+
+        all_data = list()
+        i = 1
+
+        for item in order_list:
+            currency = item['currency']
+            amount = Decimal(str(item['amount']))
+            avg = Decimal(str(item['avg_usdt']))
+            new_price = 0
+            new_price = Decimal(str(eval(_r.get_hget(redis_key, item['currency'] + '_usdt'))['price']))
+            # 累计盈亏 = (当前价格 - 平均价) * 当前数量
+            earnings = (new_price - avg) * amount
+            # 累计盈亏率 = （当前价格 - 平均价） / 平均价
+            earnings_ratio = round_((new_price - avg) / avg, 4)
+            # [{'row':'','col':'','text':''}...]
+
+            a = {'row': i, 'col': 1, 'text': item['user_id']}
+            all_data.append(a)
+            a = {'row': i, 'col': 2, 'text': currency}
+            all_data.append(a)
+            a = {'row': i, 'col': 3, 'text': amount}
+            all_data.append(a)
+            a = {'row': i, 'col': 4, 'text': avg}
+            all_data.append(a)
+            a = {'row': i, 'col': 5, 'text': new_price}
+            all_data.append(a)
+            a = {'row': i, 'col': 6, 'text': earnings}
+            all_data.append(a)
+            a = {'row': i, 'col': 7, 'text': earnings_ratio}
+            all_data.append(a)
+            i += 1
+        excel.write_excel('all_data.xlsx', 'Sheet1', all_data)
 
 
 if __name__ == '__main__':
