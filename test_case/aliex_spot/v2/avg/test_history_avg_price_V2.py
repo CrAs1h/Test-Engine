@@ -25,8 +25,8 @@ class TestHistoryAvgPrice:
     user_avg_list = dict()
     mg = MongoDB('superex', 'user_currency_avg')
     # todo 设置userid
-    user_id = 27034620
-    currency = 'et'
+    user_id = 26892823
+    currency = 'btc'
 
     def test_history_avg_price(self):
         # record_list = SuperexTrade.spot_finance_record(
@@ -88,7 +88,8 @@ class TestHistoryAvgPrice:
             if operation in [3, 6, 77, 90, 8, 79, 10, 12, 93, 73, 82]:
                 # 2024-04-03 增加这些类型，只扣减数量，不计算成本价
                 last_amount += -1 * abs(amount)
-                if last_amount < 0:
+                if last_amount <= 0:
+                    INFO.logger.error('111')
                     last_amount = 0
                     last_avg_price = 0
             else:
@@ -130,7 +131,7 @@ class TestHistoryAvgPrice:
 
         all_data = list()
         i = 1
-
+        from decimal import DivisionByZero, InvalidOperation
         for item in order_list:
             currency = item['currency']
             amount = Decimal(str(item['amount']))
@@ -140,7 +141,13 @@ class TestHistoryAvgPrice:
             # 累计盈亏 = (当前价格 - 平均价) * 当前数量
             earnings = (new_price - avg) * amount
             # 累计盈亏率 = （当前价格 - 平均价） / 平均价
-            earnings_ratio = round_((new_price - avg) / avg, 4)
+
+            try:
+                earnings_ratio = round_((new_price - avg) / avg, 4)
+                if earnings_ratio > 9000:
+                    earnings_ratio = 0
+            except (DivisionByZero, InvalidOperation):
+                earnings_ratio = 0
             # [{'row':'','col':'','text':''}...]
 
             a = {'row': i, 'col': 1, 'text': item['user_id']}
