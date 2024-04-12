@@ -126,20 +126,21 @@ class TestNewAvgPrice:
         # 如果之前没这个平均价，首次进来就是扣减类型，那么应该不处理
         d = [3, 6, 77, 90, 8, 79, 10, 12, 93, 73, 82]
         currencies = ['btc', 'eth']
-        for i in c:
+        for i in d:
             currency = random.choice(currencies)
             if i in d:
                 # 如果是扣减类型要取绝对值然后取负数
-                amount = round(uniform(-2, 2), 5)
+                amount = -10
+                # amount = round(uniform(-5, 0), 5)
             else:
                 amount = round(uniform(2, 5), 5)
             sql = (f"INSERT INTO `superex_trade`.`spot_finance_record` (`id`, `tenant_id`, `user_id`, `order_id`, "
                    f"`symbol`, `currency`, `price`, `operation`, `amount`, `status`, `create_time`, `invitee_id`) "
-                   f"VALUES ({Context().get_random_order_no(5)}, 1, 20221100, {Context().get_random_order_no(5)}, "
+                   f"VALUES ({Context().get_random_order_no(5)}, 1, 20221021, {Context().get_random_order_no(5)}, "
                    f"'{currency}', '{currency}',{random.choice(price)}, {i}, {amount},"
-                   f" 1, '2024-04-09 09:00:00', NULL)")
+                   f" 1, '2024-04-12 09:00:00', NULL)")
             m.execute(sql)
-
+            break
     def test_add_data_mongo(self):
         m = MysqlDB()
         price = [10.1231, 10.1, 10.5]
@@ -166,7 +167,7 @@ class TestNewAvgPrice:
         uids = SuperexUsercenter.user()
         for item in uids:
             uid = item['id']
-            sql = f"INSERT INTO `superex_big_data`.`user_hotspot`(`user_id`, `create_time`, `update_time`) VALUES ({uid}, '2024-04-09 09:36:52', '2024-04-09 09:36:52');"
+            sql = f"INSERT INTO `superex_big_data`.`user_hotspot_copy`(`user_id`, `create_time`, `update_time`) VALUES ({uid}, '2024-04-09 09:36:52', '2024-04-09 09:36:52');"
             m.execute(sql)
 
 

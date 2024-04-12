@@ -26,7 +26,7 @@ class TestHistoryAvgPrice:
     mg = MongoDB('superex', 'user_currency_avg')
     # todo 设置userid
     user_id = 26892823
-    currency = 'btc'
+    currency = 'sui'
 
     def test_history_avg_price(self):
         # record_list = SuperexTrade.spot_finance_record(
@@ -138,6 +138,8 @@ class TestHistoryAvgPrice:
             avg = Decimal(str(item['avg_usdt']))
             new_price = 0
             new_price = Decimal(str(eval(_r.get_hget(redis_key, item['currency'] + '_usdt'))['price']))
+
+
             # 累计盈亏 = (当前价格 - 平均价) * 当前数量
             earnings = (new_price - avg) * amount
             # 累计盈亏率 = （当前价格 - 平均价） / 平均价

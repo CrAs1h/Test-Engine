@@ -17,17 +17,17 @@ from utils.context_function.time import TimeUtils
 class TestWalletDaysIncome:
     # TODO 更换集合名称
     mongo_db = MongoDB('superex', 'assets_statistics_day')
-    user_id = 20220984
+    user_id = 20221021
     # 今日
     today_earnings = Decimal('0.0')
-    today_time = TimeUtils.get_current_datetime('D') + ' 00:00:00'
-    today_time_dt = datetime.strptime(today_time, '%Y-%m-%d %H:%M:%S')
+    today_time = str(TimeUtils.get_now_time('D', 'datetime'))
+    today_time_dt = TimeUtils.get_now_time('D', 'datetime')
     # 七日时间
     seven_earnings = Decimal('0.0')
-    seven_time = TimeUtils.calculate_later_datetime(days=-7)[:11] + '00:00:00'
+    seven_time = TimeUtils.calculate_time(days=-7, time_type='datetime', time_format='D')
     # 30日时间
     thirty_earnings = Decimal('0.0')
-    thirty_time = TimeUtils.calculate_later_datetime(days=-30)[:11] + '00:00:00'
+    thirty_time = TimeUtils.calculate_time(days=-30, time_type='datetime', time_format='D')
 
     # @pytest.mark.skip
     @allure.story("今日盈亏")
@@ -46,9 +46,9 @@ class TestWalletDaysIncome:
             INFO.logger.error('没有初期数据，请核实')
 
         # 充值
-        charge_amount = get_charge_amount(self.user_id, create_time=self.today_time)
+        charge_amount = get_charge_amount(self.user_id, is_yesterday=True)
         # 提现
-        withdraw_amount = get_withdraw_amount(self.user_id, create_time=self.today_time)
+        withdraw_amount = get_withdraw_amount(self.user_id, is_yesterday=True)
         # 未实现盈亏
         position = Decimal(str(get_swap_position_amount(self.user_id)[0]))
         # 计算盈亏
@@ -72,8 +72,10 @@ class TestWalletDaysIncome:
             INFO.logger.error('没有初期数据，请核实')
 
         # 充值
-        charge_amount = get_charge_amount(self.user_id, create_time=self.today_time)
+        charge_amount = get_charge_amount(self.user_id, is_yesterday=True)
+        # charge_amount = 0
         # 未实现盈亏
+        # position = 0
         position = Decimal(str(get_swap_position_amount(self.user_id)[0]))
 
         # 盈亏率
@@ -111,7 +113,7 @@ class TestWalletDaysIncome:
         position = Decimal(str(get_swap_position_amount(self.user_id)[0]))
         # 计算盈亏
         TestWalletDaysIncome.seven_earnings = end_usdt_amount - start_usdt_amount - (
-                    charge_amount - withdraw_amount) + position
+                charge_amount - withdraw_amount) + position
         INFO.logger.error(f'七日盈亏：{self.seven_earnings}')
 
     # @pytest.mark.skip
@@ -164,7 +166,7 @@ class TestWalletDaysIncome:
         position = Decimal(str(get_swap_position_amount(self.user_id)[0]))
         # 计算盈亏
         TestWalletDaysIncome.thirty_earnings = end_usdt_amount - start_usdt_amount - (
-                    charge_amount - withdraw_amount) - position
+                charge_amount - withdraw_amount) - position
 
         INFO.logger.error(f'30日盈亏：{self.thirty_earnings}')
 
