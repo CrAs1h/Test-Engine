@@ -35,13 +35,13 @@ from utils.selenium.blockchina_browser import BlockchainBrowser
 @allure.severity("normal")
 class TestCloudWallet:
     # TODO 交易哈希
-    hash = '62RMFeEMeavD6r6TN7KuhsTyQnDFoyFEUSNY9U15nVFcW6Xc1Gtfircv5VB1csggkegLVuWE25gE7Hf6mnazw6Lj'
+    hash = '0xa06760b85dbc354e325690f1b27e1c5ef706f9e01d7b079062b0b9e0776884b2'
     # TODO 测试的币名(一定要注意大小写)
-    currency = 'bonk'
+    currency = 'ckb'
     # TODO 是否是代币
-    is_token = True
+    is_token = False
     # TODO 测试的链名字
-    protocol = 'SOLANA'
+    protocol = 'nervos'
     # TODO 如果该值大于0则需要测试归集，归集的最小数量，通常转入金额是他的 1.5倍，且大于最小充值金额
     collection_min_amount = Decimal('0.00063')
     # TODO 用户ID

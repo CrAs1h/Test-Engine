@@ -26,6 +26,7 @@ class BlockchainBrowser:
     def __init__(self, _url):
         self.driver = Driver(_url).get_driver()
         # 有些浏览器是渲染完页面通过JS加载数据，需要等待数据加载完成
+        self.url = _url
         self.sleep_time = 10
 
     def polygon(self, is_token: bool = False) -> TransferInfo:
@@ -363,7 +364,7 @@ class BlockchainBrowser:
                     xpath_status = '/html/body/div[3]/div[3]/div[2]/div[2]/table/tbody/tr[2]/td[2]/h3/span'
                     xpath_height = '/html/body/div[3]/div[3]/div[2]/div[2]/table/tbody/tr[6]/td[2]/span/a'
 
-                    _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(' BONK','')
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(' BONK', '')
                     _from_address = self.driver.find_element(By.XPATH, xpath_from).text
                     # _to_address = self.driver.find_element(By.XPATH, xpath_to)
                     _to_address = '2huzxeb1MBJy31vMx6AQPJkaHVhwj4HWsc4QareoYNf5'
@@ -400,14 +401,77 @@ class BlockchainBrowser:
 
             self.driver.refresh()
 
+    def nervos(self, is_token: bool = False) -> TransferInfo:
+        while True:
+            tx_id = str(self.url).split('/')[-1]
+            try:
+                # 可能出现页面自动刷新的情况，这边等他刷新完
+                sleep(self.sleep_time)
+                if is_token:
+                    xpath_value = ''
+                    xpath_from = ''
+                    xpath_to = ''
+                    xpath_gas = ''
+                    xpath_status = ''
+                    xpath_height = ''
+
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text
+                    _from_address = self.driver.find_element(By.XPATH, xpath_from).text
+                    # _to_address = self.driver.find_element(By.XPATH, xpath_to)
+                    _to_address = ''
+                    _gas = self.driver.find_element(By.XPATH, xpath_gas).text
+                    _status = self.driver.find_element(By.XPATH, xpath_status).text
+                    _height = self.driver.find_element(By.XPATH, xpath_height).text
+
+                else:
+                    xpath_gas = '//*[@id="root"]/div/div/div[2]/div/div[1]/div[2]/div[1]/div[1]/div[2]/div[2]/div/div'
+                    xpath_status = '//*[@id="root"]/div/div/div[2]/div/div[1]/div[2]/div[1]/div[2]/div[2]/div[2]'
+                    xpath_height = '//*[@id="root"]/div/div/div[2]/div/div[1]/div[2]/div[1]/div[1]/div[1]/div[2]/div/a'
+
+                    _value = self.driver.find_element(By.CLASS_NAME, 'transactionOutputs')
+                    _value = _value.find_elements(By.CLASS_NAME, 'transactionCellCapacity')
+                    _value = _value[0].text.replace('\n', '').replace('CKB', '').replace(',', '')
+
+                    _from_address = self.driver.find_element(By.CLASS_NAME, 'transactionInputs')
+                    _from_address = _from_address.find_elements(By.CLASS_NAME, 'transactionCellAddressLink')[0]
+                    _from_address = _from_address.get_attribute('href').split('/')[-1]
+
+                    _to_address = self.driver.find_element(By.CLASS_NAME, 'transactionOutputs')
+                    _to_address = _to_address.find_elements(By.CLASS_NAME, 'transactionCellAddressLink')[0]
+                    _to_address = _to_address.get_attribute('href').split('/')[-1]
+
+                    _gas = self.driver.find_element(By.XPATH, xpath_gas).text.replace('CKB', '').replace('\n', '')
+                    _status = self.driver.find_element(By.XPATH, xpath_status)
+                    _status = _status.text.replace('+', '').replace(' ', '').replace('Confirmations', '').replace('Confirmation', '')
+                    if int(_status) > 24:
+                        _status = 'Success'
+                    else:
+                        _status = 'Error'
+                    _height = self.driver.find_element(By.XPATH, xpath_height).text
+                    _height = _height.replace(',', '')
+
+                if _status == 'Success':
+                    _status = True
+                else:
+                    _status = False
+
+                yield TransferInfo(_value, _from_address, _to_address, _gas, _status, _height)
+
+            except (NoSuchElementException, StaleElementReferenceException):
+                INFO.logger.warning('链上交易处理中...')
+                yield TransferInfo()
+
+            self.driver.refresh()
+
     def __del__(self):
         self.driver.quit()
 
 
 if __name__ == '__main__':
-    url = 'https://explorer.solana.com/tx/4ztRAZkTRtDBLPgBFJKMYN3ghMM1V9M2Vqy28dMD1x214hTcRArcoLAoFfADcP7DXoioJNqwFfB9xDB2u6SNYXSa'
+    url = 'https://explorer.nervos.org/transaction/0x4f8a74bb04c2522d7456eaee0d41e1e4ee1f4b3eb37a9de7effc5304a4824ca8'
+    # url = 'https://explorer.nervos.org/transaction/0x365f9311587cf6b544777f5340de573099de2d925f647a521e566aef9e22477a'
     c = BlockchainBrowser(url)
-    f = c.solana(is_token=True)
+    f = c.nervos(is_token=False)
     while True:
         # 循环内做确认中的状态断言
         transactions = next(f)
