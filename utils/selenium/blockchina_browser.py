@@ -366,7 +366,6 @@ class BlockchainBrowser:
 
                     _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(' BONK', '')
                     _from_address = self.driver.find_element(By.XPATH, xpath_from).text
-                    # _to_address = self.driver.find_element(By.XPATH, xpath_to)
                     _to_address = '2huzxeb1MBJy31vMx6AQPJkaHVhwj4HWsc4QareoYNf5'
                     _gas = self.driver.find_element(By.XPATH, xpath_gas).text
                     _status = self.driver.find_element(By.XPATH, xpath_status).text
@@ -408,21 +407,7 @@ class BlockchainBrowser:
                 # 可能出现页面自动刷新的情况，这边等他刷新完
                 sleep(self.sleep_time)
                 if is_token:
-                    xpath_value = ''
-                    xpath_from = ''
-                    xpath_to = ''
-                    xpath_gas = ''
-                    xpath_status = ''
-                    xpath_height = ''
-
-                    _value = self.driver.find_element(By.XPATH, xpath_value).text
-                    _from_address = self.driver.find_element(By.XPATH, xpath_from).text
-                    # _to_address = self.driver.find_element(By.XPATH, xpath_to)
-                    _to_address = ''
-                    _gas = self.driver.find_element(By.XPATH, xpath_gas).text
-                    _status = self.driver.find_element(By.XPATH, xpath_status).text
-                    _height = self.driver.find_element(By.XPATH, xpath_height).text
-
+                    pass
                 else:
                     xpath_gas = '//*[@id="root"]/div/div/div[2]/div/div[1]/div[2]/div[1]/div[1]/div[2]/div[2]/div/div'
                     xpath_status = '//*[@id="root"]/div/div/div[2]/div/div[1]/div[2]/div[1]/div[2]/div[2]/div[2]'
@@ -441,9 +426,11 @@ class BlockchainBrowser:
                     _to_address = _to_address.get_attribute('href').split('/')[-1]
 
                     _gas = self.driver.find_element(By.XPATH, xpath_gas).text.replace('CKB', '').replace('\n', '')
+
                     _status = self.driver.find_element(By.XPATH, xpath_status)
-                    _status = _status.text.replace('+', '').replace(' ', '').replace('Confirmations', '').replace('Confirmation', '')
-                    if int(_status) > 24:
+                    _status = _status.text.replace('+', '').replace(' ', '').replace('Confirmations', '').replace(
+                        'Confirmation', '')
+                    if int(_status) > 65:
                         _status = 'Success'
                     else:
                         _status = 'Error'

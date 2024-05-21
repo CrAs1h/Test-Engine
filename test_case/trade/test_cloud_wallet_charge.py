@@ -35,7 +35,7 @@ from utils.selenium.blockchina_browser import BlockchainBrowser
 @allure.severity("normal")
 class TestCloudWallet:
     # TODO 交易哈希
-    hash = '0xa06760b85dbc354e325690f1b27e1c5ef706f9e01d7b079062b0b9e0776884b2'
+    hash = '0x12af9575e959df6d733ca3b3ceafe957e9d3fe718941a1c1a52c3e74629f6306'
     # TODO 测试的币名(一定要注意大小写)
     currency = 'ckb'
     # TODO 是否是代币
