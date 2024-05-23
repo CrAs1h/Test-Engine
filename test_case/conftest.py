@@ -42,9 +42,14 @@ def load_userinfo():
 
     # 缓存第一个用户的所有信息
     # todo 目前固定了ID 需要改成活动的第一个ID
-    CacheHandler.update_cache(cache_name='user_id', value=user_data[20220957]['user_id'])
-    CacheHandler.update_cache(cache_name='username', value=user_data[20220957]['username'])
-    CacheHandler.update_cache(cache_name='x-api-key', value=user_data[20220957]['x-api-key'])
+    if 'nova-x.ca' in config.host:
+        CacheHandler.update_cache(cache_name='user_id', value=user_data['dev'][20221021]['user_id'])
+        CacheHandler.update_cache(cache_name='username', value=user_data['dev'][20221021]['username'])
+        CacheHandler.update_cache(cache_name='x-api-key', value=user_data['dev'][20221021]['x-api-key'])
+    else:
+        CacheHandler.update_cache(cache_name='user_id', value=user_data['test'][20220957]['user_id'])
+        CacheHandler.update_cache(cache_name='username', value=user_data['test'][20220957]['username'])
+        CacheHandler.update_cache(cache_name='x-api-key', value=user_data['test'][20220957]['x-api-key'])
     # todo 最后更新 user.yaml 配置
 
 

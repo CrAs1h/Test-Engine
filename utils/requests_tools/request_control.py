@@ -431,7 +431,7 @@ class FunctionTools:
 
             # 组装 Headers
             headers = dict()
-
+            headers['language'] = 'en'
             # 入参参数统一兼容
             if isinstance(_params, str):
                 try:
@@ -456,9 +456,9 @@ class FunctionTools:
             # 控制台输出太多暂时注释
             INFO.logger.info("Request Headers:" + encode(headers).encode("GBK").decode("unicode_escape"))
             if _params:
-                INFO.logger.info("Request Data：" + encode(loads(_params)).encode("GBK").decode("unicode_escape"))
-            if _data is None:
-                INFO.logger.info("Request Data：" + str(_data))
+                INFO.logger.info("Request DataP：" + encode(loads(_params)).encode("GBK").decode("unicode_escape"))
+            if _data:
+                INFO.logger.info("Request DataD：" + str(_data))
             # 调用接口
             try:
                 if request_method == 'post':
@@ -520,6 +520,7 @@ class FunctionTools:
         """
         if client == 'app':
             token = CacheHandler.get_cache('x-api-key')
+
             return token
         elif client == 'admin':
             token = CacheHandler.get_cache('admin_token')

@@ -3,8 +3,9 @@ env: 开发环境
 tester_name: test
 
 #app_host: https://test-api.superex.bike
-host: https://test-api.superex.bike
-# 语言 zh-CN,en,ja,ko,zhTC,ru,fa,uk,es,vi,fr
+#host: https://test-api.superex.bike
+host: https://nova-api.nova-x.ca
+# 语言
 language: 'zh-CN'
 
 # 实时更新用例内容，False时，已生成的代码不会在做变更
