@@ -1,19 +1,18 @@
+import ast
 import time
 
-import pytest
 import allure
+import pytest
 import requests
-import ast
 
 from common.setting import ensure_path_sep
-from utils.requests_tools.request_control import cache_regular
+from utils.allure.allure_tools import allure_step, allure_step_no
+from utils.cache_process.cache_control import CacheHandler
 from utils.logging.log_control import INFO, ERROR, WARNING
 from utils.other.models import TestCase, Config
 from utils.read_files_tools.clean_files import del_file
-from utils.allure.allure_tools import allure_step, allure_step_no
-from utils.cache_process.cache_control import CacheHandler
 from utils.read_files_tools.yaml_control import GetYamlData
-from utils.other.token_utils import TokenUtils
+from utils.requests_tools.request_control import cache_regular
 
 _data = GetYamlData(ensure_path_sep("\\common\\config.yaml")).get_yaml_data()
 config = Config(**_data)
@@ -42,14 +41,16 @@ def load_userinfo():
 
     # 缓存第一个用户的所有信息
     # todo 目前固定了ID 需要改成活动的第一个ID
-    if 'nova-x.ca' in config.host:
-        CacheHandler.update_cache(cache_name='user_id', value=user_data['dev'][20221021]['user_id'])
-        CacheHandler.update_cache(cache_name='username', value=user_data['dev'][20221021]['username'])
-        CacheHandler.update_cache(cache_name='x-api-key', value=user_data['dev'][20221021]['x-api-key'])
+    if config.env == 'dev':
+        CacheHandler.update_cache(cache_name='user_id', value=user_data[str(config.env)][20221021]['user_id'])
+        CacheHandler.update_cache(cache_name='username', value=user_data[str(config.env)][20221021]['username'])
+        CacheHandler.update_cache(cache_name='x-api-key', value=user_data[str(config.env)][20221021]['x-api-key'])
+    elif config.env == 'dev':
+        CacheHandler.update_cache(cache_name='user_id', value=user_data[str(config.env)][20220957]['user_id'])
+        CacheHandler.update_cache(cache_name='username', value=user_data[str(config.env)][20220957]['username'])
+        CacheHandler.update_cache(cache_name='x-api-key', value=user_data[str(config.env)][20220957]['x-api-key'])
     else:
-        CacheHandler.update_cache(cache_name='user_id', value=user_data['test'][20220957]['user_id'])
-        CacheHandler.update_cache(cache_name='username', value=user_data['test'][20220957]['username'])
-        CacheHandler.update_cache(cache_name='x-api-key', value=user_data['test'][20220957]['x-api-key'])
+        raise ValueError('env error')
     # todo 最后更新 user.yaml 配置
 
 
@@ -94,7 +95,7 @@ def admin_login():
     headers = {"Content-Type": "application/x-www-form-urlencoded"}
 
     # 请求登录接口 ，verify 关闭SSL认证
-    res = requests.post(url=url, data=data, headers=headers,verify=False)
+    res = requests.post(url=url, data=data, headers=headers, verify=False)
     if res.status_code == 200:
         token = res.json()['data']
         CacheHandler.update_cache(cache_name='admin_token', value=token)

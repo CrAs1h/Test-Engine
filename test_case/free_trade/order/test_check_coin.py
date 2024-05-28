@@ -1,11 +1,6 @@
-import allure
-
 from random import choice
 
-import pytest
-
-from utils.logging.log_decorator import INFO
-from utils.requests_tools.request_control import HttpRequest
+import allure
 
 
 @allure.epic("自由区")
@@ -32,13 +27,12 @@ class TestCheckCoin:
         elif protocol == 'BRC20':
             pass
         elif protocol == 'ARC20':
-            pass
+            address_list = ['trump', 'atom', 'coloredbitcoin']
         elif protocol == 'TAP':
             pass
         else:
             pass
-    def test_tt(self):
-        print(21312213)
+
     def get_coin_info(self, protocol, name):
         url = ''
         params = {
@@ -46,11 +40,9 @@ class TestCheckCoin:
             'name': name
         }
         t = {
-            "currency": "rETH",
-            "currencyFull": "Rocket Pool ETH",
+            "currency": "rETHR",
+            "currencyFull": "RocketPoolETH",
             "currencyDigit": 20,
         }
         return t
         # HttpRequest.post(url=url, params=)
-
-

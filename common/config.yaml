@@ -1,10 +1,11 @@
 project_name: 自动化测试
-env: 开发环境
+env: dev
 tester_name: test
 
 #app_host: https://test-api.superex.bike
 #host: https://test-api.superex.bike
-host: https://nova-api.nova-x.ca
+#host: https://nova-api.nova-x.ca
+host: http://192.168.66.166:30289
 # 语言
 language: 'zh-CN'
 
@@ -18,12 +19,12 @@ excel_report: False
 # 数据库相关配置
 mysql_db:
   switch: True
-  host: 192.168.66.110   # 测试
-#  host: 192.168.66.111   # 开发
+#  host: 192.168.66.110   # 测试
+  host: 192.168.66.111   # 开发
 
 mongo_db:
-  host: 192.168.66.112    #  测试
-#  host: 192.168.66.113   #  开发
+#  host: 192.168.66.112    #  测试
+  host: 192.168.66.113   #  开发
 
 redis_db:
   host: 192.168.66.112   #  测试

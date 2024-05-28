@@ -1,7 +1,7 @@
+from random import randint
+
 import allure
 
-from random import choice, randint
-from utils.logging.log_decorator import INFO
 from utils.requests_tools.request_control import HttpRequest
 from .test_check_coin import TestCheckCoin
 
@@ -26,14 +26,14 @@ class TestCreateMemo:
             "priceTick": 15,
             "currencyDigit": currency_digit,
             "blockchainQuery": "https://etherscan.io/tokens",
-            "content": "https://etherscan.io/tokens",
-            "memo": currency + f'_FB{randint(1, 9999)}',
+            "content": "https://www.baidu.com?wd=content",
+            "memo": currency + f'FB{randint(1, 9)}',
             "totalIssueAmount": "99999999",
             # "totalCirculation": "",
             "imgs": "https://etherscan.io/token/images/mantle_32.png",
             "issueTime": "2022-01-01 12:12:12",
-            "whitePaper": "https://www.baidu.com",
-            "officialWebsite": "https://www.google.com",
+            "whitePaper": "https://www.baidu.com?wd=whitePaper",
+            "officialWebsite": "https://www.baidu.com?wd=officialWebsite",
             # zh-CN,en,ja,ko,zhTC,ru,fa,uk,es,vi,fr
             "currencyInfoContentRequest": [
                 {"language": "en", "content": "en"},
