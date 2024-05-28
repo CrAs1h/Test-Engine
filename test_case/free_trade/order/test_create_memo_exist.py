@@ -1,5 +1,8 @@
+from random import choice, randint
+
 import allure
 
+from model.superex_free_trade import SuperexFreeTrade
 from utils.requests_tools.request_control import HttpRequest
 
 
@@ -15,12 +18,29 @@ class TestCreateMemoExist:
     @allure.story("正常创建交易对")
     def test_create_memo(self):
         # 获取币种信息
-
+        data = choice(SuperexFreeTrade.currency(protocol='is not null'))
         param = {
-            "currencyId": 0,
-            "memo": "",
-            "currency": "",
-            "protocol": "",
-            "currencyAddress": ""
+            "currencyId": data['id'],
+            "memo": data['currency'] + str(randint(0, 99)),
+            "currency": data['currency'],
+            "protocol": data['protocol'],
+            "currencyAddress": data['currency_address']
         }
-        HttpRequest.post(url=self.url, params=param, client='app')
+        result = HttpRequest.post(url=self.url, params=param, client='app')
+        assert result['code'] == 200
+
+    @allure.story("相同的名称")
+    def test_create_memo_exist(self):
+        # 获取币种信息
+        data = choice(SuperexFreeTrade.currency(protocol='is not null'))
+        param = {
+            "currencyId": data['id'],
+            "memo": data['currency'],
+            "currency": data['currency'],
+            "protocol": data['protocol'],
+            "currencyAddress": data['currency_address']
+        }
+        result = HttpRequest.post(url=self.url, params=param, client='app')
+
+        assert result['code'] == 500
+        assert result['msg'] == 'Duplicate title already exists, please re-enter'
