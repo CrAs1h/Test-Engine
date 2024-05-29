@@ -1,10 +1,12 @@
 project_name: 自动化测试
-env: 开发环境
+env: dev
 tester_name: test
 
 #app_host: https://test-api.superex.bike
-host: https://test-api.superex.bike
-# 语言 zh-CN,en,ja,ko,zhTC,ru,fa,uk,es,vi,fr
+#host: https://test-api.superex.bike
+#host: https://nova-api.nova-x.ca
+host: http://192.168.66.166:30289
+# 语言
 language: 'zh-CN'
 
 # 实时更新用例内容，False时，已生成的代码不会在做变更
@@ -25,8 +27,8 @@ mongo_db:
   host: 192.168.66.113   #  开发
 
 redis_db:
-#  host: 192.168.66.112   #  测试
-  host: 192.168.66.113   # 开发
+  host: 192.168.66.112   #  测试
+#  host: 192.168.66.113   # 开发
 
 # 镜像源
 mirror_source: http://mirrors.aliyun.com/pypi/simple/

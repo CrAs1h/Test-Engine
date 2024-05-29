@@ -299,7 +299,6 @@ class SqlTools:
         自定义任意SQL语句
         :return 查询集合 list
         """
-
         @wraps(func)
         def sql_transfer(*args, **kwargs):
             my_db = MysqlDB()

@@ -4,29 +4,29 @@ import ast
 import os
 import random
 import time
-from typing import Tuple, Dict, Union, Text, Any
+import urllib
 from functools import wraps
 from json import loads, dumps
 from json.decoder import JSONDecodeError
-
-import urllib
-from demjson import encode
-import requests
-import urllib3
-from requests_toolbelt import MultipartEncoder
+from typing import Tuple, Dict, Union, Text, Any
 from urllib import parse
 
-from utils.logging.log_decorator import INFO
+import requests
+import urllib3
+from demjson import encode
+from requests_toolbelt import MultipartEncoder
+
 from common.setting import ensure_path_sep
-from utils.other.models import RequestType
-from utils.logging.log_decorator import log_decorator
-from utils.database.mysql_control import AssertExecution
-from utils.logging.run_time_decorator import execution_duration
+from utils import config
 from utils.allure.allure_tools import allure_step, allure_step_no, allure_attach
+from utils.database.mysql_control import AssertExecution
+from utils.logging.log_decorator import INFO
+from utils.logging.log_decorator import log_decorator
+from utils.logging.run_time_decorator import execution_duration
+from utils.other.models import RequestType
+from utils.other.models import TestCase, ResponseData
 from utils.read_files_tools.regular_control import cache_regular
 from utils.requests_tools.set_current_request_cache import SetCurrentRequestCache
-from utils.other.models import TestCase, ResponseData
-from utils import config
 
 # 屏蔽InsecureRequestWarning报错
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -431,7 +431,7 @@ class FunctionTools:
 
             # 组装 Headers
             headers = dict()
-
+            headers['language'] = 'en'
             # 入参参数统一兼容
             if isinstance(_params, str):
                 try:
@@ -447,7 +447,8 @@ class FunctionTools:
                 raise ValueError("您传入的[params]有误")
 
             if _client == "app":
-                headers['x-api-key'] = FunctionTools.get_login_token(_client)
+                headers['x-api-key'] = FunctionTools.get_login_token(_client)[0]
+                headers['userId'] = str(FunctionTools.get_login_token(_client)[1])
             elif _client in ['admin']:
                 headers['token'] = FunctionTools.get_login_token(_client)
 
@@ -456,9 +457,9 @@ class FunctionTools:
             # 控制台输出太多暂时注释
             INFO.logger.info("Request Headers:" + encode(headers).encode("GBK").decode("unicode_escape"))
             if _params:
-                INFO.logger.info("Request Data：" + encode(loads(_params)).encode("GBK").decode("unicode_escape"))
-            if _data is None:
-                INFO.logger.info("Request Data：" + str(_data))
+                INFO.logger.info("Request DataP：" + encode(loads(_params)).encode("GBK").decode("unicode_escape"))
+            if _data:
+                INFO.logger.info("Request DataD：" + str(_data))
             # 调用接口
             try:
                 if request_method == 'post':
@@ -472,7 +473,10 @@ class FunctionTools:
                         result = requests.get(url=base_url + _url, data=_data, headers=headers, timeout=40)
                     else:
                         headers['Content-Type'] = 'application/json'
-                        result = requests.get(url=base_url + _url, data=params, headers=headers, timeout=40)
+                        if _params is not None:
+                            result = requests.get(url=base_url + _url, data=_params, headers=headers, timeout=40)
+                        else:
+                            result = requests.get(url=base_url + _url, headers=headers, timeout=40)
                 else:
                     raise ValueError('request_method 请求方法错误')
             except ConnectionError or TimeoutError:
@@ -520,7 +524,8 @@ class FunctionTools:
         """
         if client == 'app':
             token = CacheHandler.get_cache('x-api-key')
-            return token
+            user_id = CacheHandler.get_cache('user_id')
+            return token,user_id
         elif client == 'admin':
             token = CacheHandler.get_cache('admin_token')
             return token

@@ -41,15 +41,15 @@ class TestCloudWallet:
     # TODO 会自动获取请求的用户ID(也可手动填入，目前不支持其他账号)
     user_id = 20220957
     # TODO 测试的币名
-    currency = 'sol'
+    currency = 'ckb'
     # TODO 测试的链名字
-    protocol = 'SOLANA'
+    protocol = 'nervos'
     # todo 接受账户 USERID，一般不用修改，(请确保接受者的钱包已经创建)
     receive_user_id = 20220958
     # todo 区块浏览器刷新频率
     refresh_time = 20
     # todo 链上提币地址，该地址为测试钱包的地址，一般不用修改
-    withdraw_address = 'A4Vt4SQUcVoZ1sSvGQmXzz4xc66EgJ8MUQTEuihS6ZXU'
+    withdraw_address = 'ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq2qfwp9caz6cle02fzayqh805exrnfnj0gd4culf'
     # todo 扫块等待时间
     scan_block_time = 10
     # 记录原址的链名称
