@@ -6,10 +6,8 @@ import allure
 from decimal import Decimal
 
 from model.superex_big_data import SuperexBigData
-from model.superex_trade import SuperexTrade
 from utils.database.mongo_control import MongoDB
 from decimal import InvalidOperation
-from utils.context_function.calculate import Calculate
 from utils.context_function.calculate import round_
 from utils.database.impala import Impala
 from utils.logging.log_decorator import INFO
@@ -40,7 +38,7 @@ class TestHistoryAvgPrice:
                 f"where create_time>='{self.start_time}' "
                 f"and user_id={self.user_id} "
                 f"and currency='{self.currency}' "
-                f"order by id asc",
+                f"order by id",
             is_print=True
         )
         min_price = SuperexBigData.single_currency_chain_min_price(currency=self.currency, _is_print=False)[0][
