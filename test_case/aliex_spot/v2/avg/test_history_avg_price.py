@@ -2,15 +2,15 @@
 # Time:     2024/2/26 17:29
 # Author:   Otter.Lin
 # Describe:
-import allure
 from decimal import Decimal
+from decimal import InvalidOperation
+
+import allure
 
 from model.superex_big_data import SuperexBigData
 from model.superex_trade import SuperexTrade
-from utils.database.mongo_control import MongoDB
-from decimal import InvalidOperation
-from utils.context_function.calculate import Calculate
 from utils.context_function.calculate import round_
+from utils.database.mongo_control import MongoDB
 
 
 @allure.epic("现货")

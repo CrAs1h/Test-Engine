@@ -15,7 +15,7 @@ class TestCheckCoin:
         protocol_list = ['ETH']
         protocol = choice(protocol_list)
         if protocol == 'ETH':
-            address_list = ['0xbf5495Efe5DB9ce00f80364C8B423567e58d2110']
+            address_list = ['0xbf5495Efe5DB9ce00f80364C8B423567e58d2111']
             address = choice(address_list)
             data = self.get_coin_info('ETH', address)
             return_data = protocol, address, data['currency'], data['currencyFull'], data['currencyDigit']
@@ -40,8 +40,8 @@ class TestCheckCoin:
             'name': name
         }
         t = {
-            "currency": "rETHR",
-            "currencyFull": "RocketPoolETH",
+            "currency": "rETtHR",
+            "currencyFull": "RoTHskcmOOs1TH",
             "currencyDigit": 20,
         }
         return t

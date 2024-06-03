@@ -5,8 +5,8 @@
 import allure
 
 from test_case.aliex_spot.account_utils import *
-from utils.database.mongo_control import MongoDB
 from utils.context_function.calculate import round_
+from utils.database.mongo_control import MongoDB
 
 
 @allure.epic("现货")
@@ -37,6 +37,7 @@ class TestAssetsDetailV2:
             if value['usdt'] == 0:
                 continue
             self.assert_data(value, mongo)
+
 
     @allure.story('合约')
     def test_assets_detail_swap(self):
