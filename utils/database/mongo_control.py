@@ -15,21 +15,15 @@ https://www.php.cn/faq/550996.html
 class MongoDB:
 
     def __init__(self, database: str, collection_name: str):
-        user, password, port = self._get_connect(config.mongo_db.host)
-        url = f'{user}:{password}@{config.mongo_db.host}:{port}'
+        hosts = ''
+        for host in config.mongo_db.host:
+            hosts += host + ','
+        hosts = hosts[:-1]
+        url = f'{config.mongo_db.username}:{config.mongo_db.password}@{hosts}'
         self._conn = pymongo.MongoClient('mongodb://' + url)
         # 选择数据库以及集合
         self._database = self._conn.get_database(database)
         self._collection = self._database.get_collection(collection_name)
-
-    @staticmethod
-    def _get_connect(host):
-        if host == '192.168.66.112':
-            return 'test-superex', 'TS_test_mongo112', 27017
-        elif host == '192.168.66.113':
-            return 'dev-superex', 'TS_dev_mongo113', 27017
-        else:
-            raise ValueError('请配置连接信息')
 
     def find_one(self, condition: dict) -> dict:
         """
@@ -90,11 +84,19 @@ class MongoDB:
 
 
 if __name__ == '__main__':
-    mongo_db = MongoDB('superex', 'assets_statistics_day')
-    a = mongo_db.find_and_sort({"userId": 20220984}, [('window_start', 1)])
-    print(a)
-    from datetime import datetime
+    from bson import Decimal128
+    from random import uniform, choice
 
-    a = mongo_db.find(
-        {"userId": 20220113, "window_start": datetime.strptime('2023-09-14 16:00:00', '%Y-%m-%d %H:%M:%S')})
-    print(a)
+    mongo_db = MongoDB('superex', 'user_currency_avg')
+    user_id = '20221021'
+    coin_list = ['-tap', 'dmt-nat', 'atomarc20', 'btc']
+    coin = choice(coin_list)
+    data = {
+        '_id': str(user_id + '_' + coin),
+        'user_id': Decimal128(user_id),
+        'currency': coin,
+        'amount': Decimal128(str(uniform(0, 20000))),
+        'avg_usdt': Decimal128(str(uniform(0, 20000)))
+    }
+    print(data)
+    mongo_db.insert_one(data)

@@ -18,19 +18,19 @@ def json_to():
         "key_name": "username",
         "key_type": "Str",
         "is_required": True,
-        "examples": "linlvfei",
+        "examples": "1",
         "child": [
             {
                 "key_name": "username",
                 "key_type": "Str",
                 "is_required": True,
-                "examples": "linlvfei"
+                "examples": "1"
             },
             {
                 "key_name": "username",
                 "key_type": "Str",
                 "is_required": True,
-                "examples": "linlvfei",
+                "examples": "1",
                 "child": [
                     {
 
@@ -44,6 +44,6 @@ def json_to():
             "key_name": "username",
             "key_type": "Str",
             "is_required": True,
-            "examples": "linlvfei",
+            "examples": "1",
         }
     ]

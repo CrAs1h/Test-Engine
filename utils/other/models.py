@@ -1,9 +1,10 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 import types
+from dataclasses import dataclass
 from enum import Enum, unique
 from typing import Text, Dict, Callable, Union, Optional, List, Any
-from dataclasses import dataclass
+
 from pydantic import BaseModel
 
 
@@ -148,7 +149,9 @@ class MySqlDB(BaseModel):
 
 
 class MongoDB(BaseModel):
-    host: Union[Text, None] = None
+    host: Union[List, None] = None
+    password: Union[Text, None] = None
+    username: Union[Text, None] = None
 
 
 class RedisDB(BaseModel):
@@ -156,7 +159,7 @@ class RedisDB(BaseModel):
     port: Union[Text, None] = 6379
     database: Union[Text, None] = 'db0'
     password: Union[Text, None] = None
-    user: Union[int, None] = None
+    user: Union[Text, None] = None
 
 
 class Webhook(BaseModel):
