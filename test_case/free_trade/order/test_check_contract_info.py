@@ -12,8 +12,8 @@ class TestCheckContractInfo:
     def test_check_contract_info(self):
         url = '/wallet/v3/private/wallet-rpc/contract-info'
         param = {
-            'protocol':
-            'contractAddress':
+            'protocol':1,
+            'contractAddress':1
         }
         result = HttpRequest.get(url=url, client='app')
         if result['code'] == 200:
