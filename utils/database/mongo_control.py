@@ -102,8 +102,9 @@ if __name__ == '__main__':
     from random import uniform, choice
 
     mongo_db = MongoDB('superex', 'user_currency_avg')
+    # mongo_db.del_many({'_id': '569901382_-tap'})
 
-    for _ in range(0,200):
+    for _ in range(0, 10):
         user_id = str(random.randint(999999, 1000000000))
         coin_list = ['-tap', 'dmt-nat', 'atomarc20', 'btc']
         coin = choice(coin_list)
@@ -115,3 +116,7 @@ if __name__ == '__main__':
             'avg_usdt': Decimal128(str(uniform(0, 20000)))
         }
         mongo_db.insert_one(data)
+        t = data
+        t['currency'] = 'test'
+        print(data)
+        mongo_db.del_many({'_id':data['_id']})

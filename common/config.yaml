@@ -4,8 +4,8 @@ tester_name: test
 
 #app_host: https://test-api.superex.bike
 #host: https://test-api.superex.bike
-#host: https://nova-api.nova-x.ca
-host: http://192.168.66.166:30289
+host: https://nova-api.nova-x.ca
+#host: http://192.168.66.166:30289
 # 语言
 language: 'zh-CN'
 

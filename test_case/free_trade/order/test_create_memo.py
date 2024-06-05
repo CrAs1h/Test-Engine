@@ -16,41 +16,39 @@ class TestCreateMemo:
 
     @classmethod
     def setup_class(cls):
+        cls.url = '/free-spot-order/v3/create-memo'
         cls.user_id = CacheHandler.get_cache('user_id')
         # 获取币种信息
         TestCheckCoin().test_choose_protocol()
-        protocol, address, currency, currency_full, currency_digit = TestCheckCoin().return_data
-        cls.url = '/v3/create-memo'
+        protocol, address, currency, currency_full, currency_digit, total_supply = TestCheckCoin().return_data
         cls.protocol = protocol
         create_memo_id = None
+
+        # 如果是其他链，需要自己输入名称
+        if protocol == 'SOL':
+            currency = f'S{randint(0,9)}LT{randint(0,9)}OK{randint(0,9)}'
+            currency_full = currency + 'FULL'
         cls.base_param = {
             "protocol": protocol,
             "currencyAddress": address,
             "currency": currency,
-            "currencyFull": currency_full,
-            "priceTick": 15,
+            "currencyFull": currency_full.replace(' ',''),
+            "priceTick": str(randint(0, 10)),
             "currencyDigit": currency_digit,
             "blockchainQuery": "https://etherscan.io/tokens",
             "content": "https://www.baidu.com?wd=content",
             "memo": currency + f'FB{randint(1, 9)}',
-            "totalIssueAmount": "99999999",
-            "totalCirculation": "1221",
+            # "totalIssueAmount": str(total_supply),
+            "totalIssueAmount": str(1),
+            "totalCirculation": str(1221),
             "imgs": "https://etherscan.io/token/images/mantle_32.png",
             "issueTime": "2022-01-01 12:12:12",
             "whitePaper": "https://www.baidu.com?wd=whitePaper",
             "officialWebsite": "https://www.baidu.com?wd=officialWebsite",
-            # zh-CN,en,ja,ko,zhTC,ru,fa,uk,es,vi,fr
+            # zh-TC,en,ja,ko,zhTC,ru,fa,uk,es,vi,fr
             "currencyInfoContentRequest": [
-                {"language": "en", "content": "en"},
-                {"language": "zhTC", "content": "zhTC"},
-                {"language": "ja", "content": "ja"},
-                {"language": "ko", "content": "ko"},
-                {"language": "ru", "content": "ru"},
-                {"language": "fa", "content": "fa"},
-                {"language": "uk", "content": "uk"},
-                {"language": "es", "content": "es"},
-                {"language": "vi", "content": "vi"},
-                {"language": "fr", "content": "fr"},
+                {"language": "zh-TC",
+                 "content": "A decentralized and open internet, created by the community using a technology designed by Telegram."},
             ]
         }
 

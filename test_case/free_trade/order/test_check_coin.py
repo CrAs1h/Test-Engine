@@ -2,6 +2,9 @@ from random import choice
 
 import allure
 
+from utils.requests_tools.request_control import HttpRequest
+from utils.logging.log_decorator import INFO
+
 
 @allure.epic("自由区")
 @allure.feature("自由区")
@@ -11,38 +14,70 @@ class TestCheckCoin:
     return_data = None
 
     def test_choose_protocol(self):
-        # protocol_list = ['BSC', 'ETH', 'SOL', 'BRC20', 'ARC20', 'TAP']
-        protocol_list = ['ETH']
+        # protocol_list = ['BSC', 'ERC20', 'SOL', 'BRC20', 'ARC20', 'TAP']
+        # 第一阶段 BSC, ETH, SOL
+        # protocol_list = ['ERC20', 'BSC', 'SOL']
+        protocol_list = ['ERC20']
         protocol = choice(protocol_list)
-        if protocol == 'ETH':
-            address_list = ['0xbf5495Efe5DB9ce00f80364C8B423567e58d2111']
+
+        if protocol == 'ERC20':
+            address_list = ['0xbf5495Efe5DB9ce00f80364C8B423567e58d2110']
             address = choice(address_list)
-            data = self.get_coin_info('ETH', address)
-            return_data = protocol, address, data['currency'], data['currencyFull'], data['currencyDigit']
+            data = self.get_coin_info('ERC20', address)
+            return_data = protocol, address, data['currency'], data['currencyFull'], data['currencyDigit'], data[
+                'totalSupply']
             TestCheckCoin.return_data = return_data
+
         elif protocol == 'BSC':
-            pass
+            address_list = ['0xbA2aE424d960c26247Dd6c32edC70B295c744C43', '0xF78D2e7936F5Fe18308A3B2951A93b6c4a41F5e2']
+            address = choice(address_list)
+            data = self.get_coin_info('BSC', address)
+            return_data = protocol, address, data['currency'], data['currencyFull'], data['currencyDigit'], data[
+                'totalSupply']
+            TestCheckCoin.return_data = return_data
+
         elif protocol == 'SOL':
-            pass
+            address_list = ['HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3']
+            address = choice(address_list)
+            data = self.get_coin_info('SOL', address)
+            return_data = protocol, address, data['currencyDigit'], data[
+                'totalSupply']
+            TestCheckCoin.return_data = return_data
+
         elif protocol == 'BRC20':
             pass
+
         elif protocol == 'ARC20':
-            address_list = ['trump', 'atom', 'coloredbitcoin']
+            pass
+
         elif protocol == 'TAP':
             pass
         else:
             pass
 
-    def get_coin_info(self, protocol, name):
-        url = ''
-        params = {
-            'protocol': protocol,
-            'name': name
-        }
-        t = {
-            "currency": "rETtHR",
-            "currencyFull": "RoTHskcmOOs1TH",
-            "currencyDigit": 20,
-        }
-        return t
-        # HttpRequest.post(url=url, params=)
+    def get_coin_info(self, protocol, address):
+        """
+        获取币种脸上信息
+        :param protocol:
+        :param address:
+        :return:
+        """
+        url = f'http://192.168.66.162:32556/v3/private/wallet-rpc/contract-info'
+        result = HttpRequest.get(url=url + f'?protocol={protocol}&contractAddress={address}')
+
+        if result['code'] == 200:
+            assert result['code'] == 200
+            temp = dict()
+            if protocol.upper() in ['ERC20', 'BSC']:
+                temp['currency'] = result['data']['symbol']
+                temp['currencyFull'] = result['data']['name']
+                temp['currencyDigit'] = result['data']['decimals']
+                temp['totalSupply'] = result['data']['totalSupply']
+            elif protocol.upper() == 'SOL':
+                temp['currency'] = 'custom_name'
+                temp['currencyFull'] = 'custom_name'
+                temp['currencyDigit'] = result['data']['decimals']
+                temp['totalSupply'] = result['data']['totalSupply']
+            return temp
+        else:
+            raise ValueError('获取链上信息失败')
