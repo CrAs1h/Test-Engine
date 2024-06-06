@@ -3,6 +3,10 @@ import psycopg2
 from utils import config
 from utils.logging.log_decorator import INFO, ERROR
 
+"""
+已废弃
+"""
+
 
 class RedShift:
     def __init__(self):
@@ -92,7 +96,6 @@ class RedShift:
 
 if __name__ == '__main__':
     test = RedShift()
-    import time
 
     a = test.query("select * from warehouse.assets_detail where user_id=20221021 and currency='btc' and operation=1")
     print(a)

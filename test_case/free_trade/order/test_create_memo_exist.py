@@ -15,10 +15,10 @@ class TestCreateMemoExist:
     def setup_class(cls):
         cls.url = '/v3/create-memo/exist'
 
-    @allure.story("正常创建交易对")
+    @allure.story("正常创建副本")
     def test_create_memo(self):
         # 获取币种信息
-        data = choice(SuperexFreeTrade.currency(protocol='is not null'))
+        data = choice(SuperexFreeTrade.currency(protocol='is not null', user_id='20221021'))
         param = {
             "currencyId": data['id'],
             "memo": data['currency'] + str(randint(0, 99)),
@@ -29,10 +29,10 @@ class TestCreateMemoExist:
         result = HttpRequest.post(url=self.url, params=param, client='app')
         assert result['code'] == 200
 
-    @allure.story("相同的名称")
+    @allure.story("相同的副本名称")
     def test_create_memo_exist(self):
         # 获取币种信息
-        data = choice(SuperexFreeTrade.currency(protocol='is not null'))
+        data = choice(SuperexFreeTrade.currency(protocol='is not null', user_id='20221021'))
         param = {
             "currencyId": data['id'],
             "memo": data['currency'],

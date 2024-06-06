@@ -36,7 +36,7 @@ class TestCreateMemo:
             "priceTick": str(randint(0, 10)),
             "currencyDigit": currency_digit,
             "blockchainQuery": "https://etherscan.io/tokens",
-            "content": "https://www.baidu.com?wd=content",
+            "content": "enenenenen",
             "memo": currency + f'FB{randint(1, 9)}',
             # "totalIssueAmount": str(total_supply),
             "totalIssueAmount": str(1),
@@ -83,8 +83,9 @@ class TestCreateMemo:
         )
         currency_id = currency_result[0]['id']
         SuperexFreeTrade.currency_trade_config(
-            chain_id=chain_info['id'],
-            price_tick=str(chain_trade['price_tick']),
+            currency_id=currency_id,
+            currency=self.base_param['currency'],
+            price_tick=str(self.base_param['priceTick']),
             size_tick=str(chain_trade['size_tick']),
             buy_min=str(chain_trade['buy_min']),
             sell_min=str(chain_trade['sell_min']),
@@ -121,3 +122,6 @@ class TestCreateMemo:
             _assert=True,
             _is_print=True
         )
+        # currency_info_content 人工断言
+        # K线表创建
+
