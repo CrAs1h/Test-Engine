@@ -135,7 +135,8 @@ class BlockchainBrowser:
                 else:
                     _status = False
 
-                yield TransferInfo(_token_name, _value, _from_address, _to_address, _gas, _status, _height, _confirm_num)
+                yield TransferInfo(_token_name, _value, _from_address, _to_address, _gas, _status, _height,
+                                   _confirm_num)
 
             except (NoSuchElementException, StaleElementReferenceException):
                 INFO.logger.warning('链上交易处理中...')
@@ -150,8 +151,9 @@ def __del__(self):
 if __name__ == '__main__':
     url = 'https://etherscan.io/tx/0xd15432e747d762b28b2b53a79848919e1d348876b67725679028539cf7183ac1'
     url = 'https://bscscan.com/tx/0xd95de04de45ae707acc44cda09515fc62178262313e456bfbafa54246d8f389d'
-    url = 'https://solscan.io/tx/5g2ZTekLk3CVuS7Pn4hu5dCdWHUHiqcuZ8z6xQExEAvjT4noy1meHU7Fsy1hhQghRzdJ6t18kXWwWFb469C6BqzZ'
+    # url = 'https://solscan.io/tx/5g2ZTekLk3CVuS7Pn4hu5dCdWHUHiqcuZ8z6xQExEAvjT4noy1meHU7Fsy1hhQghRzdJ6t18kXWwWFb469C6BqzZ'
     c = BlockchainBrowser(url)
+
     f = c.solnan()
     while True:
         # 循环内做确认中的状态断言
