@@ -4,6 +4,7 @@ import allure
 
 from model.superex_free_trade import SuperexFreeTrade
 from utils.cache_process.cache_control import CacheHandler
+from utils.context_function.time import TimeUtils
 from utils.requests_tools.request_control import HttpRequest
 from .test_check_coin import TestCheckCoin
 from ..free_trade_utils import FreeTradeUtils
@@ -26,13 +27,13 @@ class TestCreateMemo:
 
         # 如果是其他链，需要自己输入名称
         if protocol == 'SOL':
-            currency = f'S{randint(0,9)}LT{randint(0,9)}OK{randint(0,9)}'
+            currency = f'S{randint(0, 9)}LT{randint(0, 9)}OK{randint(0, 9)}'
             currency_full = currency + 'FULL'
         cls.base_param = {
             "protocol": protocol,
             "currencyAddress": address,
             "currency": currency,
-            "currencyFull": currency_full.replace(' ',''),
+            "currencyFull": currency_full.replace(' ', ''),
             "priceTick": str(randint(0, 10)),
             "currencyDigit": currency_digit,
             "blockchainQuery": "https://etherscan.io/tokens",
@@ -85,7 +86,8 @@ class TestCreateMemo:
         SuperexFreeTrade.currency_trade_config(
             currency_id=currency_id,
             currency=self.base_param['currency'],
-            price_tick=str(self.base_param['priceTick']),
+            # 科学计数法计算
+            price_tick=str(1 * 10 ^ (-1 * int(self.base_param['priceTick']))),
             size_tick=str(chain_trade['size_tick']),
             buy_min=str(chain_trade['buy_min']),
             sell_min=str(chain_trade['sell_min']),
@@ -122,6 +124,21 @@ class TestCreateMemo:
             _assert=True,
             _is_print=True
         )
-        # currency_info_content 人工断言
-        # K线表创建
+        # todo currency_info_content 人工断言
 
+        # todo K线表创建
+        end_day = int(SuperexFreeTrade.global_config(type=1)[0]['content'])
+        # 断言memo 表
+        start = TimeUtils.calculate_time(days=end_day,minutes=-5)
+        end = TimeUtils.calculate_time(days=end_day, minutes=5)
+        SuperexFreeTrade.memo(
+            currency_id=currency_id,
+            user_id=self.user_id,
+            memo=self.base_param['memo'],
+            currency=self.base_param['currency'],
+            protocol=self.protocol,
+            currency_address=self.base_param['currencyAddress'],
+            status=1,
+            down_count=0,
+            protect_end_time=f"between '{start}' and '{end}'",
+        )

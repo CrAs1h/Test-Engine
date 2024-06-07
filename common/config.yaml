@@ -24,19 +24,19 @@ mysql_db:
 
 mongo_db:
   #  测试
-  host:
-    - 192.168.66.196:27017
-    - 192.168.66.197:27017
-    - 192.168.66.198:27017
-  username: test_flink
-  password: test_K1tahPfFg64Qtd4N
-  #  开发
 #  host:
-#    - 192.168.66.191:27017
-#    - 192.168.66.192:27017
-#    - 192.168.66.193:27017
-#  username: root
-#  password: dev_VFoan4fkKbzdCTuf
+#    - 192.168.66.196:27017
+#    - 192.168.66.197:27017
+#    - 192.168.66.198:27017
+#  username: test_flink
+#  password: test_K1tahPfFg64Qtd4N
+  #  开发
+  host:
+    - 192.168.66.191:27017
+    - 192.168.66.192:27017
+    - 192.168.66.193:27017
+  username: root
+  password: dev_VFoan4fkKbzdCTuf
 
 redis_db:
   host: 192.168.66.112   #  测试

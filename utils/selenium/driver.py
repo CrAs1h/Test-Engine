@@ -12,10 +12,9 @@ https://oollxianluo.blog.csdn.net/article/details/133297479
 # https://blog.csdn.net/qq_51447436/article/details/133612604
 import time
 
-from selenium.common.exceptions import WebDriverException
 from selenium import webdriver
+from selenium.common.exceptions import WebDriverException
 from selenium.webdriver.chrome.service import Service
-
 from webdriver_manager.chrome import ChromeDriverManager
 
 
@@ -80,6 +79,8 @@ class Driver:
 
 
 if __name__ == '__main__':
-    url = 'https://polygonscan.com/tx/0xae3087740815e53e7a4ef78b929c462710530dc7a8254dab266d2c0836f4cec3'
+    # url = 'https://polygonscan.com/tx/0xae3087740815e53e7a4ef78b929c462710530dc7a8254dab266d2c0836f4cec3'
+    url = 'https://solscan.io/account/8YwbFQYfoXQfDr9PgnKph6me9jirXdjnEZe6fDnJU4mM'
     test = Driver(url).get_driver()
+    time.sleep(10)
     print(test)

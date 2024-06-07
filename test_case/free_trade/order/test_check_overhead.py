@@ -12,7 +12,7 @@ from utils.requests_tools.request_control import HttpRequest
 class TestCheckOverHead:
 
     def setup(self):
-        self.url = '/v3/check/overhead'
+        self.url = '/free-spot-order/v3/check/overhead'
 
     @allure.story('正常请求')
     def test_check_over_head(self):

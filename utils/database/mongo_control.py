@@ -2,7 +2,6 @@
 # Time:     2023/9/6 18:59
 # Author:   Otter.Lin
 # Describe:
-import random
 
 import pymongo
 
@@ -98,25 +97,24 @@ class MongoDB:
 
 
 if __name__ == '__main__':
-    from bson import Decimal128
-    from random import uniform, choice
+    mg = MongoDB('superex_kline','free_spot_k_29')
 
-    mongo_db = MongoDB('superex', 'user_currency_avg')
-    # mongo_db.del_many({'_id': '569901382_-tap'})
-
-    for _ in range(0, 10):
-        user_id = str(random.randint(999999, 1000000000))
-        coin_list = ['-tap', 'dmt-nat', 'atomarc20', 'btc']
-        coin = choice(coin_list)
-        data = {
-            '_id': str(user_id + '_' + coin),
-            'user_id': Decimal128(user_id),
-            'currency': coin,
-            'amount': Decimal128(str(uniform(0, 20000))),
-            'avg_usdt': Decimal128(str(uniform(0, 20000)))
-        }
-        mongo_db.insert_one(data)
-        t = data
-        t['currency'] = 'test'
-        print(data)
-        mongo_db.del_many({'_id':data['_id']})
+    # mongo_db = MongoDB('superex', 'user_currency_avg')
+    # # mongo_db.del_many({'_id': '569901382_-tap'})
+    #
+    # for _ in range(0, 10):
+    #     user_id = str(random.randint(999999, 1000000000))
+    #     coin_list = ['-tap', 'dmt-nat', 'atomarc20', 'btc']
+    #     coin = choice(coin_list)
+    #     data = {
+    #         '_id': str(user_id + '_' + coin),
+    #         'user_id': Decimal128(user_id),
+    #         'currency': coin,
+    #         'amount': Decimal128(str(uniform(0, 20000))),
+    #         'avg_usdt': Decimal128(str(uniform(0, 20000)))
+    #     }
+    #     mongo_db.insert_one(data)
+    #     t = data
+    #     t['currency'] = 'test'
+    #     print(data)
+    #     mongo_db.del_many({'_id':data['_id']})

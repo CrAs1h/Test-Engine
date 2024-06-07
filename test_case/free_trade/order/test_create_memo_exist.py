@@ -13,7 +13,7 @@ class TestCreateMemoExist:
 
     @classmethod
     def setup_class(cls):
-        cls.url = '/v3/create-memo/exist'
+        cls.url = '/free-spot-order/v3/create-memo/exist'
 
     @allure.story("正常创建副本")
     def test_create_memo(self):

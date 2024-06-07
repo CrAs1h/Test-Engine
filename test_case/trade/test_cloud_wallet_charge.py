@@ -1,21 +1,17 @@
-# _*_ coding: utf-8 _*_
-# Time:     2024/1/2 9:46
-# Author:   Otter.Lin
-# Describe:
-from time import sleep
 from decimal import Decimal
+from time import sleep
 
 import allure
 
 from common.setting import ensure_path_sep
 from model.superex_trade import SuperexTrade
+from utils.context_function.calculate import Calculate
+from utils.context_function.time import TimeUtils
 from utils.database.mysql_control import MysqlDB
 from utils.database.redis import RedisHandler
-from utils.requests_tools.request_control import HttpRequest
 from utils.logging.log_decorator import INFO
 from utils.read_files_tools.yaml_control import GetYamlData
-from utils.context_function.time import TimeUtils
-from utils.context_function.calculate import Calculate
+from utils.requests_tools.request_control import HttpRequest
 from utils.selenium.blockchina_browser import BlockchainBrowser
 
 """
