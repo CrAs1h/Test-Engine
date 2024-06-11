@@ -1,10 +1,6 @@
-# _*_ coding: utf-8 _*_
-# Time:     2024/1/2 9:46
-# Author:   Otter.Lin
-# Describe:
-from time import sleep
-from random import uniform
 from decimal import Decimal
+from random import uniform
+from time import sleep
 
 import allure
 import pytest
@@ -12,14 +8,14 @@ from pymysql.err import IntegrityError
 
 from common.setting import ensure_path_sep
 from model.superex_trade import SuperexTrade
+from utils.cache_process.cache_control import CacheHandler
+from utils.context_function.calculate import Calculate
 from utils.database.mysql_control import MysqlDB
 from utils.database.redis import RedisHandler
-from utils.requests_tools.request_control import HttpRequest
 from utils.logging.log_decorator import INFO
 from utils.read_files_tools.yaml_control import GetYamlData
-from utils.cache_process.cache_control import CacheHandler
+from utils.requests_tools.request_control import HttpRequest
 from utils.selenium.blockchina_browser import BlockchainBrowser
-from utils.context_function.calculate import Calculate
 
 """
 测试内容：

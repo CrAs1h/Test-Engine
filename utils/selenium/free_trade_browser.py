@@ -33,6 +33,41 @@ class BlockchainBrowser:
         self.url = _url
         self.sleep_time = 10
 
+    def erc20_main(self) -> TransferInfo:
+        while True:
+            try:
+                sleep(self.sleep_time)
+                xpath_value = '//*[@id="ContentPlaceHolder1_spanValue"]/div/span[1]'
+                xpath_from = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[7]/div[2]/div/span/a'
+                xpath_to = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[8]/div[2]/div/span/a'
+                xpath_gas = '//*[@id="ContentPlaceHolder1_spanTxFee"]/div/span[1]'
+                xpath_height = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[3]/div[2]/div/span[1]/a'
+                xpath_status = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[2]/div[2]/span'
+                xpath_confirm_num = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[3]/div[2]/div/span[2]'
+
+                _value = Decimal(self.driver.find_element(By.XPATH, xpath_value).text.replace(' ETH', ''))
+                _from_address = self.driver.find_element(By.XPATH, xpath_from).text
+                _to_address = self.driver.find_element(By.XPATH, xpath_to).text
+                _gas = self.driver.find_element(By.XPATH, xpath_gas).text
+                _gas = Decimal(_gas.replace(' ETH', ''))
+                _height = self.driver.find_element(By.XPATH, xpath_height).text
+                _status = self.driver.find_element(By.XPATH, xpath_status).text
+                _confirm_num = self.driver.find_element(By.XPATH, xpath_confirm_num).text.replace(
+                    ' Block Confirmations', '').replace(' Block Confirmation', '')
+
+                if _status == 'Success':
+                    _status = True
+                else:
+                    _status = False
+
+                yield TransferInfo("", _value, _from_address, _to_address, _gas, _status, _height,
+                                   _confirm_num)
+
+            except (NoSuchElementException, StaleElementReferenceException):
+                INFO.logger.warning('链上交易处理中...')
+                yield TransferInfo()
+            self.driver.refresh()
+
     def erc20(self) -> TransferInfo:
         while True:
             try:
@@ -70,6 +105,41 @@ class BlockchainBrowser:
                 yield TransferInfo()
             self.driver.refresh()
 
+    def bep20_main(self) -> TransferInfo:
+        while True:
+            try:
+                sleep(self.sleep_time)
+                xpath_value = '//*[@id="ContentPlaceHolder1_spanValue"]/div/span[1]'
+                xpath_from = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[7]/div[2]/div/span/a'
+                xpath_to = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[8]/div[2]/div/span/a'
+                xpath_gas = '//*[@id="ContentPlaceHolder1_spanTxFee"]/div/span[1]'
+                xpath_height = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[3]/div[2]/div/span[1]/a'
+                xpath_status = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[2]/div[2]/span'
+                xpath_confirm_num = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[3]/div[2]/div/span[2]'
+
+                _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(' BNB', '')
+                _from_address = self.driver.find_element(By.XPATH, xpath_from).text
+                _to_address = self.driver.find_element(By.XPATH, xpath_to).text
+                _gas = self.driver.find_element(By.XPATH, xpath_gas).text
+                _gas = Decimal(_gas.replace(' BNB', ''))
+                _height = self.driver.find_element(By.XPATH, xpath_height).text
+                _status = self.driver.find_element(By.XPATH, xpath_status).text
+                _confirm_num = self.driver.find_element(By.XPATH, xpath_confirm_num).text.replace(
+                    ' Block Confirmations', '').replace(
+                    ' Block Confirmation', '')
+
+                if _status == 'Success':
+                    _status = True
+                else:
+                    _status = False
+
+                yield TransferInfo('', _value, _from_address, _to_address, _gas, _status, _height,
+                                   _confirm_num)
+
+            except (NoSuchElementException, StaleElementReferenceException):
+                INFO.logger.warning('链上交易处理中...')
+                yield TransferInfo()
+            self.driver.refresh()
     def bep20(self) -> TransferInfo:
         while True:
             try:
@@ -150,11 +220,13 @@ def __del__(self):
 
 if __name__ == '__main__':
     url = 'https://etherscan.io/tx/0xd15432e747d762b28b2b53a79848919e1d348876b67725679028539cf7183ac1'
+    url = 'https://etherscan.io/tx/0x94f1598e95223bf67a282b2bc247943ceda914af76d2fef63aaa4e1af778f28c'
     url = 'https://bscscan.com/tx/0xd95de04de45ae707acc44cda09515fc62178262313e456bfbafa54246d8f389d'
+    url = 'https://bscscan.com/tx/0x6d5bcf85de5aa6125ed5860a7ad69cd2ea3810ee81bb3f5b7731e96f07494748'
     # url = 'https://solscan.io/tx/5g2ZTekLk3CVuS7Pn4hu5dCdWHUHiqcuZ8z6xQExEAvjT4noy1meHU7Fsy1hhQghRzdJ6t18kXWwWFb469C6BqzZ'
     c = BlockchainBrowser(url)
 
-    f = c.solnan()
+    f = c.bep20_main()
     while True:
         # 循环内做确认中的状态断言
         transactions = next(f)
@@ -162,7 +234,6 @@ if __name__ == '__main__':
         gas = transactions.gas
         from_address = transactions.from_address
         to_address = transactions.to_address
-        token_name = transactions.token_name
 
         if transactions.status:
             break
