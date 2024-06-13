@@ -3,8 +3,8 @@
 # @Author: linlvfei2008@126.com
 # @Date: 2023/12/19  15:11
 # @Describe:
-from time import time, localtime, strftime, mktime
 from datetime import timedelta, datetime
+from time import time, localtime, strftime, mktime
 
 """
 时间工具类
@@ -108,7 +108,7 @@ class TimeUtils:
         elif time_type == 'datetime':
             return datetime.strptime(d, _format)
         else:
-            raise ValueError('输入time_type错误，可选：str / datatime')
+            raise ValueError('输入time_type错误，可选：str / datetime')
 
     @staticmethod
     def time_conversion(time_stamp: int):
@@ -150,6 +150,13 @@ class TimeUtils:
         else:
             raise ValueError('time_type in (1,2)')
 
+    def last_monday(self):
+        """
+        上周一
+        :return:
+        """
+        last_monday = self.calculate_time(days=datetime.now().weekday() - 13, time_type='datetime', time_format='D')
+        return last_monday
 
 if __name__ == '__main__':
     t = str(TimeUtils.calculate_time(time_format='D', time_type='datetime', days=-1))
