@@ -82,7 +82,7 @@ class TestCloudWallet:
         )
         self.charge_address = address_db_result[0]['地址']
         assert address_result['data']['地址'] == self.charge_address
-
+        # todo 校验钱包资产表
         # 获取区块链访问地址
         if self.protocol == 'ERC20':
             browser_url = ERC20 + self.charge_address
