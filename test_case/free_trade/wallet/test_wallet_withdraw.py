@@ -16,14 +16,11 @@ from . import *
 
 """
 测试内容：
-* 用户前台获取钱包地址 / 创建钱包
+* 测试前请检查所有 【TODO】 内容
 * 站内充值/提币（走自动审核，不会经过人工审核流程）
 * 链上提币（走自动审核，不会经过人工审核流程）
 
-注意事项：
-* 测试通过后，会删除现货资产、充提记录、划转记录，见【test_teardown】（测试失败不会删除，方便排查日志）
-* 测试前请检查所有 【TODO】 内容
-* 本脚本只在测试环境运行
+
 """
 
 
@@ -47,7 +44,7 @@ class TestWalletWithdraw:
     # todo 区块浏览器刷新频率
     refresh_time = 20
     # todo 链上提币地址，该地址为测试钱包的地址，一般不用修改
-    withdraw_address = 'ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq2qfwp9caz6cle02fzayqh805exrnfnj0gd4culf'
+    withdraw_address = 'ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthye02fzayqh805exrnfnj0gd4culf'
     # todo 扫块等待时间
     scan_block_time = 10
     """
@@ -97,7 +94,7 @@ class TestWalletWithdraw:
         """
         INFO.logger.info(f"当前测试的币种：【{self.currency}】，使用的链：【{self.protocol}】")
         try:
-            currency = SuperexFreeTrade.chain(currency=self.currency, protocol=self.protocol)[0]
+            currency = SuperexFreeTrade.currency(currency=self.currency, protocol=self.protocol)[0]
         except IndexError:
             raise IndexError('没有找到相对应的币或者链，请先配置 SuperexTrade.currency_chain')
 
@@ -127,8 +124,7 @@ class TestWalletWithdraw:
         except IndexError:
             TestWalletWithdraw.receive_available = Decimal('0')
 
-        # todo 获取用户操作前的资产
-        # 该链正在被使用的平台钱包
+        # 获取平台钱包钱包信息
         admin_wallet_result = SuperexFreeTrade.admin_address(protocal=self.protocol, currency_id=self.currency_id,
                                                              status=1)
         TestWalletWithdraw.wallet_amount = admin_wallet_result[0]['amount']
@@ -429,6 +425,9 @@ class TestWalletWithdraw:
 
         # 等待系统同步
         INFO.logger.info('链上订单状态发生变更')
+        # 打印交易历史
+        INFO.logger.error(f"【链上交易信息】{transactions.__dict__}")
+        # 等待扫块的定时同步订单状态，这边使用最长的等待时间
         self.synchronous_height(height)
 
         """
@@ -488,6 +487,24 @@ class TestWalletWithdraw:
                                   verify=False)
         assert result['data']
         INFO.logger.info(f"转账金额：{transfer_amount}，转账审核门槛：{self.auto_audit_amount}")
+
+    @staticmethod
+    def get_platform(_id, currency):
+        """
+        获取平台账户资产
+        :param _id:
+        :param currency:
+        :return:
+        """
+        params_balances = dict()
+        params_balances['currency'] = currency
+        params_balances['id'] = _id
+        # 查询余额
+        INFO.logger.info('')
+        INFO.logger.info('请求后台查询平台账户余额')
+        result = HttpRequest.post(url=f'/manager/admin-address/balances', data=params_balances, client='admin',
+                                  verify=False)
+        balance = result['data'][currency]
 
 
 if __name__ == '__main__':

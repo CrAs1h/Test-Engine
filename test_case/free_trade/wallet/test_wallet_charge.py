@@ -3,8 +3,7 @@ from time import sleep
 
 import allure
 
-from model.superex_trade import SuperexTrade
-from utils.context_function.time import TimeUtils
+from model.superex_free_trade import SuperexFreeTrade
 from utils.database.mysql_control import MysqlDB
 from utils.database.redis import RedisHandler
 from utils.logging.log_decorator import INFO
@@ -14,7 +13,7 @@ from . import ERC20, BEP20, SOLANA
 
 """
 测试内容：
-* 从链上获取交易信息，
+* 断言充值订单、用户资产表、用户钱包的资产表
 """
 
 
@@ -34,42 +33,55 @@ class TestWalletCharge:
     refresh_time = 20
     # TODO 等待扫块的定时同步订单状态，如果无法手动同步高度则时间为 * 20
     scan_block_time = 10
+    """
+    * 下面为临时变量
+    """
+    # 用户资产余额
+    available = 0
+    # 钱包地址可用余额
+    wallet_available = 0
+    # 钱包地址冻结金额
+    wallet_frozen = 0
     # 充币地址
     charge_address = None
     # 用户钱包地址资产
     user_wallet_assets = 0
     # 浏览器地址
     browser_address = ''
-    db = MysqlDB()
-    r = RedisHandler()
     """
-    币的信息
+    * 币的信息
     """
     currency_id = None
     charge_min_amount = None
     # 充币状态
     charge_status = None
 
+    db = MysqlDB()
+    r = RedisHandler()
+
     def setup_class(self):
-        """
-        保存一些基础信息
-        :return:
-        """
         # 获取币种当前信息
         INFO.logger.info(f"当前测试的币种：【{self.currency}】，使用的链：【{self.protocol}】")
         try:
-            currency = SuperexTrade.currency_chain(currency=self.currency, protocol=self.protocol)[0]
+            currency = SuperexFreeTrade.currency(currency=self.currency, protocol=self.protocol)[0]
             # 保存一些基础信息
             TestWalletCharge.currency_id = currency['id']
             TestWalletCharge.charge_min_amount = currency['inflow_min']
             TestWalletCharge.charge_status = currency['inflow_type']
         except IndexError:
-            raise IndexError('没有找到相对应的币或者链，请先配置 SuperexTrade.currency_chain')
+            raise IndexError('没有找到相对应的币或者链')
 
         if self.protocol in ['BEP20,ERC20']:
             self.is_web3j = True
         else:
             self.is_web3j = False
+
+        # 获取用户资产余额
+        assets_result = SuperexFreeTrade.spot_user_assets(user_id=self.user_id, currency_id=self.currency_id)
+        try:
+            TestWalletCharge.available = assets_result[0]['available']
+        except IndexError:
+            TestWalletCharge.available = 0
 
         # TODO 获取钱包地址 修改请求地址
         INFO.logger.info('请求获取钱包充值地址')
@@ -77,7 +89,18 @@ class TestWalletCharge:
                                   verify=False)
         TestWalletCharge.charge_address = result['data']['address']
 
-        # todo 这里通过地址查询用户钱包地址的资产
+        # 通过地址查询用户钱包地址的资产
+        if self.is_web3j:
+            wallet_assets = SuperexFreeTrade.wallet_address_assets(user_id=self.user_id, currency_id=self.currency_id,
+                                                                   protocol='WEB3J')
+        else:
+            wallet_assets = SuperexFreeTrade.wallet_address_assets(user_id=self.user_id, currency_id=self.currency_id,
+                                                                   protocol=self.protocol)
+        if len(wallet_assets) == 1:
+            TestWalletCharge.available = wallet_assets[0]['available']
+            TestWalletCharge.frozen = wallet_assets[0]['frozen']
+        else:
+            raise ValueError('找不到钱包资产数据')
 
         # 提醒
         if currency['inflow_type'] == 0:
@@ -108,8 +131,7 @@ class TestWalletCharge:
         INFO.logger.error(f"【交易ID】{self.hash}")
         INFO.logger.info(f'充值区块浏览器连接：{self.browser_address}')
 
-        c = BlockchainBrowser(self.browser_address)
-        f = getattr(c, str(self.protocol).lower())()
+        f = getattr(BlockchainBrowser(self.browser_address), str(self.protocol).lower())()
 
         while True:
             # 循环内做确认中的状态断言
@@ -133,18 +155,19 @@ class TestWalletCharge:
         # 等待扫块的定时同步订单状态，这边使用最长的等待时间
         self.synchronous_height(height)
 
-        # 断言充值订单
-        result = SuperexTrade.user_currency_order(user_id=self.user_id, currency_chain_id=self.currency_id,
-                                                  protocol=self.init_protocol, currency=self.currency,
-                                                  from_address=from_address, to_address=to_address, tx_id=self.hash,
-                                                  amount=value, gas=gas, total=value, type=1, status=2, _assert=True)
-        update_time = result[0]['update_time']
-        end_time = TimeUtils.calculate_time(update_time, time_format='s', seconds=10)
-        # 断言资金记录是否增加对应资产（充值成功 +10s）
-        SuperexTrade.spot_finance_record(user_id=self.user_id, currency=self.currency, operation=7, amount=value,
-                                         status=1, create_time=f"between '{update_time}' and '{end_time}'")
-
-        # todo 增加用户钱包地址的资产
+        # TODO 断言充值订单
+        result = SuperexFreeTrade.user_currency_order(user_id=self.user_id, currency_chain_id=self.currency_id,
+                                                      protocol=self.protocol, currency=self.currency,
+                                                      from_address=from_address, to_address=to_address, tx_id=self.hash,
+                                                      amount=value, gas=gas, total=value, type=1, status=2,
+                                                      _assert=True)
+        # 用户资产数据
+        SuperexFreeTrade.wallet_address_assets(user_id=self.user_id, currency_id=self.currency_id,
+                                               protocol=self.protocol, available=self.available + value, _assert=True)
+        # 用户钱包资产数据
+        SuperexFreeTrade.wallet_address_assets(user_id=self.user_id, currency_id=self.currency_id,
+                                               protocol=self.protocol, available=self.wallet_available + value,
+                                               frozen=self.wallet_frozen, _assert=True)
 
     def synchronous_height(self, height):
         """
