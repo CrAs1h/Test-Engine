@@ -33,7 +33,7 @@ class TestCreateMemo:
             "protocol": protocol,
             "currencyAddress": address,
             "currency": currency,
-            "currencyFull": currency_full.replace(' ', ''),
+            "currencyFull": currency_full,
             "priceTick": str(randint(0, 10)),
             "currencyDigit": currency_digit,
             "blockchainQuery": "https://etherscan.io/tokens",
@@ -64,10 +64,10 @@ class TestCreateMemo:
         chain_trade = FreeTradeUtils().get_chain_trade_config(self.protocol)
         currency_result = SuperexFreeTrade.currency(
             user_id=self.user_id,
-            currency=self.base_param['currency'],
-            currency_full=self.base_param['currencyFull'],
+            currency=str(self.base_param['currency']),
+            currency_full=str(self.base_param['currencyFull']),
             protocol=self.protocol,
-            currency_address=self.base_param['currencyAddress'],
+            currency_address=str(self.base_param['currencyAddress']),
             inflow_min=chain_info['inflow_min'],
             outflow_min=chain_info['outflow_min'],
             outflow_max=chain_info['outflow_max'],
@@ -87,7 +87,7 @@ class TestCreateMemo:
             currency_id=currency_id,
             currency=self.base_param['currency'],
             # 科学计数法计算
-            price_tick=str(1 * 10 ^ (-1 * int(self.base_param['priceTick']))),
+            price_tick=str(10 ** (-1 * int(self.base_param['priceTick']))),
             size_tick=str(chain_trade['size_tick']),
             buy_min=str(chain_trade['buy_min']),
             sell_min=str(chain_trade['sell_min']),

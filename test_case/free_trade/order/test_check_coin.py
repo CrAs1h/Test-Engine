@@ -3,7 +3,6 @@ from random import choice
 import allure
 
 from utils.requests_tools.request_control import HttpRequest
-from utils.logging.log_decorator import INFO
 
 
 @allure.epic("自由区")
@@ -21,7 +20,8 @@ class TestCheckCoin:
         protocol = choice(protocol_list)
 
         if protocol == 'ERC20':
-            address_list = ['0xbf5495Efe5DB9ce00f80364C8B423567e58d2110']
+            # https://etherscan.io/tokens
+            address_list = ['0x0775C81A273B355e6a5b76e240BF708701F00279']
             address = choice(address_list)
             data = self.get_coin_info('ERC20', address)
             return_data = protocol, address, data['currency'], data['currencyFull'], data['currencyDigit'], data[

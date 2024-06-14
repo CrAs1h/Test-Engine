@@ -155,10 +155,11 @@ class TimeUtils:
         上周一
         :return:
         """
-        last_monday = self.calculate_time(days=datetime.now().weekday() - 13, time_type='datetime', time_format='D')
+        print(datetime.now().weekday())
+        last_monday = self.calculate_time(days=-datetime.now().weekday() - 7, time_type='datetime', time_format='D')
         return last_monday
 
 if __name__ == '__main__':
-    t = str(TimeUtils.calculate_time(time_format='D', time_type='datetime', days=-1))
-
+    # t = str(TimeUtils.calculate_time(time_format='D', time_type='datetime', days=-1))
+    t= TimeUtils().last_monday()
     print(t)

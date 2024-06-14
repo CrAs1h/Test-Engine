@@ -40,15 +40,20 @@ def load_userinfo():
             CacheHandler.update_cache(cache_name='token', value=token)
 
     # 缓存第一个用户的所有信息
-    # todo 目前固定了ID 需要改成活动的第一个ID
+    id_key = 0
+    for key in user_data[str(config.env)]:
+        id_key = key
+        break
+    if id_key == 0:
+        raise ValueError('没有发现用户ID')
     if config.env == 'dev':
-        CacheHandler.update_cache(cache_name='user_id', value=user_data[str(config.env)][20221021]['user_id'])
-        CacheHandler.update_cache(cache_name='username', value=user_data[str(config.env)][20221021]['username'])
-        CacheHandler.update_cache(cache_name='x-api-key', value=user_data[str(config.env)][20221021]['x-api-key'])
+        CacheHandler.update_cache(cache_name='user_id', value=user_data[str(config.env)][id_key]['user_id'])
+        CacheHandler.update_cache(cache_name='username', value=user_data[str(config.env)][id_key]['username'])
+        CacheHandler.update_cache(cache_name='x-api-key', value=user_data[str(config.env)][id_key]['x-api-key'])
     elif config.env == 'dev':
-        CacheHandler.update_cache(cache_name='user_id', value=user_data[str(config.env)][20220957]['user_id'])
-        CacheHandler.update_cache(cache_name='username', value=user_data[str(config.env)][20220957]['username'])
-        CacheHandler.update_cache(cache_name='x-api-key', value=user_data[str(config.env)][20220957]['x-api-key'])
+        CacheHandler.update_cache(cache_name='user_id', value=user_data[str(config.env)][id_key]['user_id'])
+        CacheHandler.update_cache(cache_name='username', value=user_data[str(config.env)][id_key]['username'])
+        CacheHandler.update_cache(cache_name='x-api-key', value=user_data[str(config.env)][id_key]['x-api-key'])
     else:
         raise ValueError('env error')
     # todo 最后更新 user.yaml 配置
