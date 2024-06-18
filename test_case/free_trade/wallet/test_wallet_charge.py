@@ -53,6 +53,7 @@ class TestWalletCharge:
     """
     currency_id = None
     charge_min_amount = None
+    currency_address = None
     # 充币状态
     charge_status = None
 
@@ -68,6 +69,7 @@ class TestWalletCharge:
             TestWalletCharge.currency_id = currency['id']
             TestWalletCharge.charge_min_amount = currency['inflow_min']
             TestWalletCharge.charge_status = currency['inflow_type']
+            TestWalletCharge.currency_address = currency['currency_address']
         except IndexError:
             raise IndexError('没有找到相对应的币或者链')
 
@@ -156,14 +158,16 @@ class TestWalletCharge:
         self.synchronous_height(height)
 
         # TODO 断言充值订单
-        result = SuperexFreeTrade.user_currency_order(user_id=self.user_id, currency_chain_id=self.currency_id,
-                                                      protocol=self.protocol, currency=self.currency,
-                                                      from_address=from_address, to_address=to_address, tx_id=self.hash,
-                                                      amount=value, gas=gas, total=value, type=1, status=2,
-                                                      _assert=True)
+        result = SuperexFreeTrade.chain_transfer_order(user_id=self.user_id, currency_id=self.currency_id,
+                                                       protocol=self.protocol, currency=self.currency,
+                                                       currency_address=self.currency_address,
+                                                       from_address=from_address, to_address=to_address,
+                                                       tx_id=self.hash,
+                                                       amount=value, gas=gas, total=value, type=1, status=2,
+                                                       _assert=True)
         # 用户资产数据
-        SuperexFreeTrade.wallet_address_assets(user_id=self.user_id, currency_id=self.currency_id,
-                                               protocol=self.protocol, available=self.available + value, _assert=True)
+        SuperexFreeTrade.spot_user_assets(user_id=self.user_id, currency_id=self.currency_id,
+                                          protocol=self.protocol, available=self.available + value, _assert=True)
         # 用户钱包资产数据
         SuperexFreeTrade.wallet_address_assets(user_id=self.user_id, currency_id=self.currency_id,
                                                protocol=self.protocol, available=self.wallet_available + value,

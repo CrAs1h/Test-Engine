@@ -29,6 +29,7 @@ class TestCheckCoin:
             TestCheckCoin.return_data = return_data
 
         elif protocol == 'BSC':
+            # https://bscscan.com/tokens
             address_list = ['0xbA2aE424d960c26247Dd6c32edC70B295c744C43', '0xF78D2e7936F5Fe18308A3B2951A93b6c4a41F5e2']
             address = choice(address_list)
             data = self.get_coin_info('BSC', address)
@@ -37,6 +38,7 @@ class TestCheckCoin:
             TestCheckCoin.return_data = return_data
 
         elif protocol == 'SOL':
+            # https://solscan.io/leaderboard/token
             address_list = ['HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3']
             address = choice(address_list)
             data = self.get_coin_info('SOL', address)

@@ -19,8 +19,6 @@ from . import *
 * 测试前请检查所有 【TODO】 内容
 * 站内充值/提币（走自动审核，不会经过人工审核流程）
 * 链上提币（走自动审核，不会经过人工审核流程）
-
-
 """
 
 
@@ -39,6 +37,7 @@ class TestWalletWithdraw:
     protocol = 'nervos'
     # todo 接受账户 USERID，一般不用修改，(请确保接受者的钱包已经创建)
     receive_user_id = 20220958
+    receive_address = ''
     # todo 提现金额
     withdraw_amount = 10
     # todo 区块浏览器刷新频率
@@ -73,6 +72,7 @@ class TestWalletWithdraw:
     transfer_amount = 0
     # 平台钱包地址
     admin_address = ''
+    receive_available = ''
     """
     币的基础信息
     """
@@ -83,6 +83,7 @@ class TestWalletWithdraw:
     auto_audit_amount = None
     currency_digit = None
     fee = None
+    currency_address = None
 
     db = MysqlDB()
     r = RedisHandler()
@@ -107,6 +108,7 @@ class TestWalletWithdraw:
         TestWalletWithdraw.auto_audit_amount = currency['outflow_automatic']
         TestWalletWithdraw.currency_digit = currency['currency_digit']
         TestWalletWithdraw.fee = currency['outflow_fee']
+        TestWalletWithdraw.currency_address = currency['currency_address']
 
         if currency['inflow_type'] == 0:
             INFO.logger.error('请注意当前币种无法进行充值')
@@ -252,12 +254,14 @@ class TestWalletWithdraw:
         INFO.logger.info('站内转账发起成功')
 
         # todo 获取订单信息
-        order_info = SuperexFreeTrade.user_currency_order(user_id=self.user_id, currency_chain_id=self.currency_id,
-                                                          protocol=self.init_protocol, currency=self.currency,
-                                                          from_address=self.charge_address,
-                                                          to_address=self.receive_address,
-                                                          amount=self.transfer_amount, total=self.transfer_amount,
-                                                          type=12)
+        order_info = SuperexFreeTrade.internal_transfer_order(user_id=self.user_id, currency_chain_id=self.currency_id,
+                                                              from_user_id=self.user_id, account_type=1,
+                                                              account=self.receive_user_id,
+                                                              currency=self.currency, protocol=self.protocol,
+                                                              currency_address=self.currency_address,
+                                                              amount=self.transfer_amount, fee=0,
+                                                              total=self.transfer_amount,
+                                                              type=2, status=1)
         if len(order_info) == 1:
             status = order_info[0]['status']
             _id = order_info[0]['id']
@@ -275,22 +279,28 @@ class TestWalletWithdraw:
         send_available = Decimal(str(self.add_amount)) - Decimal(str(self.transfer_amount))
         SuperexFreeTrade.spot_user_assets(user_id=self.user_id, currency=self.currency, available=str(send_available),
                                           _assert=True)
-        SuperexFreeTrade.user_currency_order(user_id=self.user_id, currency_chain_id=self.currency_id,
-                                             protocol=self.init_protocol, currency=self.currency,
-                                             from_address=self.charge_address, to_address=self.receive_address,
-                                             amount=self.transfer_amount, total=self.transfer_amount, type=12, status=2,
-                                             _assert=True)
+        SuperexFreeTrade.internal_transfer_order(user_id=self.user_id, currency_chain_id=self.currency_id,
+                                                 from_user_id=self.user_id, account_type=1,
+                                                 account=self.receive_user_id,
+                                                 currency=self.currency, protocol=self.protocol,
+                                                 currency_address=self.currency_address,
+                                                 amount=self.transfer_amount, fee=0,
+                                                 total=self.transfer_amount,
+                                                 type=2, status=2,_assert=True)
         """
         接收方
         """
-        receive_available = Decimal(str(self.receive_available)) + Decimal(str(self.transfer_amount))
+        available = Decimal(str(self.receive_available)) + Decimal(str(self.transfer_amount))
         SuperexFreeTrade.spot_user_assets(user_id=self.receive_user_id, currency=self.currency,
-                                          available=str(receive_available), _assert=True)
-        SuperexFreeTrade.user_currency_order(user_id=self.receive_user_id, currency_chain_id=self.currency_id,
-                                             protocol=self.init_protocol, currency=self.currency,
-                                             from_address=self.charge_address, to_address=self.receive_address,
-                                             amount=self.transfer_amount, total=self.transfer_amount, type=11, status=2,
-                                             _assert=True)
+                                          available=str(available), _assert=True)
+        SuperexFreeTrade.internal_transfer_order(user_id=self.user_id, currency_chain_id=self.currency_id,
+                                                 from_user_id=self.user_id, account_type=1,
+                                                 account=self.receive_user_id,
+                                                 currency=self.currency, protocol=self.protocol,
+                                                 currency_address=self.currency_address,
+                                                 amount=self.transfer_amount, fee=0,
+                                                 total=self.transfer_amount,
+                                                 type=1, status=2, _assert=True)
         # 标记通过，让链上转账开始执行
         SuperexFreeTrade.inner_transfer_success = True
         SuperexFreeTrade.available = send_available
