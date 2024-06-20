@@ -50,13 +50,13 @@ def load_userinfo():
         CacheHandler.update_cache(cache_name='user_id', value=user_data[str(config.env)][id_key]['user_id'])
         CacheHandler.update_cache(cache_name='username', value=user_data[str(config.env)][id_key]['username'])
         CacheHandler.update_cache(cache_name='x-api-key', value=user_data[str(config.env)][id_key]['x-api-key'])
-    elif config.env == 'dev':
+    elif config.env == 'test':
         CacheHandler.update_cache(cache_name='user_id', value=user_data[str(config.env)][id_key]['user_id'])
         CacheHandler.update_cache(cache_name='username', value=user_data[str(config.env)][id_key]['username'])
         CacheHandler.update_cache(cache_name='x-api-key', value=user_data[str(config.env)][id_key]['x-api-key'])
     else:
         raise ValueError('env error')
-    # todo 最后更新 user.yaml 配置
+    # todo 如果是自动登录最后更新 user.yaml 配置
 
 
 def login(user_name, password):
