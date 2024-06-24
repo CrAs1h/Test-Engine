@@ -51,24 +51,34 @@ class TestMemoDownCheck:
         for item in memo_list:
             INFO.logger.warning(f"副本【{item['memo']}】需要下架")
             memo_id = item['id']
+            memo = item['memo']
             # 已下架次数
             down_count = item['down_count']
             protocol = item['protocol']
             chain_id = SuperexFreeTrade.chain(protocol=protocol)[0]['id']
+            user_id = item['user_id']
+            currency = item['currency']
+            currency_id = item['currency_id']
+            currency_address = item['currency_address']
+
+            down_fee = SuperexFreeTrade.currency_trade_config(currency_id=currency_id)[0]['down_fee']
+
             # 下架延期手续费
             down_fee = SuperexFreeTrade.chain_trade_config(chain_id=chain_id)[0]['down_fee']
-            result = self.db.query(f"select ifnull(SUM(total)*2,0) as total, ifnull(count(*),0) as countTrade "
+            result = self.db.query(f"select ifnull(SUM(total),0) as total, ifnull(count(*),0) as countTrade "
                                    f"from superex_free_trade.spot_order_record "
                                    f"where create_time >= '{self.last_monday}' and create_time < '{self.last_sunday}' "
-                                   f"and trade_type=2 and fee_currency='usdt' and memo_id='{memo_id}'")
+                                   f"and memo_id='{memo_id}'")
             trade_total = result[0]['total']
             trade_count = result[0]['countTrade']
-            INFO.logger.info(
-                f"副本名称：【{item['memo']}】，ID：【{memo_id}】，成交度：【{trade_total}】，成交笔数：【{trade_count}】")
+            INFO.logger.warning(
+                f"副本名称：【{item['memo']}】，ID：【{memo_id}】，成交额度：【{str(trade_total)}】，成交笔数：【{trade_count}】")
 
             if trade_count < self.need_trade_count and trade_total < self.need_trade_total:
                 INFO.logger.error('当前副本不满足门槛，需要触发下架')
+                INFO.logger.warning(f"预期下架费用：｛{(down_count + 1) * down_fee}｝")
             else:
                 INFO.logger.info('当前副本满足门槛，无需下架')
+            INFO.logger.info('')
         # 请求下架定时任务
         HttpRequest.get(self.url)

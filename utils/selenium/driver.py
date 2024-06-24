@@ -83,4 +83,3 @@ if __name__ == '__main__':
     url = 'https://solscan.io/account/8YwbFQYfoXQfDr9PgnKph6me9jirXdjnEZe6fDnJU4mM'
     test = Driver(url).get_driver()
     time.sleep(10)
-    print(test)

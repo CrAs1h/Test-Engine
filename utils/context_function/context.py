@@ -3,18 +3,18 @@
 # @Author: linlvfei2008@126.com
 # @Date: 2023/9/2  22:11
 # @Describe: 各类测试用例内容替换方法，见继承的父类
-import random
-import json
 import base64
+import json
+import random
 import time
 
 from faker import Faker
 
 from common.setting import *
-from utils.context_function.sql_assert import SQLAssert
-from utils.context_function.time import TimeUtils
-from utils.context_function.system import SystemUtils
 from utils.context_function.redis_func import RedisUtils
+from utils.context_function.sql_assert import SQLAssert
+from utils.context_function.system import SystemUtils
+from utils.context_function.time import TimeUtils
 
 
 class Context(SQLAssert, TimeUtils, SystemUtils, RedisUtils):
@@ -153,5 +153,5 @@ class Context(SQLAssert, TimeUtils, SystemUtils, RedisUtils):
 
 if __name__ == '__main__':
     t = Context()
-    a = t.get_random_order_no()
+    a = t.get_random_order_no(5)
     print(a)

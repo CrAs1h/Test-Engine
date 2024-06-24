@@ -140,6 +140,8 @@ class TimeUtils:
             timestamp = int(mktime(datetime_format.timetuple()))
         elif isinstance(_time, datetime):
             timestamp = int(mktime(_time.timetuple()))
+        elif isinstance(_time, datetime):
+            timestamp = int(mktime(_time.timetuple()))
         else:
             raise ValueError('时间类型错误，只接受 str,datetime')
         # 判断需要的类型
@@ -162,4 +164,3 @@ class TimeUtils:
 if __name__ == '__main__':
     # t = str(TimeUtils.calculate_time(time_format='D', time_type='datetime', days=-1))
     t= TimeUtils().last_monday()
-    print(t)
