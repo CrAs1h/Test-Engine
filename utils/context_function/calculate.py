@@ -4,8 +4,8 @@
 # Describe:
 from decimal import Decimal
 
-from utils.database.redis import RedisUtils
 from model.superex_big_data import SuperexBigData
+from utils.database.redis import RedisUtils
 
 
 class Calculate:
@@ -159,7 +159,11 @@ def round_(number: (Decimal, float), _round: int, _type: int = 1):
                 number = str('{:f}'.format(number))
             temp = str(number).split('.')
             left = temp[0]
-            right = temp[1]
+            try:
+                # 可能为整数的情况
+                right = temp[1]
+            except IndexError:
+                right = ''
             return Decimal(f"{left}.{right[:_round]}")
         elif _type == 3:
             temp = '0.'
@@ -171,9 +175,11 @@ def round_(number: (Decimal, float), _round: int, _type: int = 1):
             left = temp[0]
             right = temp[1]
             return Decimal(f"{left}.{right[:_round]}")
+        else:
+            raise ValueError('_type: 1：四舍五入  2：截取   3：向上取整')
     else:
         raise ValueError(f'格式应该为Decimal或float，当前格式为{type(number)}')
 
 
 if __name__ == '__main__':
-    print(round_(Decimal('4E-07'), 6, 2))
+    print(round_(Decimal('77'), 8, 2))

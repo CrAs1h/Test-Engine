@@ -18,7 +18,10 @@ class InsertData:
         # todo 设置MEMO创建者的用户id
         self.user_id = 20221002
         # 插入条数
-        self.insert_num = 10
+        self.insert_num = 5
+        # 手续费设置
+        self.buy_fee = Decimal('0')
+        self.sell_fee = Decimal('0')
         self.db = MysqlDB()
         self.last_monday = TimeUtils().last_monday()
         self.random_time = TimeUtils().calculate_time(self.last_monday, days=randint(0, 6), hours=randint(0, 24),
@@ -63,29 +66,31 @@ class InsertData:
                 # 增加对象的数据
                 self.insert(order_id_1, order_id_2, currency, protocol, currency_address, currency_id,
                             memo_id, memo, price, trade_num, 'USDT',
-                            total, 1, Decimal(str(trade_num)) * Decimal('-0.1'), currency,
-                            Decimal(str(trade_num)) * Decimal('-0.1') * Decimal(str(price)),
+                            total, 1, Decimal(str(trade_num)) * self.buy_fee, currency,
+                            Decimal(str(trade_num)) * self.buy_fee * Decimal(str(price)),
                             2, self.random_time)
 
                 self.insert(order_id_2, order_id_1, currency, protocol, currency_address, currency_id,
                             same_info['id'], same_info['memo'], price, trade_num, 'USDT',
-                            total, 2, total * Decimal('-0.5'), 'USDT', total * Decimal('-0.5'),
+                            total, 2, total * self.sell_fee, 'USDT', total * self.sell_fee,
                             1, self.random_time)
             else:
                 # 两条都是自己的数据
                 self.insert(order_id_1, order_id_2, currency, protocol, currency_address, currency_id,
                             memo_id, memo, price, trade_num, 'USDT',
-                            total, 1, Decimal(str(trade_num)) * Decimal('-0.1'), currency,
-                            Decimal(str(trade_num)) * Decimal('-0.1') * Decimal(str(price)),
+                            total, 1, Decimal(str(trade_num)) * self.buy_fee, currency,
+                            Decimal(str(trade_num)) * self.buy_fee * Decimal(str(price)),
                             2, self.random_time)
 
                 self.insert(order_id_2, order_id_1, currency, protocol, currency_address, currency_id,
                             memo_id, memo, price, trade_num, 'USDT',
-                            total, 2, total * Decimal('-0.5'), 'USDT', total * Decimal('-0.5'),
+                            total, 2, total * self.sell_fee, 'USDT', total * self.sell_fee,
                             1, self.random_time)
 
     def insert(self, id1, id2, currency, protocol, currency_address, currency_id, memo_id, memo, price, trade_number,
                total_currency, total, trade_type, fee, fee_currency, fee_usdt, role, create_time):
+        t= TimeUtils().calculate_time(self.last_monday, days=randint(0, 6), hours=randint(0, 24),
+                                   minutes=randint(0, 60), seconds=randint(0, 60))
         self.db.execute(f"INSERT INTO `superex_free_trade`.`spot_order_record` (`id`, `user_id`, `order_id`, "
                         f"`order_opposite_id`, `currency`, `protocol`, `currency_address`, `currency_id`, "
                         f"`memo_id`, `memo`, `price`, `trade_number`, `total_currency`, `total`, `trade_type`,"
@@ -94,7 +99,7 @@ class InsertData:
                         f" {id1}, {id2}, "
                         f"'{currency}', '{protocol}', '{currency_address}', {currency_id}, {memo_id}, '{memo}',"
                         f" '{price}', '{trade_number}', '{total_currency}', '{total}',"
-                        f" {trade_type},'{fee}', '{fee_currency}', '{fee_usdt}', {role}, 1, '{create_time}')")
+                        f" {trade_type},'{fee}', '{fee_currency}', '{fee_usdt}', {role}, 1, '{t}')")
 
 
 if __name__ == '__main__':
