@@ -38,8 +38,8 @@ class TestMemoDownCheck:
     def test_memo_down_check(self):
         # '是否已下架:0=禁用,1=启用',
         # 在上周到期的副本，已过新手保护期，状态为上架
-        memo_list = self.db.query(f"select * from superex_free_trade.memo where down_end_time>='{self.last_monday}' "
-                                  f"and down_end_time < '{self.last_sunday}' and status=1 "
+        memo_list = self.db.query(f"select * from superex_free_trade.memo "
+                                  f"where down_end_time <= '{self.last_sunday}' and status=1 "
                                   f"and protect_end_time <='{TimeUtils.get_now_time()}'")
         # memo_list = SuperexFreeTrade.memo(
         #     down_end_time=f"between '{self.last_monday}' and '{self.last_sunday}'",
@@ -65,6 +65,7 @@ class TestMemoDownCheck:
 
             # 下架延期手续费
             down_fee = SuperexFreeTrade.chain_trade_config(chain_id=chain_id)[0]['down_fee']
+
             result = self.db.query(f"select ifnull(SUM(total),0) as total, ifnull(count(*),0) as countTrade "
                                    f"from superex_free_trade.spot_order_record "
                                    f"where create_time >= '{self.last_monday}' and create_time < '{self.last_sunday}' "
@@ -74,11 +75,11 @@ class TestMemoDownCheck:
             INFO.logger.warning(
                 f"副本名称：【{item['memo']}】，ID：【{memo_id}】，成交额度：【{str(trade_total)}】，成交笔数：【{trade_count}】")
 
-            if trade_count < self.need_trade_count and trade_total < self.need_trade_total:
+            if trade_count >= self.need_trade_count and trade_total >= self.need_trade_total:
+                INFO.logger.info('当前副本满足门槛，无需下架')
+            else:
                 INFO.logger.error('当前副本不满足门槛，需要触发下架')
                 INFO.logger.warning(f"预期下架费用：｛{(down_count + 1) * down_fee}｝")
-            else:
-                INFO.logger.info('当前副本满足门槛，无需下架')
             INFO.logger.info('')
         # 请求下架定时任务
         HttpRequest.get(self.url)
