@@ -80,8 +80,9 @@ class TestShare:
                 if memo_trade > item['seven_trade']:
                     p = item['ratio'] / 100
                     break
-            if p == 0 or fee_percen * p < 0.01:
-                continue
+            # 哪怕没有分红也要有统计数据
+            # if p == 0 or fee_percen * p < 0.01:
+            #     continue
 
             temp['memo_trade'] = str(memo_trade)
             temp['memo_count'] = str(memo['c'])
@@ -142,7 +143,9 @@ class TestShare:
                 currency_address=memo_list[memo_id]['currency_address'],
                 status=1,
                 share_amount=str(round_(Decimal(memo_list[memo_id]['share']), 2, 2)),
-
             )
-            assert len(result) > 0
+            if Decimal(memo_list[memo_id]['share']) < Decimal('0.01'):
+                assert len(result) == 0
+            else:
+                assert len(result) > 0
             INFO.logger.warning('')
