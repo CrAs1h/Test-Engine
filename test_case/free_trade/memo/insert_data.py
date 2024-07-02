@@ -18,7 +18,7 @@ class InsertData:
         # todo 设置MEMO创建者的用户id
         self.user_id = 20221002
         # 插入条数
-        self.insert_num = 5
+        self.insert_num = 10
         # 手续费设置
         self.buy_fee = Decimal('0')
         self.sell_fee = Decimal('0')
@@ -59,8 +59,8 @@ class InsertData:
 
         # 插入交易记录信息
         for _ in range(0, self.insert_num):
-            price = round(uniform(0, 5), 4)
-            trade_num = round(uniform(1, 10), 2)
+            price = round(uniform(0, 200), 4)
+            trade_num = round(uniform(1, 200), 2)
             total = Decimal(str(price)) * Decimal(str(trade_num))
             order_id_1 = Context().get_random_order_no(5)
             order_id_2 = Context().get_random_order_no(5)

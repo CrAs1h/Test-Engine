@@ -417,6 +417,7 @@ class FunctionTools:
             _params = kwargs.get('params', None)
             _client = str(kwargs.get('client', None)).lower()
             _data = kwargs.get('data', None)
+            _headers = kwargs.get('headers', None)
 
             if _url is None:
                 # 可能没带参数名在 args 中
@@ -430,7 +431,10 @@ class FunctionTools:
                 base_url = config.host
 
             # 组装 Headers
-            headers = dict()
+            if _headers is None:
+                headers = dict()
+            else:
+                headers = _headers
             headers['language'] = 'en'
             # 入参参数统一兼容
             if isinstance(_params, str):
@@ -525,7 +529,7 @@ class FunctionTools:
         if client == 'app':
             token = CacheHandler.get_cache('x-api-key')
             user_id = CacheHandler.get_cache('user_id')
-            return token,user_id
+            return token, user_id
         elif client == 'admin':
             token = CacheHandler.get_cache('admin_token')
             return token
@@ -544,12 +548,12 @@ class HttpRequest:
 
     @staticmethod
     @FunctionTools.request_processes
-    def post(url="", params=None, **kwargs):
+    def post(url="", params=None, headers=None, **kwargs):
         pass
 
     @staticmethod
     @FunctionTools.request_processes
-    def get(url="", params=None, data=None, **kwargs):
+    def get(url="", params=None, data=None, headers=None, **kwargs):
         pass
 
 
