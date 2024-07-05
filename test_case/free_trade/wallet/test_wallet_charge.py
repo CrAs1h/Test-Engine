@@ -9,7 +9,7 @@ from utils.database.redis import RedisHandler
 from utils.logging.log_decorator import INFO
 from utils.requests_tools.request_control import HttpRequest
 from utils.selenium.free_trade_browser import BlockchainBrowser
-from . import ERC20, BEP20, SOLANA
+from . import *
 
 """
 测试内容：
@@ -22,13 +22,15 @@ from . import ERC20, BEP20, SOLANA
 @allure.severity("normal")
 class TestWalletCharge:
     # TODO 交易哈希
-    hash = '0x12af9575e959df6d733ca3b3ceafe957e9d3fe718941a1c1a52c3e74629f6306'
+    hash = '0xfd0d0f8584bc5699c861f77ef0b57ea7630facf1ea2dd958a4f3c19514764afc'
     # TODO 测试的币名(一定要注意大小写)
-    currency = 'bsc-usdt'
+    currency = 'burn'
     # TODO 测试的链名字
     protocol = 'bep20'
+    # TOdo 是否是燃烧币
+    is_burns = True
     # TODO 用户ID
-    user_id = 20220957
+    user_id = 20222008
     # TODO 浏览器刷新频率
     refresh_time = 20
     # TODO 等待扫块的定时同步订单状态，如果无法手动同步高度则时间为 * 20
@@ -94,13 +96,13 @@ class TestWalletCharge:
         # 通过地址查询用户钱包地址的资产
         if self.is_web3j:
             wallet_assets = SuperexFreeTrade.wallet_address_assets(user_id=self.user_id, currency_id=self.currency_id,
-                                                                   protocol='WEB3J')
+                                                                   protocol="in 'erc20','bep20'")
         else:
             wallet_assets = SuperexFreeTrade.wallet_address_assets(user_id=self.user_id, currency_id=self.currency_id,
                                                                    protocol=self.protocol)
         if len(wallet_assets) == 1:
-            TestWalletCharge.available = wallet_assets[0]['available']
-            TestWalletCharge.frozen = wallet_assets[0]['frozen']
+            TestWalletCharge.wallet_available = wallet_assets[0]['available']
+            TestWalletCharge.wallet_frozen = wallet_assets[0]['frozen']
         else:
             raise ValueError('找不到钱包资产数据')
 
@@ -111,16 +113,13 @@ class TestWalletCharge:
         if currency['outflow_type'] == 0:
             INFO.logger.error('请注意当前币种无法进行提币')
 
-        if currency['status'] == 0:
-            INFO.logger.error('请注意当前币种已经禁用')
-
         # 确认用什么区块浏览器查询交易信息
         if self.protocol.lower() == 'bep20':
-            TestWalletCharge.browser_address = BEP20 + self.hash
+            TestWalletCharge.browser_address = BEP20_TX + self.hash
         elif self.protocol.lower() == 'erc20':
-            TestWalletCharge.browser_address = ERC20 + self.hash
+            TestWalletCharge.browser_address = ERC20_TX + self.hash
         elif self.protocol.lower() == 'solana':
-            TestWalletCharge.browser_address = SOLANA + self.hash
+            TestWalletCharge.browser_address = SOLANA_TX + self.hash
         else:
             raise ValueError('尚未支持该链的链上信息获取')
 
@@ -133,7 +132,7 @@ class TestWalletCharge:
         INFO.logger.error(f"【交易ID】{self.hash}")
         INFO.logger.info(f'充值区块浏览器连接：{self.browser_address}')
 
-        f = getattr(BlockchainBrowser(self.browser_address), str(self.protocol).lower())()
+        f = getattr(BlockchainBrowser(self.browser_address), str(self.protocol).lower())(self.is_burns)
 
         while True:
             # 循环内做确认中的状态断言
@@ -183,14 +182,14 @@ class TestWalletCharge:
             sleep(self.scan_block_time * 20)
             return
         params = dict()
-        params['currency'] = self.currency
-        params['protocol'] = self.protocol
+        params['currencyId'] = self.currency_id
+        params['protocol'] = self.protocol.upper()
         params['startIndex'] = height
         params['endIndex'] = height
 
         INFO.logger.info('')
         INFO.logger.info('请求同步区块高度')
-        HttpRequest.post(url=f'/manager/wallet-order/block-reload', data=params, client='admin', verify=False)
+        HttpRequest.post(url=f'/manager/v3/free/block-reload', params=params, client='admin', verify=False)
         sleep(self.scan_block_time)
 
 

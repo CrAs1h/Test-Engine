@@ -30,27 +30,31 @@ class TestWalletWithdraw:
     需要设置的东西
     """
     # TODO 会自动获取请求的用户ID(也可手动填入，目前不支持其他账号)
-    user_id = 20220957
+    user_id = 20222008
     # TODO 测试的币名
-    currency = 'ckb'
+    currency = 'burn'
     # TODO 测试的链名字
-    protocol = 'nervos'
+    protocol = 'bep20'
     # todo 接受账户 USERID，一般不用修改，(请确保接受者的钱包已经创建)
-    receive_user_id = 20220958
+    receive_user_id = 20221021
     receive_address = ''
+    # todo 是否是燃烧币
+    is_burns = True
     # todo 提现金额
-    withdraw_amount = 10
-    # todo 区块浏览器刷新频率
-    refresh_time = 20
+    withdraw_amount = 5
     # todo 链上提币地址，该地址为测试钱包的地址，一般不用修改
     withdraw_address = 'ckb1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthye02fzayqh805exrnfnj0gd4culf'
-    # todo 扫块等待时间
+    # 区块浏览器刷新频率
+    refresh_time = 20
+    # 扫块等待时间
     scan_block_time = 10
     """
     保存资产信息
     """
     # 平台钱包余额
-    admin_wallet = 0
+    admin_wallet_main = 0
+    # 平台TOKEN余额
+    admin_wallet_token = 0
     # 给发送方增加资产数量（这也是初始化后的资产）
     add_amount = 1000
     # 需要使用的钱包池列表
@@ -58,6 +62,7 @@ class TestWalletWithdraw:
     """
     临时变量
     """
+    currency_main_id = None
     # 是否是WEB3J 钱包
     is_web3j = False
     # 是否使用平台钱包
@@ -96,10 +101,13 @@ class TestWalletWithdraw:
         INFO.logger.info(f"当前测试的币种：【{self.currency}】，使用的链：【{self.protocol}】")
         try:
             currency = SuperexFreeTrade.currency(currency=self.currency, protocol=self.protocol)[0]
+            main_currency = SuperexFreeTrade.currency(protocol=self.protocol, currency_address='')
+
         except IndexError:
             raise IndexError('没有找到相对应的币或者链，请先配置 SuperexTrade.currency_chain')
 
         # 保存一些基础信息
+        TestWalletWithdraw.currency_main_id = main_currency[0]['id']
         TestWalletWithdraw.init_protocol = self.protocol
         TestWalletWithdraw.currency_id = currency['id']
         TestWalletWithdraw.charge_min_amount = currency['inflow_min']
@@ -116,9 +124,6 @@ class TestWalletWithdraw:
         if currency['outflow_type'] == 0:
             INFO.logger.error('请注意当前币种无法进行提币')
 
-        if currency['status'] == 0:
-            INFO.logger.error('请注意当前币种已经禁用')
-
         # TODO 获取接收方用户资产
         result = SuperexFreeTrade.spot_user_assets(user_id=self.receive_user_id, currency_id=self.currency_id)
         try:
@@ -127,45 +132,53 @@ class TestWalletWithdraw:
             TestWalletWithdraw.receive_available = Decimal('0')
 
         # 获取平台钱包钱包信息
-        admin_wallet_result = SuperexFreeTrade.admin_address(protocal=self.protocol, currency_id=self.currency_id,
-                                                             status=1)
-        TestWalletWithdraw.wallet_amount = admin_wallet_result[0]['amount']
+        admin_wallet_id = SuperexFreeTrade.admin_address(protocal=self.protocol, status=1)[0]['id']
+        # 保存平台TOKEN 的余额
+        TestWalletWithdraw.admin_wallet_token = self.get_platform(admin_wallet_id, self.currency_id)
+        # 保存平台主链币的余额
+        TestWalletWithdraw.admin_wallet_main = self.get_platform(admin_wallet_id, self.currency_main_id)
+        INFO.logger.warning(f"平台钱包目前主链币余额：{self.admin_wallet_main}")
+        INFO.logger.warning(f"平台钱包目前代币余额：{self.admin_wallet_token}")
 
         # TODO 判断是否需要归集 改成 获取钱包池的数据
         all_wallet = SuperexFreeTrade.user_charge_address(currency=self.currency, order_by='amount desc')
-        # 所有钱包的可用金额
-        all_wallet_available = 0
-
-        for wallet_item, index in all_wallet:
-            # 可用金额 = 总金额 - 冻结
-            available = wallet_item['amount'] - wallet_item['freeze']
-            all_wallet_available += available
-
-            temp = dict()
-            temp['amount'] = wallet_item[index]['amount']
-            temp['freeze'] = wallet_item[index]['freeze']
-            TestWalletWithdraw.use_wallet_list[wallet_item[index]['id']] = temp
-
-            if self.withdraw_amount <= all_wallet_available:
-                # 用户钱包之和够
-                TestWalletWithdraw.is_collection = True
-                INFO.logger.info(f'归集要使用【{len(self.use_wallet_list)}】个钱包')
-                INFO.logger.info(f'归集要使用的钱包信息：{self.use_wallet_list}')
-                break
 
         # 有单个钱包够的情况
         wallet_result = SuperexFreeTrade.user_charge_address(amount=f">={self.withdraw_amount}", currency=self.currency,
                                                              order_by='amount asc')
-
         if len(wallet_result) > 0:
             # 使用单个用户钱包的情况
             temp = dict()
             temp['amount'] = wallet_result[0]['amount']
             temp['freeze'] = wallet_result[0]['freeze']
             TestWalletWithdraw.use_wallet_list[wallet_result[0]['id']] = temp
-        elif self.withdraw_amount <= self.admin_wallet:
+            INFO.logger.error(f'使用一个钱包地址就可以完成提现:{self.use_wallet_list}')
+        elif self.withdraw_amount <= self.admin_wallet_token:
             # 使用平台钱包的情况
             TestWalletWithdraw.use_admin_wallet = True
+            INFO.logger.error(f'需要使用平台钱包地址转出')
+        else:
+            # 使用单个钱包的情况
+            # 所有钱包的可用金额
+            all_wallet_available = 0
+
+            for wallet_item, index in all_wallet:
+                # 可用金额 = 总金额 - 冻结
+                available = wallet_item['amount'] - wallet_item['freeze']
+                all_wallet_available += available
+
+                temp = dict()
+                temp['amount'] = wallet_item[index]['amount']
+                temp['freeze'] = wallet_item[index]['freeze']
+                TestWalletWithdraw.use_wallet_list[wallet_item[index]['id']] = temp
+
+                if self.withdraw_amount <= all_wallet_available:
+                    # 用户钱包之和够
+                    TestWalletWithdraw.is_collection = True
+                    INFO.logger.info(f'归集要使用【{len(self.use_wallet_list)}】个钱包')
+                    INFO.logger.info(f'归集要使用的钱包信息：{self.use_wallet_list}')
+                    break
+            INFO.logger.error(f'需要使用多个钱包地址才能完成提现:{self.use_wallet_list}')
 
         # 判断是否是WEB3J地址
         if self.protocol in ['BEP20,ERC20']:
@@ -175,37 +188,37 @@ class TestWalletWithdraw:
 
         # 确认用什么区块浏览器查询交易信息
         if self.protocol.lower() == 'bep20':
-            TestWalletWithdraw.browser_address = BEP20
+            TestWalletWithdraw.browser_address = BEP20_TX
         elif self.protocol.lower() == 'erc20':
-            TestWalletWithdraw.browser_address = ERC20
+            TestWalletWithdraw.browser_address = BEP20_TX
         elif self.protocol.lower() == 'solana':
-            TestWalletWithdraw.browser_address = SOLANA
+            TestWalletWithdraw.browser_address = BEP20_TX
         else:
             raise ValueError('尚未支持该链的链上信息获取')
 
     def setup(self):
-        # TODO 给发送方(自己)增加资产
+        # 给发送方(自己)增加资产
         try:
-            _sql = (f"INSERT INTO `superex_finance`.`spot_user_assets` (`user_id`, `currency`, `available`,"
-                    f" `frozen`,`create_time`) "
-                    f"VALUES ( {self.user_id}, '{self.currency}', {self.add_amount}, 0,'2024-01-01 00:00:00')")
+            _sql = (f"INSERT INTO `superex_free_trade`.`spot_user_assets` (`user_id`, `currency`,`protocol`,"
+                    f"`currency_address`,`currency_id`, `available`,`frozen`,`create_time`) "
+                    f"VALUES ( {self.user_id}, '{self.currency}','{self.protocol}', '{self.currency_address}',"
+                    f"'{self.currency_id}',{self.add_amount}, 0,'2024-01-01 00:00:00')")
             self.db.execute(_sql)
         except IntegrityError:
-            _sql = (f"update superex_trade.spot_user_assets set available={self.add_amount},frozen=0 "
-                    f"where currency='{self.currency}' and user_id={self.user_id}")
+            _sql = (f"update superex_free_trade.spot_user_assets set available={self.add_amount},frozen=0 "
+                    f"where currency_id='{self.currency_id}' and user_id={self.user_id}")
             self.db.execute(_sql)
 
         # 增加 USDT 资产
         try:
-            _sql = (f"INSERT INTO `superex_finance`.`spot_user_assets` (`user_id`, `currency`, `available`,"
-                    f" `frozen`,`create_time`) "
-                    f"VALUES ( {self.user_id}, 'usdt', {self.add_amount}, 0,'2024-01-01 00:00:00')")
+            _sql = (f"INSERT INTO `superex_free_trade`.`spot_user_assets` (`user_id`, `currency`,`protocol`,"
+                    f"`currency_address`,`currency_id`, `available`,`frozen`,`create_time`) "
+                    f"VALUES ( {self.user_id}, 'usdt','1', '1','1',{self.add_amount}, 0,'2024-01-01 00:00:00')")
             self.db.execute(_sql)
         except IntegrityError:
-            _sql = (f"update superex_trade.spot_user_assets set available={self.add_amount},frozen=0 "
-                    f"where currency='{self.currency}' and user_id={self.user_id}")
+            _sql = (f"update superex_free_trade.spot_user_assets set available={self.add_amount},frozen=0 "
+                    f"where currency='usdt' and user_id={self.user_id}")
             self.db.execute(_sql)
-
         INFO.logger.info(f'已增加发送方资产：{self.add_amount}')
 
     @pytest.mark.run(order=2)
@@ -224,13 +237,13 @@ class TestWalletWithdraw:
         # 获取接受者的钱包地址
         if self.is_web3j:
             wallet_list = SuperexFreeTrade.user_charge_address(
-                protocol='WEB3J',
+                protocol="in 'erc20','bep20'",
                 user_id=self.receive_user_id
             )
         else:
             wallet_list = SuperexFreeTrade.user_charge_address(
                 currency=self.currency,
-                protocol=self.protocol,
+                protocol=f"'{self.protocol}'",
                 user_id=self.receive_user_id
             )
 
@@ -244,7 +257,6 @@ class TestWalletWithdraw:
         if float(self.auto_audit_amount) == 0:
             TestWalletWithdraw.transfer_amount = float(self.withdraw_min_amount)
         else:
-
             TestWalletWithdraw.transfer_amount = round(
                 uniform(float(self.withdraw_min_amount), float(self.auto_audit_amount)), 3
             )
@@ -286,7 +298,7 @@ class TestWalletWithdraw:
                                                  currency_address=self.currency_address,
                                                  amount=self.transfer_amount, fee=0,
                                                  total=self.transfer_amount,
-                                                 type=2, status=2,_assert=True)
+                                                 type=2, status=2, _assert=True)
         """
         接收方
         """
@@ -499,22 +511,23 @@ class TestWalletWithdraw:
         INFO.logger.info(f"转账金额：{transfer_amount}，转账审核门槛：{self.auto_audit_amount}")
 
     @staticmethod
-    def get_platform(_id, currency):
+    def get_platform(wallet_id, currency_id):
         """
         获取平台账户资产
-        :param _id:
-        :param currency:
+        :param wallet_id:
+        :param currency_id:
         :return:
         """
         params_balances = dict()
-        params_balances['currency'] = currency
-        params_balances['id'] = _id
+        params_balances['currencyId'] = currency_id
+        params_balances['id'] = wallet_id
         # 查询余额
         INFO.logger.info('')
         INFO.logger.info('请求后台查询平台账户余额')
-        result = HttpRequest.post(url=f'/manager/admin-address/balances', data=params_balances, client='admin',
+        result = HttpRequest.post(url=f'/v3/free/private/balances', data=params_balances, client='admin',
                                   verify=False)
-        balance = result['data'][currency]
+        balance = result['data'][currency_id]
+        return balance
 
 
 if __name__ == '__main__':

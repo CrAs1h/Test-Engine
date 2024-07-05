@@ -140,7 +140,8 @@ class BlockchainBrowser:
                 INFO.logger.warning('链上交易处理中...')
                 yield TransferInfo()
             self.driver.refresh()
-    def bep20(self) -> TransferInfo:
+
+    def bep20(self, is_burns) -> TransferInfo:
         while True:
             try:
                 sleep(self.sleep_time)
@@ -150,12 +151,18 @@ class BlockchainBrowser:
                 xpath_gas = '//*[@id="ContentPlaceHolder1_spanTxFee"]/div/span[1]'
                 xpath_height = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[3]/div[2]/div/span[1]/a'
                 xpath_status = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[2]/div[2]/span'
-                xpath_token_name = '//*[@id="wrapperContent"]/div/div/span[3]/span/a'
                 xpath_confirm_num = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[3]/div[2]/div/span[2]'
 
-                _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(',', '')
+                if is_burns:
+                    xpath_token_name = '//*[@id="nav_pane_erc20_transfer"]/div/div[1]/span[2]/a[3]/span/span[2]/span'
+                    _to_address = self.driver.find_elements(By.XPATH, xpath_to)[1].get_attribute('href').split('=')[1]
+                    _value = self.driver.find_elements(By.XPATH, xpath_value)[1].text.replace(',', '')
+                else:
+                    xpath_token_name = '//*[@id="wrapperContent"]/div/div/span[3]/span/a'
+                    _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href').split('=')[1]
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(',', '')
+
                 _from_address = self.driver.find_element(By.XPATH, xpath_from).text
-                _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href').split('=')[1]
                 _gas = self.driver.find_element(By.XPATH, xpath_gas).text
                 _gas = Decimal(_gas.replace(' BNB', ''))
                 _height = self.driver.find_element(By.XPATH, xpath_height).text
@@ -222,11 +229,11 @@ if __name__ == '__main__':
     url = 'https://etherscan.io/tx/0xd15432e747d762b28b2b53a79848919e1d348876b67725679028539cf7183ac1'
     url = 'https://etherscan.io/tx/0x94f1598e95223bf67a282b2bc247943ceda914af76d2fef63aaa4e1af778f28c'
     url = 'https://bscscan.com/tx/0xd95de04de45ae707acc44cda09515fc62178262313e456bfbafa54246d8f389d'
-    url = 'https://bscscan.com/tx/0x6d5bcf85de5aa6125ed5860a7ad69cd2ea3810ee81bb3f5b7731e96f07494748'
+    url = 'https://bscscan.com/tx/0x8c75c486cf3676c6639c744fbf7290dcb9b1278c469b98c993a0f55bb3d2d17a'
     # url = 'https://solscan.io/tx/5g2ZTekLk3CVuS7Pn4hu5dCdWHUHiqcuZ8z6xQExEAvjT4noy1meHU7Fsy1hhQghRzdJ6t18kXWwWFb469C6BqzZ'
     c = BlockchainBrowser(url)
 
-    f = c.bep20_main()
+    f = c.bep20(is_burns=True)
     while True:
         # 循环内做确认中的状态断言
         transactions = next(f)

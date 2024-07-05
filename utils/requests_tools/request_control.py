@@ -436,6 +436,7 @@ class FunctionTools:
             else:
                 headers = _headers
             headers['language'] = 'en'
+            headers['Accept-Language'] = 'zh-TC'
             # 入参参数统一兼容
             if isinstance(_params, str):
                 try:

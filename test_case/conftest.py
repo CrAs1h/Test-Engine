@@ -93,16 +93,17 @@ def admin_login():
     """
     url = config.host + '/manager/login'
     data = dict()
-    data['userName'] = 'Otter'
+    # data['userName'] = 'Otter'
+    data['userName'] = 'admin'
     data['password'] = '123456'
     data['validateCode'] = '1'
 
     headers = {"Content-Type": "application/x-www-form-urlencoded"}
 
     # 请求登录接口 ，verify 关闭SSL认证
-    res = requests.post(url=url, data=data, headers=headers, verify=False)
-    if res.status_code == 200:
-        token = res.json()['data']
+    res = requests.post(url=url, data=data, headers=headers, verify=False).json()
+    if res['code'] == 200:
+        token = res['data']
         CacheHandler.update_cache(cache_name='admin_token', value=token)
     else:
         INFO.logger.error('Admin 登录失败')

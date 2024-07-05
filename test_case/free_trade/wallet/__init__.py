@@ -5,3 +5,7 @@
 ERC20 = 'https://etherscan.io/address/'
 BEP20 = 'https://bscscan.com/address/'
 SOLANA = 'https://solscan.io/account/'
+
+ERC20_TX = 'https://etherscan.io/tx/'
+BEP20_TX = 'https://bscscan.com/tx/'
+SOLANA_TX = 'https://solscan.io/tx/'
