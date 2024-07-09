@@ -15,7 +15,7 @@ class AutoTrade:
         # todo 设置挂单用户
         self.user_id = ['20221002', '20222008', '20221021']
         # todo 涨价幅度
-        self.price_increase = -0.5
+        self.price_increase = 0.3
         # todo 设置挂单次数
         self.execute_number = 99999
         # todo 设置取价格次数

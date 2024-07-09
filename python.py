@@ -12,3 +12,9 @@ print(type(b))
 print(a)
 print(10 ** -5)
 print(len('mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So'))
+a = {23: {'available': 1 }}
+# print (a[a.items()[0]])
+# for i in a.keys():
+#     print(i)
+# print(a.keys())
+print(a[next(iter(a.keys()))])
