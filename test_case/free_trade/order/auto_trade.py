@@ -80,6 +80,7 @@ class AutoTrade:
 
     def get_price(self, new_price):
         # 有 10%的概率会逆向操作
+        AutoTrade.price_increase = uniform(-1, 1)
         if self.price_increase > 0:
             if randint(0, 10) >= 1:
                 price = Decimal(str(round(uniform(new_price, float(new_price * (1 + self.price_increase))), 10)))
