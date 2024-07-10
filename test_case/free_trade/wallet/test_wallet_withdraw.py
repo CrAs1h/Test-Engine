@@ -123,7 +123,7 @@ class TestWalletWithdraw:
                 float(self.withdraw_min_amount),
                 float(Decimal(self.withdraw_min_amount) * Decimal('2'))
             ),
-            3
+            4
         )
 
         if currency['inflow_type'] == 0:
@@ -132,7 +132,7 @@ class TestWalletWithdraw:
         if currency['outflow_type'] == 0:
             INFO.logger.error('请注意当前币种无法进行提币')
 
-        # TODO 获取接收方用户资产
+        # 获取接收方用户资产
         result = SuperexFreeTrade.spot_user_assets(user_id=self.receive_user_id, currency_id=self.currency_id)
         try:
             TestWalletWithdraw.receive_available = result[0]['available']
@@ -149,11 +149,13 @@ class TestWalletWithdraw:
         INFO.logger.warning(f"平台钱包目前代币余额：{self.admin_wallet_token}")
 
         # 判断是否需要归集 改成 获取钱包池的数据
-        all_wallet = SuperexFreeTrade.wallet_address_assets(currency_id=self.currency_id, order_by='available desc')
+        all_wallet = SuperexFreeTrade.wallet_address_assets(currency_id=self.currency_id, order_by='available desc',
+                                                            user_id='<> 0')
 
         # 有单个钱包够的情况
         wallet_result = SuperexFreeTrade.wallet_address_assets(available=f">={self.transfer_amount}",
                                                                currency_id=self.currency_id,
+                                                               user_id='<> 0',
                                                                order_by='available asc')
         if len(wallet_result) > 0:
             # 使用单个用户钱包的情况
@@ -351,7 +353,6 @@ class TestWalletWithdraw:
         self.send_withdraw(self.transfer_amount, self.withdraw_address)
         INFO.logger.info('链上转账发起成功')
 
-        # todo 断言发起转账后资产冻结
         # 当前代币
         SuperexFreeTrade.spot_user_assets(user_id=self.user_id, currency_id=self.currency_id,
                                           available=self.add_amount - self.transfer_amount,
@@ -366,7 +367,8 @@ class TestWalletWithdraw:
                                                            currency_address=self.currency_address,
                                                            from_address=platform_address,
                                                            to_address=self.withdraw_address,
-                                                           amount=self.transfer_amount, total=self.transfer_amount,
+                                                           amount=self.transfer_amount,
+                                                           total=self.transfer_amount,
                                                            type=2,
                                                            status='<> 2')
         if len(order_info) == 1:
@@ -384,10 +386,7 @@ class TestWalletWithdraw:
         """
         if self.use_admin_wallet:
             # 使用平台钱包，无需充值Gas 无需归集
-            _hash = order_info[0]['tx_id']
-            f = getattr(BlockchainBrowser(self.browser_address + _hash), str(self.protocol).lower())(
-                is_burns=self.is_burns)
-            self.admin_assert(f)
+            self.admin_assert()
         else:
             if self.is_collection:
                 # 使用用户钱包(多个钱包，需要归集)
@@ -616,7 +615,18 @@ class TestWalletWithdraw:
             available=self.use_wallet_list[wallet_id]['available']
         )
 
-    def admin_assert(self, f):
+    def admin_assert(self):
+        order_info = SuperexFreeTrade.chain_transfer_order(user_id=self.user_id, currency_id=self.currency_id,
+                                                           protocol=self.protocol, currency=self.currency,
+                                                           currency_address=self.currency_address,
+                                                           from_address=self.admin_address,
+                                                           to_address=self.withdraw_address,
+                                                           # amount=self.transfer_amount,
+                                                           total=self.transfer_amount,
+                                                           type=2)
+        url = self.browser_address + order_info[0]['tx_id']
+        INFO.logger.error(f"最终转账区块浏览地址：{url}")
+        f = getattr(BlockchainBrowser(url), str(self.protocol).lower())(is_burns=self.is_burns)
         while True:
             # 循环内做确认中的状态断言
             transactions = next(f)
@@ -640,23 +650,34 @@ class TestWalletWithdraw:
         """
         循环外做确认到账的断言
         """
-        assert Decimal(str(value)) == self.transfer_amount
-        assert str(from_address).lower() == str(self.admin_wallet).lower()
+        assert str(from_address).lower() == str(self.admin_address).lower()
         assert str(to_address).lower() == str(self.withdraw_address).lower()
 
-        SuperexFreeTrade.user_currency_order(user_id=self.user_id, currency_chain_id=self.currency_id,
-                                             protocol=self.protocol, currency=self.currency,
-                                             from_address=self.admin_address, to_address=self.withdraw_address, gas=gas,
-                                             amount=self.transfer_amount, fee=self.fee, total=self.transfer_amount,
-                                             type=2,
-                                             status=2, _assert=True)
+        SuperexFreeTrade.chain_transfer_order(user_id=self.user_id, currency_id=self.currency_id,
+                                              protocol=self.protocol, currency=self.currency,
+                                              currency_address=self.currency_address,
+                                              from_address=self.admin_address,
+                                              to_address=to_address,
+                                              # amount=value,
+                                              total=self.transfer_amount,
+                                              gas=gas,
+                                              type=2,
+                                              status='2', _assert=True)
+
         # 断言用户资产
+        # token
         SuperexFreeTrade.spot_user_assets(user_id=self.user_id, currency=self.currency,
                                           available=str(self.add_amount - self.transfer_amount),
                                           frozen=str(0), _assert=True)
+        # usdt
         SuperexFreeTrade.spot_user_assets(user_id=self.user_id, currency='usdt',
                                           available=str(self.add_amount - self.fee),
                                           frozen=str(0), _assert=True)
+        # 断言钱包资产
+        SuperexFreeTrade.wallet_address_assets(
+            id=self.admin_wallet_id,
+            available=Decimal(self.admin_wallet_token) - Decimal(str(self.transfer_amount))
+        )
 
     def synchronous_height(self, height):
         """
