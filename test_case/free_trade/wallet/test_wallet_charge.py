@@ -22,15 +22,15 @@ from . import *
 @allure.severity("normal")
 class TestWalletCharge:
     # TODO 交易哈希
-    hash = '0xfd0d0f8584bc5699c861f77ef0b57ea7630facf1ea2dd958a4f3c19514764afc'
+    hash = '4tQ2p54HUsEaVaKNUZXn9d81UbWhzGBLagMh1C8EBrDFeadDfYV2AunZPNiun2HSQWZu2pKvxHGb9fEvyDA5X2iB'
     # TODO 测试的币名(一定要注意大小写)
-    currency = 'burn'
+    currency = 'wif'
     # TODO 测试的链名字
-    protocol = 'bep20'
+    protocol = 'solana'
     # TOdo 是否是燃烧币
-    is_burns = True
+    is_burns = False
     # TODO 用户ID
-    user_id = 20222008
+    user_id = 20221002
     # TODO 浏览器刷新频率
     refresh_time = 20
     # TODO 等待扫块的定时同步订单状态，如果无法手动同步高度则时间为 * 20
@@ -104,7 +104,8 @@ class TestWalletCharge:
             TestWalletCharge.wallet_available = wallet_assets[0]['available']
             TestWalletCharge.wallet_frozen = wallet_assets[0]['frozen']
         else:
-            raise ValueError('找不到钱包资产数据')
+            TestWalletCharge.wallet_available = Decimal('0')
+            TestWalletCharge.wallet_frozen = Decimal('0')
 
         # 提醒
         if currency['inflow_type'] == 0:

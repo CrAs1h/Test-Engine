@@ -7,6 +7,7 @@ import pytest
 from pymysql.err import IntegrityError, OperationalError
 
 from model.superex_free_trade import SuperexFreeTrade
+from utils.context_function.time import TimeUtils
 from utils.database.mysql_control import MysqlDB
 from utils.database.redis import RedisHandler
 from utils.logging.log_decorator import INFO
@@ -33,21 +34,23 @@ class TestWalletWithdraw:
     # 2023
     user_id = 20221002
     # TODO 测试的币名
-    currency = 'burn'
+    currency = 'wif'
     # TODO 测试的链名字
-    protocol = 'bep20'
+    protocol = 'solana'
     # todo 接受账户 USERID，一般不用修改，(请确保接受者的钱包已经创建)
-    # test_engine_0001@gmail.com
+    # test_engine_0001@gmail.com  20221021
     receive_user_id = 20221021
     receive_address = ''
     # todo 是否是燃烧币
-    is_burns = True
+    is_burns = False
     # todo 链上提币地址，该地址为测试钱包的地址，一般不用修改
-    withdraw_address = '0x48c9d8e57bd216cca79fe5a299ca89b1efd89ea4'
+    withdraw_address = 'ExoqNCWeVjFKRuAnxTXUtgx63Bqi3JhkTBjZZ8o2eDqW'
     # 区块浏览器刷新频率
     refresh_time = 20
     # 扫块等待时间
     scan_block_time = 10
+    # 执行时间
+    now_time = TimeUtils().get_now_time()
     """
     保存资产信息
     """
@@ -117,13 +120,18 @@ class TestWalletWithdraw:
         TestWalletWithdraw.fee = currency['outflow_fee']
         TestWalletWithdraw.currency_address = currency['currency_address']
 
+        # 确定生成小数的精度
+        if str(self.withdraw_min_amount).find('E') > 0:
+            transfer_amount_len = int(str(self.withdraw_min_amount).split('E')[1].replace('-', ''))
+        else:
+            transfer_amount_len = len(str(self.withdraw_min_amount).split('.')[1].split('1')[0]) + 1
         # 转账金额, 后续可以生成其他转账金额
         TestWalletWithdraw.transfer_amount = round(
             uniform(
                 float(self.withdraw_min_amount),
-                float(Decimal(self.withdraw_min_amount) * Decimal('2'))
+                float(Decimal(self.withdraw_min_amount) * Decimal('15'))
             ),
-            4
+            transfer_amount_len
         )
 
         if currency['inflow_type'] == 0:
@@ -205,9 +213,9 @@ class TestWalletWithdraw:
         if self.protocol.lower() == 'bep20':
             TestWalletWithdraw.browser_address = BEP20_TX
         elif self.protocol.lower() == 'erc20':
-            TestWalletWithdraw.browser_address = BEP20_TX
+            TestWalletWithdraw.browser_address = ERC20_TX
         elif self.protocol.lower() == 'solana':
-            TestWalletWithdraw.browser_address = BEP20_TX
+            TestWalletWithdraw.browser_address = SOLANA_TX
         else:
             raise ValueError('尚未支持该链的链上信息获取')
 
@@ -262,7 +270,8 @@ class TestWalletWithdraw:
             )
         else:
             wallet_list = SuperexFreeTrade.user_charge_address(
-                currency=self.currency,
+                # todo 是否一个链只有一个钱包
+                # currency=self.currency,
                 protocol=f"{self.protocol}",
                 user_id=self.receive_user_id
             )
@@ -274,7 +283,7 @@ class TestWalletWithdraw:
             INFO.logger.info(f'接收者ID:{self.receive_user_id}, 钱包地址：{self.receive_address}')
 
         INFO.logger.info('发起站内转账')
-        self.send_withdraw(self.transfer_amount, self.receive_address)
+        self.send_withdraw(self.transfer_amount)
         INFO.logger.info('站内转账发起成功')
 
         # todo 获取订单信息
@@ -312,7 +321,7 @@ class TestWalletWithdraw:
                                                  currency_address=self.currency_address,
                                                  amount=self.transfer_amount, fee=0,
                                                  total=self.transfer_amount,
-                                                 type=2, status=2, _assert=True)
+                                                 type=2, status=2, create_time=f">'{self.now_time}'", _assert=True)
         """
         接收方
         """
@@ -327,18 +336,18 @@ class TestWalletWithdraw:
                                                  currency_address=self.currency_address,
                                                  amount=self.transfer_amount, fee=0,
                                                  total=self.transfer_amount,
-                                                 type=1, status=2, _assert=True)
+                                                 type=1, status=2, create_time=f">'{self.now_time}'", _assert=True)
         # 标记通过，让链上转账开始执行
-        SuperexFreeTrade.inner_transfer_success = True
-        SuperexFreeTrade.available = send_available
+        TestWalletWithdraw.inner_transfer_success = True
+        TestWalletWithdraw.available = send_available
 
     # @pytest.mark.skip
     @pytest.mark.run(order=3)
     @allure.story("提现 - 链上")
     def test_transfer_in_blockchain(self):
         # 如果站内转账的测试用例执行失败，那么将不执行链上转账
-        # if not self.inner_transfer_success:
-        #     return
+        if not self.inner_transfer_success:
+            return
 
         # 获取平台钱包地址
         admin_address_result = SuperexFreeTrade.admin_address(protocol=self.protocol, status=1, is_deleted=0)

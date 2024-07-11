@@ -2,6 +2,7 @@
 # Time:     2024/1/8 17:18
 # Author:   Otter.Lin
 # Describe:
+import random
 from decimal import Decimal
 from time import sleep
 
@@ -185,28 +186,66 @@ class BlockchainBrowser:
                 yield TransferInfo()
             self.driver.refresh()
 
-    def solnan(self) -> TransferInfo:
+    def solana_main(self) -> TransferInfo:
         while True:
             try:
                 sleep(self.sleep_time)
-                xpath_value = '//*[@id="radix-:re:-content-legacy"]/div/div/div[2]/div/div[1]/div[5]/div[1]'
-                xpath_from = '//*[@id="radix-:re:-content-legacy"]/div/div/div[2]/div/div[1]/span[1]/span[1]/a'
-                xpath_to = '//*[@id="radix-:re:-content-legacy"]/div/div/div[2]/div/div[1]/span[2]/span[1]/a'
-                xpath_gas = '//*[@id="radix-:r5:-content-overview"]/div/div[1]/div[6]/div[2]/div'
-                xpath_height = '//*[@id="radix-:r5:-content-overview"]/div/div[1]/div[2]/div[2]/div/div[1]/div/div/a'
-                xpath_status = '//*[@id="radix-:r5:-content-overview"]/div/div[1]/div[4]/div[2]/div/div/div[1]'
-                xpath_token_name = '//*[@id="radix-:re:-content-legacy"]/div/div/div[2]/div/div[1]/div[5]/div[3]/a/div/div[2]/div/div'
-                xpath_confirm_num = ''
+                if random.randint(0, 0) == 0:
+                    xpath_value = '//*[@id="radix-:r1o:-content-legacy"]/div/div/div[2]/div/div[1]/div[5]/div[1]'
+                    xpath_to = '//*[@id="radix-:r1o:-content-legacy"]/div/div/div[2]/div/div[1]/span[2]/span[1]/a'
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(',', '').replace('$', '')
+                    _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href').split('/')[-1]
 
-                _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(',', '')
-                _from_address = self.driver.find_element(By.XPATH, xpath_from).get_attribute('href').split('/')[-1]
-                _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href').split('/')[-1]
+                xpath_gas = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[6]/div[2]/div'
+                xpath_from = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[5]/div[2]/div/div/span/span[1]/a'
+                xpath_height = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[2]/div[2]/div/div[1]/div/div/a'
+                xpath_status = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[4]/div[2]/div/div/div[1]'
+                _from_address = self.driver.find_element(By.XPATH, xpath_from).text
                 _gas = self.driver.find_element(By.XPATH, xpath_gas).text.split('SOL')[0].replace(' ', '')
                 _height = self.driver.find_element(By.XPATH, xpath_height).text.replace('#', '')
                 _status = self.driver.find_element(By.XPATH, xpath_status).text
-                _token_name = self.driver.find_element(By.XPATH, xpath_token_name).text
-                _confirm_num = 10
 
+                _token_name = ''
+                _confirm_num = 10
+                if _status == 'Success':
+                    _status = True
+                else:
+                    _status = False
+
+                yield TransferInfo(_token_name, _value, _from_address, _to_address, _gas, _status, _height,
+                                   _confirm_num)
+
+            except (NoSuchElementException, StaleElementReferenceException):
+                INFO.logger.warning('链上交易处理中...')
+                yield TransferInfo()
+            self.driver.refresh()
+
+    def solana(self, is_burns=False) -> TransferInfo:
+        while True:
+            try:
+                sleep(self.sleep_time)
+                if random.randint(0, 1) == 0:
+                    xpath_value = '//*[@id="radix-:r1o:-content-legacy"]/div/div[2]/div[2]/div/div[1]/div[5]/div[1]'
+                    xpath_to = '//*[@id="radix-:r1o:-content-legacy"]/div/div[2]/div[2]/div/div[1]/span[2]/span[1]/a'
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(',', '').replace('$', '')
+                    _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href').split('/')[-1]
+                else:
+                    xpath_to = '//*[@id="radix-:r1o:-content-legacy"]/div/div/div[2]/div/div[1]/span[2]/span[1]/a'
+                    xpath_value = '//*[@id="radix-:r1o:-content-legacy"]/div/div/div[2]/div/div[1]/div[5]/div[1]'
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(',', '')
+                    _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href').split('/')[-1]
+
+                xpath_gas = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[6]/div[2]/div'
+                xpath_from = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[5]/div[2]/div/div/span/span[1]/a'
+                xpath_height = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[2]/div[2]/div/div[1]/div/div/a'
+                xpath_status = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[4]/div[2]/div/div/div[1]'
+                _from_address = self.driver.find_element(By.XPATH, xpath_from).text
+                _gas = self.driver.find_element(By.XPATH, xpath_gas).text.split('SOL')[0].replace(' ', '')
+                _height = self.driver.find_element(By.XPATH, xpath_height).text.replace('#', '')
+                _status = self.driver.find_element(By.XPATH, xpath_status).text
+
+                _token_name = ''
+                _confirm_num = 10
                 if _status == 'Success':
                     _status = True
                 else:
@@ -226,14 +265,11 @@ def __del__(self):
 
 
 if __name__ == '__main__':
-    url = 'https://etherscan.io/tx/0xd15432e747d762b28b2b53a79848919e1d348876b67725679028539cf7183ac1'
-    url = 'https://etherscan.io/tx/0x94f1598e95223bf67a282b2bc247943ceda914af76d2fef63aaa4e1af778f28c'
-    url = 'https://bscscan.com/tx/0xd95de04de45ae707acc44cda09515fc62178262313e456bfbafa54246d8f389d'
-    url = 'https://bscscan.com/tx/0x8c75c486cf3676c6639c744fbf7290dcb9b1278c469b98c993a0f55bb3d2d17a'
-    # url = 'https://solscan.io/tx/5g2ZTekLk3CVuS7Pn4hu5dCdWHUHiqcuZ8z6xQExEAvjT4noy1meHU7Fsy1hhQghRzdJ6t18kXWwWFb469C6BqzZ'
+    # url = 'https://solscan.io/tx/4tQ2p54HUsEaVaKNUZXn9d81UbWhzGBLagMh1C8EBrDFeadDfYV2AunZPNiun2HSQWZu2pKvxHGb9fEvyDA5X2iB'
+    url = 'https://solscan.io/tx/4CZSVQUkKAwrxK5zPMF1Qfas7sUSwbVrJeo7LLsVgCesLALFozR65rDm9nifzpCMiSB86Hft2ADQ8EmNFonYbKp2'
     c = BlockchainBrowser(url)
 
-    f = c.bep20(is_burns=True)
+    f = c.solana_main()
     while True:
         # 循环内做确认中的状态断言
         transactions = next(f)
@@ -244,6 +280,6 @@ if __name__ == '__main__':
 
         if transactions.status:
             break
-        sleep(5)
+        sleep(2)
 
     print(transactions.__dict__)
