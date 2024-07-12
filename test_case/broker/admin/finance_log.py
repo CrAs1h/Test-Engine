@@ -7,8 +7,8 @@ from decimal import Decimal
 import allure
 import pytest
 
-from utils.database.redis_control import RedisHandler
 from utils.database.model.broker import ModelBroker
+from utils.database.redis import RedisHandler
 from utils.logging.log_decorator import INFO
 
 

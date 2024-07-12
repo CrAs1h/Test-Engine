@@ -7,9 +7,9 @@ from decimal import Decimal
 import allure
 import pytest
 
-from utils.database.redis_control import RedisHandler
+from utils.database.model.finance import ModelFinance
 from utils.database.model.finance_init_project import InitProject
-from utils.database.model.finance import ModelFinance, ModelMongoFinance
+from utils.database.redis import RedisHandler
 from utils.requests_tools.xxl_job_request import XXLJobRequest
 
 
