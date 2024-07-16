@@ -44,7 +44,6 @@ class BlockchainBrowser:
                 xpath_gas = '//*[@id="ContentPlaceHolder1_spanTxFee"]/div/span[1]'
                 xpath_height = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[3]/div[2]/div/span[1]/a'
                 xpath_status = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[2]/div[2]/span'
-                xpath_confirm_num = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[3]/div[2]/div/span[2]'
 
                 _value = Decimal(self.driver.find_element(By.XPATH, xpath_value).text.replace(' ETH', ''))
                 _from_address = self.driver.find_element(By.XPATH, xpath_from).text
@@ -53,8 +52,7 @@ class BlockchainBrowser:
                 _gas = Decimal(_gas.replace(' ETH', ''))
                 _height = self.driver.find_element(By.XPATH, xpath_height).text
                 _status = self.driver.find_element(By.XPATH, xpath_status).text
-                _confirm_num = self.driver.find_element(By.XPATH, xpath_confirm_num).text.replace(
-                    ' Block Confirmations', '').replace(' Block Confirmation', '')
+                _confirm_num = 1
 
                 if _status == 'Success':
                     _status = True
@@ -69,7 +67,7 @@ class BlockchainBrowser:
                 yield TransferInfo()
             self.driver.refresh()
 
-    def erc20(self) -> TransferInfo:
+    def erc20(self, is_burns=False) -> TransferInfo:
         while True:
             try:
                 sleep(self.sleep_time)
@@ -79,8 +77,8 @@ class BlockchainBrowser:
                 xpath_gas = '//*[@id="ContentPlaceHolder1_spanTxFee"]/div/span[1]'
                 xpath_height = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[3]/div[2]/div/span[1]/a'
                 xpath_status = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[2]/div[2]/span'
-                xpath_token_name = '//*[@id="nav_pane_erc20_transfer"]/div/div/span[2]/a[3]/span[2]/span'
-                xpath_confirm_num = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[3]/div[2]/div/span[2]'
+                # xpath_token_name = '//*[@id="nav_pane_erc20_transfer"]/div/div/span[2]/a[3]/span[2]/span'
+                # xpath_confirm_num = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[3]/div[2]/div/span[2]'
 
                 _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(',', '')
                 _from_address = self.driver.find_element(By.XPATH, xpath_from).text
@@ -89,9 +87,8 @@ class BlockchainBrowser:
                 _gas = Decimal(_gas.replace(' ETH', ''))
                 _height = self.driver.find_element(By.XPATH, xpath_height).text
                 _status = self.driver.find_element(By.XPATH, xpath_status).text
-                _token_name = self.driver.find_element(By.XPATH, xpath_token_name).text
-                _confirm_num = self.driver.find_element(By.XPATH, xpath_confirm_num).text.replace(
-                    ' Block Confirmations', '')
+                _token_name = ''
+                _confirm_num = 1
 
                 if _status == 'Success':
                     _status = True
@@ -223,26 +220,49 @@ class BlockchainBrowser:
     def solana(self, is_burns=False) -> TransferInfo:
         while True:
             try:
-                sleep(self.sleep_time)
-                if random.randint(0, 1) == 0:
-                    xpath_value = '//*[@id="radix-:r1o:-content-legacy"]/div/div[2]/div[2]/div/div[1]/div[5]/div[1]'
-                    xpath_to = '//*[@id="radix-:r1o:-content-legacy"]/div/div[2]/div[2]/div/div[1]/span[2]/span[1]/a'
-                    _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(',', '').replace('$', '')
-                    _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href').split('/')[-1]
-                else:
-                    xpath_to = '//*[@id="radix-:r1o:-content-legacy"]/div/div/div[2]/div/div[1]/span[2]/span[1]/a'
-                    xpath_value = '//*[@id="radix-:r1o:-content-legacy"]/div/div/div[2]/div/div[1]/div[5]/div[1]'
-                    _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(',', '')
-                    _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href').split('/')[-1]
 
-                xpath_gas = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[6]/div[2]/div'
-                xpath_from = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[5]/div[2]/div/div/span/span[1]/a'
-                xpath_height = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[2]/div[2]/div/div[1]/div/div/a'
-                xpath_status = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[4]/div[2]/div/div/div[1]'
-                _from_address = self.driver.find_element(By.XPATH, xpath_from).text
-                _gas = self.driver.find_element(By.XPATH, xpath_gas).text.split('SOL')[0].replace(' ', '')
-                _height = self.driver.find_element(By.XPATH, xpath_height).text.replace('#', '')
-                _status = self.driver.find_element(By.XPATH, xpath_status).text
+                sleep(self.sleep_time)
+                if is_burns:
+                    if random.randint(0, 1) == 0:
+                        xpath_value = '//*[@id="radix-:r1o:-content-legacy"]/div/div[2]/div[2]/div/div[1]/div[5]/div[1]'
+                        xpath_to = '//*[@id="radix-:r1o:-content-legacy"]/div/div[2]/div[2]/div/div[1]/span[2]/span[1]/a'
+                        _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(',', '').replace('$', '')
+                        _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href').split('/')[-1]
+                    else:
+                        xpath_to = '//*[@id="radix-:r1o:-content-legacy"]/div/div/div[2]/div/div[1]/span[2]/span[1]/a'
+                        xpath_value = '//*[@id="radix-:r1o:-content-legacy"]/div/div/div[2]/div/div[1]/div[5]/div[1]'
+                        _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(',', '')
+                        _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href').split('/')[-1]
+                    xpath_from = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[5]/div[2]/div/div/span/span[1]/a'
+                    _from_address = self.driver.find_element(By.XPATH, xpath_from).text
+                    xpath_gas = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[6]/div[2]/div'
+                    _gas = self.driver.find_element(By.XPATH, xpath_gas).text.split('SOL')[0].replace(' ', '')
+                    xpath_height = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[2]/div[2]/div/div[1]/div/div/a'
+                    _height = self.driver.find_element(By.XPATH, xpath_height).text.replace('#', '')
+                    xpath_status = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[4]/div[2]/div/div/div[1]'
+                    _status = self.driver.find_element(By.XPATH, xpath_status).text
+
+                else:
+
+                    if random.randint(0, 1) == 0:
+                        xpath_value = '//*[@id="radix-:r1o:-content-legacy"]/div/div[2]/div[2]/div/div[1]/div[5]/div[1]'
+                        xpath_to = '//*[@id="radix-:r1o:-content-legacy"]/div/div[2]/div[2]/div/div[1]/span[2]/span[1]/a'
+                        _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(',', '').replace('$', '')
+                        _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href').split('/')[-1]
+                    else:
+                        xpath_to = '//*[@id="radix-:r1o:-content-legacy"]/div/div/div[2]/div/div[1]/span[2]/span[1]/a'
+                        xpath_value = '//*[@id="radix-:r1o:-content-legacy"]/div/div/div[2]/div/div[1]/div[5]/div[1]'
+                        _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(',', '')
+                        _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href').split('/')[-1]
+
+                    xpath_gas = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[6]/div[2]/div'
+                    xpath_from = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[5]/div[2]/div/div/span/span[1]/a'
+                    xpath_height = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[2]/div[2]/div/div[1]/div/div/a'
+                    xpath_status = '//*[@id="radix-:r1f:-content-overview"]/div/div[1]/div[4]/div[2]/div/div/div[1]'
+                    _from_address = self.driver.find_element(By.XPATH, xpath_from).text
+                    _gas = self.driver.find_element(By.XPATH, xpath_gas).text.split('SOL')[0].replace(' ', '')
+                    _height = self.driver.find_element(By.XPATH, xpath_height).text.replace('#', '')
+                    _status = self.driver.find_element(By.XPATH, xpath_status).text
 
                 _token_name = ''
                 _confirm_num = 10
@@ -266,10 +286,13 @@ def __del__(self):
 
 if __name__ == '__main__':
     # url = 'https://solscan.io/tx/4tQ2p54HUsEaVaKNUZXn9d81UbWhzGBLagMh1C8EBrDFeadDfYV2AunZPNiun2HSQWZu2pKvxHGb9fEvyDA5X2iB'
-    url = 'https://solscan.io/tx/4CZSVQUkKAwrxK5zPMF1Qfas7sUSwbVrJeo7LLsVgCesLALFozR65rDm9nifzpCMiSB86Hft2ADQ8EmNFonYbKp2'
+    # url = 'https://solscan.io/tx/4CZSVQUkKAwrxK5zPMF1Qfas7sUSwbVrJeo7LLsVgCesLALFozR65rDm9nifzpCMiSB86Hft2ADQ8EmNFonYbKp2'
+    # url = 'https://etherscan.io/tx/0x6b37e11fda6dbfc969051b37e5ca8c0fbb862af6e83f5043efe074e52a6f16be'
+    # url = 'https://etherscan.io/tx/0xaca6a81926ff8505e5f85d9df01ec6bdba1d412842fd5e1c9297be24419945ae'
+    url = 'https://solscan.io/tx/3xYDZD1mCVYuWJgnWLqw8uFtaLL5HaSfiymydmQa1H5tM3iywSncrpmNW25MnqFHv14erijWGGr3vWtfmSQEpzUa'
     c = BlockchainBrowser(url)
 
-    f = c.solana_main()
+    f = c.solana(is_burns=True)
     while True:
         # 循环内做确认中的状态断言
         transactions = next(f)

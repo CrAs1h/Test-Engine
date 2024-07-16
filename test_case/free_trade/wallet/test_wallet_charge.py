@@ -22,13 +22,13 @@ from . import *
 @allure.severity("normal")
 class TestWalletCharge:
     # TODO 交易哈希
-    hash = '4tQ2p54HUsEaVaKNUZXn9d81UbWhzGBLagMh1C8EBrDFeadDfYV2AunZPNiun2HSQWZu2pKvxHGb9fEvyDA5X2iB'
+    hash = '4aBWe6KJU3gcrZnmpuGzgwKqddQD7KwzyqLQQTs4vTtJoz9jxfdF8T9UUCpcaAjGqKe72v1F3u4wRDdXvccbREPx'
     # TODO 测试的币名(一定要注意大小写)
-    currency = 'wif'
+    currency = 'catwifhat'
     # TODO 测试的链名字
     protocol = 'solana'
     # TOdo 是否是燃烧币
-    is_burns = False
+    is_burns = True
     # TODO 用户ID
     user_id = 20221002
     # TODO 浏览器刷新频率

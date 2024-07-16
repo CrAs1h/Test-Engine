@@ -34,9 +34,9 @@ class TestWalletWithdraw:
     # 2023
     user_id = 20221002
     # TODO 测试的币名
-    currency = 'wif'
+    currency = 'burn'
     # TODO 测试的链名字
-    protocol = 'solana'
+    protocol = 'bep20'
     # todo 接受账户 USERID，一般不用修改，(请确保接受者的钱包已经创建)
     # test_engine_0001@gmail.com  20221021
     receive_user_id = 20221021
@@ -44,7 +44,7 @@ class TestWalletWithdraw:
     # todo 是否是燃烧币
     is_burns = False
     # todo 链上提币地址，该地址为测试钱包的地址，一般不用修改
-    withdraw_address = 'ExoqNCWeVjFKRuAnxTXUtgx63Bqi3JhkTBjZZ8o2eDqW'
+    withdraw_address = '0x48c9d8e57bd216cca79fe5a299ca89b1efd89ea4'
     # 区块浏览器刷新频率
     refresh_time = 20
     # 扫块等待时间
@@ -133,7 +133,7 @@ class TestWalletWithdraw:
             ),
             transfer_amount_len
         )
-
+        TestWalletWithdraw.transfer_amount = 180
         if currency['inflow_type'] == 0:
             INFO.logger.error('请注意当前币种无法进行充值')
 
@@ -346,8 +346,8 @@ class TestWalletWithdraw:
     @allure.story("提现 - 链上")
     def test_transfer_in_blockchain(self):
         # 如果站内转账的测试用例执行失败，那么将不执行链上转账
-        if not self.inner_transfer_success:
-            return
+        # if not self.inner_transfer_success:
+        #     return
 
         # 获取平台钱包地址
         admin_address_result = SuperexFreeTrade.admin_address(protocol=self.protocol, status=1, is_deleted=0)
@@ -356,7 +356,8 @@ class TestWalletWithdraw:
         else:
             raise AssertionError('该链存在多个平台钱包地址，或者找不到任何钱包地址，请核实！')
         # 获取平台的提币钱包地址
-        platform_address = SuperexFreeTrade.wallet_address_assets(user_id=0, protocol=self.protocol)[0]['address']
+        platform_address = SuperexFreeTrade.admin_address(protocol=self.protocol, status=1, is_deleted=0)[0]['address']
+        # platform_address = SuperexFreeTrade.wallet_address_assets(user_id=0, protocol=self.protocol)[0]['address']
 
         INFO.logger.info('发起链上转账')
         self.send_withdraw(self.transfer_amount, self.withdraw_address)
