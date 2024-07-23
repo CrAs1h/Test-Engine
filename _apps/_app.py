@@ -52,9 +52,13 @@ CORS(app, resources=r'/*')
 # 注册路由 url_prefix='/v1'
 app.register_blueprint(create_blueprint())
 
+from sqlalchemy import create_engine
+
+engine = create_engine('sqlite:///blog.db')
 db.init_app(app)
 with app.app_context():
-    db.create_all()
+    # db.create_all()
+    db.create_all(engine)
 
 
 @app.errorhandler(Exception)
