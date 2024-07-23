@@ -3,7 +3,6 @@
 # Author:   Otter.Lin
 # Describe:
 from decimal import DivisionByZero
-from datetime import datetime
 
 import allure
 

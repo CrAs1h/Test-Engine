@@ -6,9 +6,9 @@ import allure
 import pytest
 
 from test_case.aliex_spot.account_utils import *
-from utils.database.impala import Impala
-from utils.context_function.time import TimeUtils
 from utils.context_function.calculate import round_
+from utils.context_function.time import TimeUtils
+from utils.database.impala import Impala
 
 
 @allure.epic("现货")
@@ -53,7 +53,7 @@ class TestSpotNetTransferInDay:
         :param user_id:
         :param in_amount:
         :param out_amount:
-        :param _type: 1:现货净划入2:合约净划入3:充值类'
+        :param _type: 1:现货净划入2:合约净划入3:充值类 4.自由区净划入 5.自由区充值'
         :return:
         """
         if user_id == 20221021:

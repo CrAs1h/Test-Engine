@@ -7,15 +7,15 @@ from time import sleep
 import allure
 
 from test_case.aliex_spot.account_utils import *
+from utils.context_function.calculate import round_
 from utils.context_function.time import TimeUtils
 from utils.database.redshift import RedShift
-from utils.context_function.calculate import round_
 
 
 @allure.epic("现货")
 @allure.feature("资产备份")
 @allure.severity("normal")
-class TestAssetsStatisticsSwapThirtyDay:
+class TestAssetsStatisticsSwapSevenDay:
     r = RedShift()
     base_url = 'http://192.168.10.223:51102'
     user_id = 20221021
@@ -27,21 +27,22 @@ class TestAssetsStatisticsSwapThirtyDay:
         删除数据
         :return:
         """
-        self.r.execute(f"delete from warehouse.assets_statistics_swap_thirty where user_id={self.user_id} "
+        self.r.execute(f"delete from warehouse.assets_statistics_swap_seven where user_id={self.user_id} "
                        f"and create_time_key='{self.today_time}' ")
 
-    @allure.story('合约30日')
-    def test_swap_thirty_day(self):
+    @allure.story('合约7日')
+    def test_swap_seven_day(self):
         INFO.logger.error('请求时间：' + self.today_time)
         request_result = get(
-            url=self.base_url + f'/v3/private/swap/assets/thirty/profitAndLoss?time={self.today_time}').json()
+            url=self.base_url + f'/v3/private/swap/assets/seven/profitAndLoss?time={self.today_time}').json()
         INFO.logger.info(request_result)
         # 等待数据执行
         sleep(self.sleep_time)
         # 时间
         end_time = TimeUtils.calculate_later_datetime(days=-1)[:10]
-        start_time = TimeUtils.calculate_later_datetime(days=-30)[:10]
+        start_time = TimeUtils.calculate_later_datetime(days=-7)[:10]
         INFO.logger.error(f"时间范围：{start_time} - {end_time}")
+
         # 查询昨日数据
         end_info = self.r.query(f"select * from warehouse.assets_statistics_swap_day "
                                 f"where user_id={self.user_id} and create_time_key='{end_time}'")
@@ -83,8 +84,8 @@ class TestAssetsStatisticsSwapThirtyDay:
 
         INFO.logger.error(f"盈亏：{temp} >>> 盈亏率：{rate}")
 
-        result_assert = self.r.query(f"select * from warehouse.assets_statistics_swap_thirty "
-                                     f"where user_id={self.user_id} and create_time_key='{self.today_time}'")
+        result_assert = self.r.query(f"select * from warehouse.assets_statistics_swap_seven "
+                                     f"where user_id={self.user_id} and create_time_key='{self.today_time}' ")
         if len(result_assert) != 0:
             _profit_and_loss = result_assert[0]['profit_and_loss']
             _profit_and_loss_ratio = result_assert[0]['profit_and_loss_ratio']

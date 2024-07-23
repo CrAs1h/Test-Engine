@@ -4,11 +4,11 @@
 # Describe:
 from decimal import DivisionByZero
 
-from requests import get
 import allure
+from requests import get
 
-from utils.context_function.calculate import round_
 from test_case.aliex_spot.account_utils import *
+from utils.context_function.calculate import round_
 from utils.context_function.time import TimeUtils
 
 
@@ -17,15 +17,14 @@ from utils.context_function.time import TimeUtils
 @allure.severity("critical")
 class TestWalletIncome:
     # todo
-    user_id = 20221021
-
-    base_url = 'http://192.168.10.223:51102'
+    user_id = 20221002
+    base_url = 'http://192.168.66.166:31445'
 
     today = TimeUtils().calculate_time(time_format='D', time_type='datetime')
     today_utc = TimeUtils().calculate_time(today, time_format='h', time_type='datetime', hours=-8)
 
-    @allure.story("今日盈亏、盈亏率")
-    def test_swap_today_earnings(self):
+    @allure.story("钱包今日盈亏、盈亏率")
+    def test_wallet_today_earnings(self):
         # 期末
         end = get_wallet_account(self.user_id)
 
@@ -38,9 +37,9 @@ class TestWalletIncome:
             start = Decimal('0.0')
 
         # 充值
-        charge_amount = get_charge_amount(self.user_id, update_time=str(self.today))
+        charge_amount = get_charge_amount(self.user_id, update_time=str(self.today),is_free_account=True)
         # 提现
-        withdraw_amount = get_withdraw_amount(self.user_id, update_time=str(self.today))
+        withdraw_amount = get_withdraw_amount(self.user_id, update_time=str(self.today),is_free_account=True)
         # 未实现盈亏
         position = Decimal(str(get_swap_position_amount(self.user_id)[0]))
 

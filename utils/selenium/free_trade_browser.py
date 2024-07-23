@@ -70,19 +70,25 @@ class BlockchainBrowser:
     def erc20(self, is_burns=False) -> TransferInfo:
         while True:
             try:
+                if is_burns:
+                    xpath_value = '//*[@id="nav_pane_erc20_transfer"]/div/div/span[2]/span[4]'
+                    _value = self.driver.find_elements(By.XPATH, xpath_value)[0].text.replace(',', '')
+                    xpath_to = '//*[@id="nav_pane_erc20_transfer"]/div/div/span[2]/a[2]'
+                    _to_address = self.driver.find_elements(By.XPATH, xpath_to)[0].get_attribute('href').split('=')[1]
+                else:
+                    xpath_value = '//*[@id="nav_pane_erc20_transfer"]/div/div/span[2]/span[4]'
+                    _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(',', '')
+                    xpath_to = '//*[@id="nav_pane_erc20_transfer"]/div/div/span[2]/a[2]'
+                    _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href').split('=')[1]
                 sleep(self.sleep_time)
-                xpath_value = '//*[@id="nav_pane_erc20_transfer"]/div/div/span[2]/span[4]'
+
                 xpath_from = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[7]/div[2]/div/span/a'
-                xpath_to = '//*[@id="nav_pane_erc20_transfer"]/div/div/span[2]/a[2]'
+
                 xpath_gas = '//*[@id="ContentPlaceHolder1_spanTxFee"]/div/span[1]'
                 xpath_height = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[3]/div[2]/div/span[1]/a'
                 xpath_status = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[2]/div[2]/span'
-                # xpath_token_name = '//*[@id="nav_pane_erc20_transfer"]/div/div/span[2]/a[3]/span[2]/span'
-                # xpath_confirm_num = '//*[@id="ContentPlaceHolder1_maintable"]/div[1]/div[3]/div[2]/div/span[2]'
 
-                _value = self.driver.find_element(By.XPATH, xpath_value).text.replace(',', '')
                 _from_address = self.driver.find_element(By.XPATH, xpath_from).text
-                _to_address = self.driver.find_element(By.XPATH, xpath_to).get_attribute('href').split('=')[1]
                 _gas = self.driver.find_element(By.XPATH, xpath_gas).text
                 _gas = Decimal(_gas.replace(' ETH', ''))
                 _height = self.driver.find_element(By.XPATH, xpath_height).text
@@ -289,10 +295,10 @@ if __name__ == '__main__':
     # url = 'https://solscan.io/tx/4CZSVQUkKAwrxK5zPMF1Qfas7sUSwbVrJeo7LLsVgCesLALFozR65rDm9nifzpCMiSB86Hft2ADQ8EmNFonYbKp2'
     # url = 'https://etherscan.io/tx/0x6b37e11fda6dbfc969051b37e5ca8c0fbb862af6e83f5043efe074e52a6f16be'
     # url = 'https://etherscan.io/tx/0xaca6a81926ff8505e5f85d9df01ec6bdba1d412842fd5e1c9297be24419945ae'
-    url = 'https://solscan.io/tx/3xYDZD1mCVYuWJgnWLqw8uFtaLL5HaSfiymydmQa1H5tM3iywSncrpmNW25MnqFHv14erijWGGr3vWtfmSQEpzUa'
+    url = 'https://etherscan.io/tx/0x14699ad72f397fe36366210333bb89bceb5556ffadf58b4f4ae9ad5f9d431026'
     c = BlockchainBrowser(url)
 
-    f = c.solana(is_burns=True)
+    f = c.erc20(is_burns=True)
     while True:
         # 循环内做确认中的状态断言
         transactions = next(f)

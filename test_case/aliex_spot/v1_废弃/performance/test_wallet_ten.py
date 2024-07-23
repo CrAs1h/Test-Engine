@@ -2,15 +2,15 @@
 # Time:     2023/12/18 10:02
 # Author:   Otter.Lin
 # Describe:
+from decimal import DivisionByZero
 from time import sleep
 
 import allure
-from decimal import DivisionByZero
 
-from test_case.aliex_spot.account_utils import *
 from model.superex_big_data import SuperexBigData
-from utils.database.redshift import RedShift
+from test_case.aliex_spot.account_utils import *
 from utils.context_function.time import *
+from utils.database.redshift import RedShift
 
 
 @allure.epic("现货")

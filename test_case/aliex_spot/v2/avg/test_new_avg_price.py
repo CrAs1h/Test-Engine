@@ -3,20 +3,20 @@
 # Author:   Otter.Lin
 # Describe:
 import random
+from decimal import InvalidOperation, Decimal
+from random import uniform
 
 import allure
-from decimal import InvalidOperation, Decimal
 
 from model.superex_big_data import SuperexBigData
 from model.superex_trade import SuperexTrade
 from model.superex_usercenter import SuperexUsercenter
-from utils.database.mongo_control import MongoDB
-from utils.context_function.time import TimeUtils
 from utils.context_function.calculate import Calculate
 from utils.context_function.calculate import round_
-from utils.database.mysql_control import MysqlDB
 from utils.context_function.context import Context
-from random import uniform
+from utils.context_function.time import TimeUtils
+from utils.database.mongo_control import MongoDB
+from utils.database.mysql_control import MysqlDB
 
 
 @allure.epic("现货")
@@ -114,7 +114,8 @@ class TestNewAvgPrice:
     def assert_data(self, avg_list: dict):
         for ids, value in avg_list.items():
             mg_data = self.mg.find_one({'_id': str(ids)})
-            assert round_(value['amount'], 10) == round_(Decimal(str(mg_data['amount'])), 10)
+            assert round_(value[''
+                                ''], 10) == round_(Decimal(str(mg_data['amount'])), 10)
             assert round_(value['avg'], 10) == round_(Decimal(str(mg_data['avg_usdt'])), 10)
 
     def test_add_data(self):

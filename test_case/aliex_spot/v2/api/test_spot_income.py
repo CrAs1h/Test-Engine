@@ -4,11 +4,11 @@
 # Describe:
 from decimal import DivisionByZero
 
-from requests import get
 import allure
+from requests import get
 
-from utils.context_function.calculate import round_
 from test_case.aliex_spot.account_utils import *
+from utils.context_function.calculate import round_
 from utils.context_function.time import TimeUtils
 
 
@@ -16,9 +16,9 @@ from utils.context_function.time import TimeUtils
 @allure.feature("盈亏分析")
 @allure.severity("critical")
 class TestSpotIncome:
-    base_url = 'http://192.168.10.223:51102'
+    base_url = 'http://192.168.66.166:31445'
     # todo
-    user_id = 20221021
+    user_id = 20221002
 
     today = TimeUtils().calculate_time(time_format='D', time_type='datetime')
     today_utc = TimeUtils().calculate_time(today, time_format='h', time_type='datetime', hours=-8)

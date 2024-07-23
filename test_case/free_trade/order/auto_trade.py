@@ -13,14 +13,15 @@ class AutoTrade:
 
     def __init__(self):
         # todo 设置挂单用户
-        self.user_id = ['20221002', '20222008', '20221021']
+        # self.user_id = ['20221002', '20222008', '20221021']
+        self.user_id = [ '20222008', '20221021']
         # todo 涨价幅度
-        self.price_increase = 0.3
+        self.price_increase = -0.01
         # todo 设置挂单次数
         self.execute_number = 99999
         # todo 设置取价格次数
         self.get_price_num = 5
-        self.sleep_time = 1
+        self.sleep_time = 0.5
 
         self.currency_id = '86'
         self.memo_list = SuperexFreeTrade.memo(currency_id=self.currency_id)

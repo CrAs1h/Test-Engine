@@ -125,8 +125,13 @@ class RedisUtils:
         redis_data = self.redis_handler.get_hget(redis_key, symbol)
         return eval(redis_data)['price']
 
+    def get_free_spot_usdt_price(self, currency_id: str, redis_key='freeSpot:price'):
+        redis_data = self.redis_handler.get_hget(redis_key, currency_id)
+        return eval(redis_data)['price']
+
 
 if __name__ == '__main__':
-    r = RedisHandler()
+    # r = RedisHandler()
     u = RedisUtils()
-    u.get_usdt_price('btc')
+    # u.get_usdt_price('btc')
+    print(u.get_free_spot_usdt_price('64'))

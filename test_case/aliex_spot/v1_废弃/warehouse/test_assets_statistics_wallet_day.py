@@ -2,11 +2,12 @@
 # Time:     2023/11/30 17:02
 # Author:   Otter.Lin
 # Describe:
+from time import sleep
+
 import allure
 
 from test_case.aliex_spot.account_utils import *
 from utils.database.redshift import RedShift
-from time import sleep
 
 
 @allure.epic("现货")

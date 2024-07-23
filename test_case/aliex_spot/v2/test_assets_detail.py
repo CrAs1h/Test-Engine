@@ -14,7 +14,7 @@ from utils.database.mongo_control import MongoDB
 @allure.severity("normal")
 class TestAssetsDetailV2:
     # TODO 验证的 UID
-    user_id = 20221021
+    user_id = 20222029
     # user_id = 20220109
     # user_id = 20220113
     # 今天的 UTC时间
@@ -37,7 +37,6 @@ class TestAssetsDetailV2:
             if value['usdt'] == 0:
                 continue
             self.assert_data(value, mongo)
-
 
     @allure.story('合约')
     def test_assets_detail_swap(self):
@@ -113,6 +112,18 @@ class TestAssetsDetailV2:
                 {'user_id': self.user_id, 'currency': key, 'create_time': self.today_utc, 'type': 8}
             )
             INFO.logger.warning(f'【8】当前断言币种:{key}')
+            if value['usdt'] == 0:
+                continue
+            self.assert_data(value, mongo)
+
+    @allure.story('free_spot')
+    def test_assets_detail_free_spot(self):
+        free_list = get_free_spot_amount(self.user_id, is_account=False)
+        for key, value in free_list.items():
+            mongo = self.r.find_one(
+                {'user_id': self.user_id, 'currency': key, 'create_time': self.today_utc, 'type': 9}
+            )
+            INFO.logger.warning(f'【9】当前断言币种:{key}')
             if value['usdt'] == 0:
                 continue
             self.assert_data(value, mongo)

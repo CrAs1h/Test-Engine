@@ -2,8 +2,8 @@
 # Time:     2023/12/4 14:37
 # Author:   Otter.Lin
 # Describe:
-from decimal import DivisionByZero
 from datetime import datetime
+from decimal import DivisionByZero
 
 import allure
 

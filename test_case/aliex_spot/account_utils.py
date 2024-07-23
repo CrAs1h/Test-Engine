@@ -2,22 +2,24 @@
 # Time:     2023/12/1 18:06
 # Author:   Otter.Lin
 # Describe:
-from random import uniform
 from decimal import Decimal
+from random import uniform
+
 from bson import Decimal128, Int64
 
-from model.superex_trade import SuperexTrade
-from model.superex_otc import SuperexOtc
 from model.superex_activity import SuperexActivity
-from model.superex_finance import SuperexFinance
-from model.superex_resource import SuperexResource
 from model.superex_big_data import SuperexBigData
-from utils.logging.log_decorator import INFO
+from model.superex_finance import SuperexFinance
+from model.superex_free_trade import SuperexFreeTrade
+from model.superex_otc import SuperexOtc
+from model.superex_resource import SuperexResource
+from model.superex_trade import SuperexTrade
 from utils.context_function.calculate import Calculate
-from utils.database.redis import RedisUtils
 from utils.context_function.time import TimeUtils
-from utils.database.mongo_control import MongoDB
 from utils.database.impala import Impala
+from utils.database.mongo_control import MongoDB
+from utils.database.redis import RedisUtils
+from utils.logging.log_decorator import INFO
 
 c = Calculate()
 r = RedisUtils()
@@ -43,6 +45,8 @@ def get_spot_amount(user_id, is_account=True, price='mysql'):
         available = account['available']
         frozen = account['frozen']
         total = available + frozen
+        if total == Decimal('0'):
+            continue
 
         if price == 'mysql':
             # USDT 价格
@@ -236,6 +240,50 @@ def get_p2p_amount(user_id, is_account=True, price='mysql'):
         return coin_list
 
 
+def get_free_spot_amount(user_id, is_account=True):
+    """
+    获取自由区资产
+    :param user_id:
+    :param is_account:
+    :return:
+    """
+    # 获取当前资产
+    account_list = SuperexFreeTrade().spot_user_assets(user_id=user_id)
+    # 币种数据
+    coin_list = dict()
+    # 折算
+    usdt_amount = Decimal('0.0')
+    btc_amount = Decimal('0.0')
+    for account in account_list:
+        currency = str(account['currency'])
+        currency_id = str(account['currency_id'])
+        available = account['available']
+        frozen = account['frozen']
+        total = available + frozen
+
+        usdt_amount += c.change_free_spot_usdt_amount(total, currency_id)
+        btc_amount += Calculate().change_free_spot_btc_amount(total, currency_id)
+
+        if not coin_list.__contains__(str(currency_id)):
+            coin_list[currency_id] = dict()
+            coin_list[currency_id]['amount'] = Decimal('0.0')
+            coin_list[currency_id]['usdt'] = Decimal('0.0')
+            coin_list[currency_id]['btc'] = Decimal('0.0')
+
+        coin_list[currency_id]['amount'] = total
+        coin_list[currency_id]['usdt'] = coin_list[currency_id]['usdt'] + c.change_free_spot_usdt_amount(total,
+                                                                                                         currency_id)
+        coin_list[currency_id]['btc'] = coin_list[currency_id]['btc'] + c.change_free_spot_btc_amount(total,
+                                                                                                      currency_id)
+
+    if is_account:
+        INFO.logger.warning(f'自由区 USDT总额：{usdt_amount}')
+        INFO.logger.warning(f'自由区 BTC总额：{btc_amount}')
+        return usdt_amount, btc_amount
+    else:
+        return coin_list
+
+
 def get_finance_amount(user_id, is_account=True):
     """
     :param user_id:
@@ -400,13 +448,14 @@ def get_scs_amount(user_id, is_account=True, price='mysql'):
         return coin_list
 
 
-def get_charge_amount(user_id, update_time='', is_account=True, is_yesterday=False):
+def get_charge_amount(user_id, update_time='', is_account=True, is_yesterday=False,is_free_account=False):
     """
     获取充值订单金额
     :param user_id:
     :param update_time:
     :param is_account:
     :param is_yesterday: 是否是昨天一天的数据
+    :param is_free_account: 是否是自由区账户
     :return:
     """
     coin_list = dict()
@@ -415,22 +464,39 @@ def get_charge_amount(user_id, update_time='', is_account=True, is_yesterday=Fal
         today_time = str(TimeUtils().get_now_time('D', 'datetime'))
         yesterday_time = str(TimeUtils.calculate_time(time_format='D', time_type='datetime', days=-1))
         data = SuperexTrade.user_currency_order(
-            user_id=user_id,
-            type='in (1,11)',
-            status='in (2)',
-            update_time=f"between '{yesterday_time}' and '{today_time}'",
+            user_id=user_id, type='in (1,11)', status='2', update_time=f"between '{yesterday_time}' and '{today_time}'",
+            _is_print=False
+        )
+        new_data = SuperexTrade.internal_transfer_order(
+            user_id=user_id, type='1', status='2', update_time=f"between '{yesterday_time}' and '{today_time}'",
+            _is_print=False
+        )
+        free_data = SuperexFreeTrade.chain_transfer_order(
+            user_id=user_id, type='in (1,11)', status='2', update_time=f"between '{yesterday_time}' and '{today_time}'",
+            _is_print=False
+        )
+        free_inner = SuperexFreeTrade.internal_transfer_order(
+            user_id=user_id, type='in (1,11)', status='2', update_time=f"between '{yesterday_time}' and '{today_time}'",
             _is_print=False
         )
     elif update_time:
         data = SuperexTrade.user_currency_order(
-            user_id=user_id,
-            type='in (1,11)',
-            status='in (2)',
-            update_time=f">='{update_time}'",
-            _is_print=False
+            user_id=user_id, type='in (1,11)', status='in (2)', update_time=f">='{update_time}'", _is_print=False
+        )
+        new_data = SuperexTrade.internal_transfer_order(
+            user_id=user_id, type='1', status='2', update_time=f">='{update_time}'", _is_print=False
+        )
+        free_data = SuperexFreeTrade.chain_transfer_order(
+            user_id=user_id, type='in (1,11)', status='2', update_time=f">='{update_time}'", _is_print=False
+        )
+        free_inner = SuperexFreeTrade.internal_transfer_order(
+            user_id=user_id, type='in (1,11)', status='2', update_time=f">='{update_time}'", _is_print=False
         )
     else:
         data = SuperexTrade.user_currency_order(user_id=user_id, type='in (1,11)', status='in (2)')
+        new_data = SuperexTrade.internal_transfer_order(user_id=user_id, type='1', status='2')
+        free_data = SuperexFreeTrade.chain_transfer_order(user_id=user_id, type='in (1,11)', status='2', )
+        free_inner = SuperexFreeTrade.internal_transfer_order(user_id=user_id, type='in (1,11)', status='2', )
 
     for item in data:
         currency = item['currency']
@@ -446,13 +512,33 @@ def get_charge_amount(user_id, update_time='', is_account=True, is_yesterday=Fal
         coin_list[currency]['usdt'] = coin_list[currency]['usdt'] + item['amount'] * item['new_price']
         coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_big_data(amount, currency)
 
+    for item in new_data:
+        currency = item['currency']
+        amount += c.change_usdt_amount(item['amount'], currency)
+
+        if not coin_list.__contains__(str(currency)):
+            coin_list[currency] = dict()
+            coin_list[currency]['amount'] = Decimal('0.0')
+            coin_list[currency]['usdt'] = Decimal('0.0')
+            coin_list[currency]['btc'] = Decimal('0.0')
+
+        coin_list[currency]['amount'] = coin_list[currency]['amount'] + c.change_usdt_amount(item['amount'], currency)
+        coin_list[currency]['usdt'] = coin_list[currency]['usdt'] + c.change_usdt_amount(item['amount'], currency)
+        coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_big_data(amount, currency)
+
+    # 新增自由区统计
+    if is_free_account:
+        for item in free_data:
+            amount += item['amount'] * item['new_price']
+        for item in free_inner:
+            amount += item['usdt_total']
     if is_account:
         return amount
     else:
         return coin_list
 
 
-def get_withdraw_amount(user_id, update_time="", is_account=True, is_yesterday=False):
+def get_withdraw_amount(user_id, update_time="", is_account=True, is_yesterday=False,is_free_account=False):
     """
     获取提现订单金额
     :param user_id:
@@ -461,24 +547,42 @@ def get_withdraw_amount(user_id, update_time="", is_account=True, is_yesterday=F
     :param is_yesterday:
     :return:
     """
+    free_data = []
     coin_list = dict()
     amount = Decimal('0.0')
     if is_yesterday:
         today_time = str(TimeUtils().get_now_time('D', 'datetime'))
         yesterday_time = str(TimeUtils.calculate_time(time_format='D', time_type='datetime', days=-1))
         data = SuperexTrade.user_currency_order(
-            user_id=user_id,
-            type='in (2,12)',
-            status='in (2)',
-            update_time=f"between '{yesterday_time}' and '{today_time}'",
+            user_id=user_id, type='in (2,12)', status='2',
+            update_time=f"between '{yesterday_time}' and '{today_time}'", _is_print=False
+        )
+        new_data = SuperexTrade.internal_transfer_order(
+            user_id=user_id, type='in (2,12)', status='2', update_time=f"between '{yesterday_time}' and '{today_time}'",
+            _is_print=False
+        )
+        free_data = SuperexFreeTrade.chain_transfer_order(
+            user_id=user_id, type='in (2,12)', status='2', update_time=f"between '{yesterday_time}' and '{today_time}'",
+            _is_print=False
+        )
+        free_inner = SuperexFreeTrade.internal_transfer_order(
+            user_id=user_id, type='in (2,12)', status='2', update_time=f"between '{yesterday_time}' and '{today_time}'",
             _is_print=False
         )
     elif update_time:
         data = SuperexTrade.user_currency_order(user_id=user_id, type='in (2,12)', status='in (2)',
                                                 update_time=f">='{update_time}'")
+        new_data = SuperexTrade.internal_transfer_order(user_id=user_id, type='in (2,12)', status='2',
+                                                        update_time=f">='{update_time}'")
+        free_data = SuperexFreeTrade.chain_transfer_order(user_id=user_id, type='in (2,12)', status='2',
+                                                          update_time=f">='{update_time}'")
+        free_inner = SuperexFreeTrade.internal_transfer_order(user_id=user_id, type='in (2,12)', status='2',
+                                                              update_time=f">='{update_time}'")
     else:
-        data = SuperexTrade.user_currency_order(user_id=user_id, type='in (2,12)', status='in (2)',
-                                                _is_print=False)
+        data = SuperexTrade.user_currency_order(user_id=user_id, type='in (2,12)', status='in (2)')
+        new_data = SuperexTrade.internal_transfer_order(user_id=user_id, type='in (2,12)', status='2')
+        free_data = SuperexFreeTrade.chain_transfer_order(user_id=user_id, type='in (2,12)', status='2')
+        free_inner = SuperexFreeTrade.internal_transfer_order(user_id=user_id, type='in (2,12)', status='2')
     for item in data:
         currency = item['currency']
         amount += item['amount'] * item['new_price']
@@ -491,6 +595,24 @@ def get_withdraw_amount(user_id, update_time="", is_account=True, is_yesterday=F
         coin_list[currency]['amount'] = coin_list[currency]['usdt'] + item['amount'] * item['new_price']
         coin_list[currency]['usdt'] = coin_list[currency]['usdt'] + item['amount'] * item['new_price']
         coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_big_data(amount, currency)
+    for item in new_data:
+        currency = item['currency']
+        amount += c.change_usdt_amount(item['amount'], currency)
+        if not coin_list.__contains__(str(currency)):
+            coin_list[currency] = dict()
+            coin_list[currency]['amount'] = Decimal('0.0')
+            coin_list[currency]['usdt'] = Decimal('0.0')
+            coin_list[currency]['btc'] = Decimal('0.0')
+
+        coin_list[currency]['amount'] = coin_list[currency]['usdt'] +c.change_usdt_amount(item['amount'], currency)
+        coin_list[currency]['usdt'] = coin_list[currency]['usdt'] + c.change_usdt_amount(item['amount'], currency)
+        coin_list[currency]['btc'] = coin_list[currency]['btc'] + c.change_btc_big_data(amount, currency)
+    # 新增自由区统计
+    if is_free_account:
+        for item in free_data:
+            amount += item['amount'] * item['new_price']
+        for item in free_inner:
+            amount += item['usdt_total']
 
     if is_account:
         return amount
@@ -507,7 +629,6 @@ def get_spot_trade(user_id, currency):
     """
     today = TimeUtils.get_now_time(time_format='D', time_type='datetime')
 
-    # order_list = SuperexTrade.spot_order_record(
     order_list = SuperexBigData.spot_order_record(
         create_time=f">'{str(today)}'",
         user_id=user_id,
@@ -536,9 +657,6 @@ def get_spot_trade(user_id, currency):
             else:
                 raise ValueError('trade_type error')
     return buy, shell
-
-
-print(get_spot_trade(20221021, 'trx'))
 
 
 def get_transfer_in_amount(user_id, update_time='', transfer_type='all', is_account=True, is_yesterday=False):
@@ -684,10 +802,12 @@ def get_wallet_account(user_id):
     et_rewards_usdt_amount, et_rewards_btc_amount = get_et_rewards_amount(user_id, price='redis')
     # Scs奖励资产
     scs_usdt_amount, scs_btc_amount = get_scs_amount(user_id, price='redis')
+    # freespot
+    free_usdt, free_btc = get_free_spot_amount(user_id)
 
     usdt_total = (spot_usdt_amount + swap_usdt_amount + swap_earnings_usdt_amount + p2p_usdt_amount +
                   finance_deposit_usdt_amount + finance_interest_usdt_amount + et_rewards_usdt_amount +
-                  scs_usdt_amount)
+                  scs_usdt_amount + free_usdt)
     return usdt_total
 
 
@@ -822,23 +942,27 @@ def get_coin_account(user_id) -> dict:
 
 
 def add_day(user_id):
-    mongo_db = MongoDB('superex', 'assets_statistics_day_new')
-    for x in range(-35, 0):
+    mongo_db = MongoDB('superex', 'user_assets_statistics_wallet_day')
+    imp = Impala('ads')
+    for x in range(-33, -20):
         print(x)
         now = TimeUtils().calculate_time(time_format='D', time_type='datetime', days=x)
         _now = TimeUtils().calculate_time(now, time_type='datetime', hours=-8)
-        print(type(now))
 
-        from random import uniform
+        print(now)
         data = {
             '_id': str(now) + ".000_" + str(user_id),
             'user_id': Decimal128(str(user_id)),
             'total_usdt': str(round(uniform(0, 20000), 6)),
-            'total_btc': str(round(uniform(0, 20000), 6)),
+            'position_usdt': str(round(uniform(0, 20000), 6)),
             'create_time': _now
         }
         print(data)
+        sql = (f"INSERT INTO TABLE ads.ads_user_assets_statistics_wallet_day partition(dt='{str(_now)[:10]}') "
+               f"values('{data['_id']}',{user_id},{float(data['total_usdt'])},{float(data['position_usdt'])},'{now}')")
+        print(sql)
         mongo_db.insert_one(data)
+        imp.execute(sql)
 
 
 def add_spot_seven_day(user_id):
@@ -867,3 +991,7 @@ def add_spot_seven_day(user_id):
         print(sql)
         imp.execute(sql)
         print()
+
+
+if __name__ == '__main__':
+    get_charge_amount(20221002)

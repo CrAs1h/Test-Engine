@@ -12,6 +12,20 @@ class Calculate:
     def __init__(self):
         self._r = RedisUtils()
 
+    def change_free_spot_usdt_amount(self, amount, currency_id: str):
+        if currency_id != '1':
+            price = str(self._r.get_free_spot_usdt_price(currency_id))
+            return amount * Decimal(price)
+        else:
+            return amount
+
+    def change_free_spot_btc_amount(self, amount, currency_id):
+        if currency_id != '1':
+            change_amount = amount * Decimal(str(self._r.get_free_spot_usdt_price(currency_id)))
+            return change_amount / Decimal(str(self._r.get_usdt_price('btc_usdt')))
+        else:
+            return amount / Decimal(str(self._r.get_usdt_price('btc_usdt')))
+
     def change_usdt_amount(self, amount, currency: str):
         """
         把币种转成USDT,价格来自 REDIS
@@ -182,4 +196,5 @@ def round_(number: (Decimal, float), _round: int, _type: int = 1):
 
 
 if __name__ == '__main__':
-    print(round_(Decimal('77'), 8, 2))
+    print(Calculate().change_free_spot_btc_amount(1, 64))
+    # print(round_(Decimal('77'), 8, 2))

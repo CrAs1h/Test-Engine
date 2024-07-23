@@ -34,9 +34,9 @@ class TestWalletWithdraw:
     # 2023
     user_id = 20221002
     # TODO 测试的币名
-    currency = 'burn'
+    currency = 'lrc'
     # TODO 测试的链名字
-    protocol = 'bep20'
+    protocol = 'erc20'
     # todo 接受账户 USERID，一般不用修改，(请确保接受者的钱包已经创建)
     # test_engine_0001@gmail.com  20221021
     receive_user_id = 20221021
@@ -133,7 +133,7 @@ class TestWalletWithdraw:
             ),
             transfer_amount_len
         )
-        TestWalletWithdraw.transfer_amount = 180
+        TestWalletWithdraw.transfer_amount = 0.1
         if currency['inflow_type'] == 0:
             INFO.logger.error('请注意当前币种无法进行充值')
 
@@ -248,7 +248,7 @@ class TestWalletWithdraw:
             MysqlDB().execute(_sql)
         INFO.logger.info(f'已增加发送方资产：{self.add_amount}')
 
-    @pytest.mark.skip
+    # @pytest.mark.skip
     @pytest.mark.run(order=2)
     @allure.story("充值/提现 - 站内 - 小额自动审核")
     def test_assert_wallet_address(self):
@@ -346,8 +346,8 @@ class TestWalletWithdraw:
     @allure.story("提现 - 链上")
     def test_transfer_in_blockchain(self):
         # 如果站内转账的测试用例执行失败，那么将不执行链上转账
-        # if not self.inner_transfer_success:
-        #     return
+        if not self.inner_transfer_success:
+            return
 
         # 获取平台钱包地址
         admin_address_result = SuperexFreeTrade.admin_address(protocol=self.protocol, status=1, is_deleted=0)

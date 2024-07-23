@@ -7,9 +7,9 @@ from time import sleep
 import allure
 
 from test_case.aliex_spot.account_utils import *
+from utils.context_function.calculate import round_
 from utils.context_function.time import TimeUtils
 from utils.database.redshift import RedShift
-from utils.context_function.calculate import round_
 
 
 @allure.epic("现货")

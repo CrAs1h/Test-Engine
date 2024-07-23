@@ -7,8 +7,8 @@ from decimal import DivisionByZero, InvalidOperation
 import allure
 
 from test_case.aliex_spot.account_utils import *
-from utils.database.redshift import RedShift
 from utils.context_function.calculate import round_
+from utils.database.redshift import RedShift
 
 
 @allure.epic("现货")
