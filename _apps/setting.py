@@ -5,7 +5,7 @@
 # @Time    : 2021/12/3 15:17
 # @Site    : https://gitee.com/chunhuayuyun
 # @File    ：setting.py
-SQLALCHEMY_DATABASE_URL = 'mysql+mysqlconnector://root:william@110.40.132.214:3306/test_engine?autocommit=true'
+SQLALCHEMY_DATABASE_URL = 'mysql+mysqlconnector://root:TaMysql123456.@110.40.132.214:3306/test_engine?autocommit=true'
 SQLALCHEMY_POOL_SIZE = 8
 # 定时间隔
 CLOCK_TIME = 10

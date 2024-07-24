@@ -12,6 +12,8 @@ from flask.json.provider import DefaultJSONProvider
 from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
 from flasgger import Swagger
+from sqlalchemy.orm import declarative_base
+from sqlalchemy import create_engine
 
 from setting import SQLALCHEMY_DATABASE_URL, SQLALCHEMY_POOL_SIZE
 from app.libs.error import APIException
@@ -52,13 +54,14 @@ CORS(app, resources=r'/*')
 # 注册路由 url_prefix='/v1'
 app.register_blueprint(create_blueprint())
 
-from sqlalchemy import create_engine
 
-engine = create_engine('sqlite:///blog.db')
+Base = declarative_base()
+engine = create_engine(SQLALCHEMY_DATABASE_URL)
+Base.metadata.create_all(engine)
+
 db.init_app(app)
 with app.app_context():
-    # db.create_all()
-    db.create_all(engine)
+    db.create_all()
 
 
 @app.errorhandler(Exception)

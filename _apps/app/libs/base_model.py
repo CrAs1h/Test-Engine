@@ -123,3 +123,16 @@ class MixinJSONSerializer:
 
     def __getitem__(self, key):
         return getattr(self, key)
+if __name__ == '__main__':
+    from sqlalchemy.orm import declarative_base
+    from _apps.setting import SQLALCHEMY_DATABASE_URL
+
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy import create_engine
+    Base = declarative_base()
+    # 创建数据库引擎，这里以 SQL 为例
+    engine = create_engine(SQLALCHEMY_DATABASE_URL)
+    # 创建所有定义的表
+    Base.metadata.create_all(engine)
+
+    Session = sessionmaker(bind=engine)
