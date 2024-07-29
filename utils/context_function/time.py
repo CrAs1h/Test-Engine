@@ -161,6 +161,7 @@ class TimeUtils:
         last_monday = self.calculate_time(days=-datetime.now().weekday() - 7, time_type='datetime', time_format='D')
         return last_monday
 
+
 if __name__ == '__main__':
     # t = str(TimeUtils.calculate_time(time_format='D', time_type='datetime', days=-1))
-    t= TimeUtils().last_monday()
+    t = TimeUtils().last_monday()
