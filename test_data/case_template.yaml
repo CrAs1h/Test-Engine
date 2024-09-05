@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 case_1:
-=======
-case_1111:
->>>>>>> 8d836342697329a130230d97d763b67eb1dd4430
   assert:
     code:
       AssertType: null
@@ -12,37 +8,17 @@ case_1111:
     status_code: 200
   current_request_set_cache: null
   data:
-<<<<<<< HEAD
-  - key: phone
-    value: '17788880001'
-  - key: code
-    value: 123456
-  - key: android_version
-    value: 2.9.9
-  - key: client_id
-    value: ${{random_int(1,2)}}
-  - key: device_id
-    value: PythonTestLogin
-  dependence_case: false
-  detail: '2323223'
-  headers:
-  - key: x-api-key
-    value: $cache{app_0001_api_key}
-  host: ${{host()}}
-  id: login_x2b_01
-=======
-    android_version: 2.9.9
-    client_id: ${{random_int(1,2)}}
-    code: 123456
-    device_id: PythonTestLogin
-    phone: '17788880001'
+      phone: '17788880001'
+      code: 123456
+      android_version: 2.9.9
+      client_id: ${{random_int(1,2)}}
+      device_id: PythonTestLogin
   dependence_case: false
   detail: '2323223'
   headers:
     x-api-key: $cache{app_0001_api_key}
   host: ${{host()}}
-  id: case_1111
->>>>>>> 8d836342697329a130230d97d763b67eb1dd4430
+  id: login_x2b_01
   is_run: true
   method: POST
   requestType: json
@@ -54,10 +30,6 @@ case_1111:
   url: /member/index/member/phone/login
 case_common:
   allureEpic: "\u5F00\u53D1\u5E73\u53F0\u63A5\u53E3"
-<<<<<<< HEAD
   allureFeature: "\u767B\u5F55\u6A21\u5757"
-=======
-  allureFeature: "\u767B\u5F55\u6A21\u57571"
->>>>>>> 8d836342697329a130230d97d763b67eb1dd4430
   allureSeverity: 3
   allureStory: "\u767B\u5F55"

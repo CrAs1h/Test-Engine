@@ -22,7 +22,7 @@ user_register:
     validateCode: '487217'
   dependence_case: false
   dependence_case_data: null
-  detail: "\u90AE\u7BB1\u6CE8\u518C\u63A5\u53E3111111"
+  detail: "\u90AE\u7BB1\u6CE8\u518C\u63A5\u53E3111111222"
   headers:
     Accept-Language: zh-TC
     Content-Type: application/json; charset=UTF-8
