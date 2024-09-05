@@ -4,7 +4,7 @@
 
 ## 运行环境
 
-- Python < 3.10.x  `过高可能要更新依赖导致代码不兼容`
+- Python < 3.9.x  `过高可能要更新依赖导致代码不兼容`
 - Jdk 1.7 - 1.9
 - Allure 2.9.45
 
@@ -18,13 +18,11 @@
 
 ### 项目依赖安装
 
-1. Linux系统安装虚拟环境  `pip install virtualenv`
-2. Windows安装虚拟环境  `pip install virtualenvwrapper-win`
-3. 创建虚拟环境  `mkvirtualenv test_engine`
-4. Pycharm配置应用虚拟环境  `c:\user\[User]\Envs\test_engine\Script\python.exe`
-5. 重启Pycharm 或 在Pycharm Terminal 中  `workon test_engine`  进入虚拟环境
-6. 服务器使用 `source` 进入虚拟环境
-7. 安装项目依赖包  `pip install -r requirements.txt`
+1. Windows安装虚拟环境  `pip install virtualenvwrapper-win`
+2. 创建虚拟环境  `mkvirtualenv test_engine`
+3. Pycharm配置应用虚拟环境  `c:\user\[User]\Envs\test_engine\Script\python.exe`
+4. 重启Pycharm 或 在Pycharm Terminal 中  `workon test_engine`  进入虚拟环境
+5. 安装项目依赖包  `pip install -r requirements.txt`
 
 ### 安装依赖常见问题
 
