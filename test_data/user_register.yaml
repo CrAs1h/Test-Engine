@@ -20,9 +20,9 @@ user_register:
     timeZone: '8'
     userName: test_engine_0001@gmail.com
     validateCode: '487217'
-  dependence_case: null
+  dependence_case: false
   dependence_case_data: null
-  detail: "\u90AE\u7BB1\u6CE8\u518C\u63A5\u53E31"
+  detail: "\u90AE\u7BB1\u6CE8\u518C\u63A5\u53E3111"
   headers:
     Accept-Language: zh-TC
     Content-Type: application/json; charset=UTF-8
