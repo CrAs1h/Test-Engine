@@ -1,0 +1,29 @@
+case_common:
+  allureEpic: APP
+  allureFeature: "\u4F1A\u5458"
+  allureSeverity: '5'
+  allureStory: "\u5F00\u53D1"
+hehehe:
+  assert:
+    code:
+      AssertType: null
+      jsonpath: $.code
+      type: ==
+      value: 200
+    status_code: 200
+  data: {}
+  dependence_case: false
+  dependence_case_data: []
+  detail: ''
+  headers: {}
+  host: ${{host()}}
+  id: hehehe
+  is_run: true
+  method: ''
+  requestType: ''
+  setup_sql: null
+  sleep: 0
+  sql: null
+  teardown: null
+  teardown_sql: null
+  url: ''
