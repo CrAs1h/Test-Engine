@@ -1,0 +1,39 @@
+case_common:
+  allureEpic: APP
+  allureFeature: "\u7528\u6237\u670D\u52A1"
+  allureSeverity: 5
+  allureStory: "\u6CE8\u518C"
+user_register:
+  assert:
+    code:
+      AssertType: null
+      jsonpath: $.code
+      type: ==
+      value: 200
+  data:
+    agent: TEST ENGINE
+    areaCode: '1'
+    client: 3
+    inviteCode: ''
+    language: zh-CN
+    password: Aa123456
+    timeZone: '8'
+    userName: test_engine_0001@gmail.com
+    validateCode: '487217'
+  dependence_case: null
+  dependence_case_data: null
+  detail: "\u90AE\u7BB1\u6CE8\u518C\u63A5\u53E31"
+  headers:
+    Accept-Language: zh-TC
+    Content-Type: application/json; charset=UTF-8
+    token: ''
+  host: ${{host()}}
+  id: user_register
+  is_run: true
+  method: POST
+  requestType: json
+  sleep: 0
+  sql: null
+  teardown: null
+  teardown_sql: null
+  url: /user/register

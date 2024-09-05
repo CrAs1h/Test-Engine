@@ -1,0 +1,36 @@
+case_common:
+  allureEpic: "\u7406\u8CA1"
+  allureFeature: "\u7406\u8CA1"
+  allureSeverity: 3
+  allureStory: "\u91D1\u878D\u7522\u54C1\u5217\u8868"
+finance_v3_account_limit_01:
+  assert:
+    code:
+      AssertType: null
+      jsonpath: $.data
+      type: ge
+      value: '0'
+    status_code: 200
+  data:
+    hehe: '111'
+  dependence_case: true
+  dependence_case_data:
+  - case_id: finance_v3_public_finance_product_01
+    dependent_data:
+    - dependent_type: response
+      jsonpath: $.data.[0].id
+      set_cache: product_id
+  detail: "\u83B7\u53D6\u7528\u6237\u6700\u5927\u8D2D\u4E70\u6570\u91CF"
+  headers:
+    client: 3
+    token: $cache{pc_token}
+  host: ${{host()}}
+  id: finance_v3_account_limit_01
+  is_run: false
+  method: GET
+  requestType: null
+  sleep: 0
+  sql: null
+  teardown: null
+  teardown_sql: null
+  url: /finance/v3/account/limit/$cache{product_id}
