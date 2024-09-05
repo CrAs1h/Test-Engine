@@ -1,43 +1,41 @@
-# 公共参数
-case_common:
-  allureEpic: 开发平台接口
-  allureFeature: 登录模块
-  allureStory: 登录
-  allureSeverity: 3
-
-login_x2b_01:
-  host: ${{host()}}
-  url: /member/index/member/phone/login
-  method: POST
-  detail:
-  headers:
-    x-api-key: $cache{app_0001_api_key}
-  #    Content-Type: multipart/form-test_data;
-  # 请求的数据，是 params 还是 json、或者file、test_data
-  requestType: json
-  # 是否执行，空或者 true 都会执行
-  is_run:
-  data:
-    "phone": "17788880001"
-    "code": 123456
-    "android_version": "2.9.9"
-    # 随机生成 整数
-    "client_id": ${{random_int(1,2)}}
-    "device_id": "PythonTestLogin"
-  # 是否有依赖业务，为空或者false则表示没有
-  dependence_case: False
+case_1:
   assert:
-    # 断言接口状态码
-    status_code: 200
     code:
+      AssertType: null
       jsonpath: $.code
       type: ==
       value: 0
-      AssertType:
-  sql:
-  setup_sql:
-  teardown:
-  teardown_sql:
-  current_request_set_cache:
-  #  设置等待时长
+    status_code: 200
+  current_request_set_cache: null
+  data:
+  - key: phone
+    value: '17788880001'
+  - key: code
+    value: 123456
+  - key: android_version
+    value: 2.9.9
+  - key: client_id
+    value: ${{random_int(1,2)}}
+  - key: device_id
+    value: PythonTestLogin
+  dependence_case: false
+  detail: '2323223'
+  headers:
+  - key: x-api-key
+    value: $cache{app_0001_api_key}
+  host: ${{host()}}
+  id: login_x2b_01
+  is_run: true
+  method: POST
+  requestType: json
+  setup_sql: null
   sleep: 1
+  sql: null
+  teardown: null
+  teardown_sql: null
+  url: /member/index/member/phone/login
+case_common:
+  allureEpic: "\u5F00\u53D1\u5E73\u53F0\u63A5\u53E3"
+  allureFeature: "\u767B\u5F55\u6A21\u5757"
+  allureSeverity: 3
+  allureStory: "\u767B\u5F55"
