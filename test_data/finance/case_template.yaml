@@ -1,0 +1,35 @@
+case_1111:
+  assert:
+    code:
+      AssertType: null
+      jsonpath: $.code
+      type: ==
+      value: 0
+    status_code: 200
+  current_request_set_cache: null
+  data:
+    android_version: 2.9.9
+    client_id: ${{random_int(1,2)}}
+    code: 123456
+    device_id: PythonTestLogin
+    phone: '17788880001'
+  dependence_case: false
+  detail: '2323223'
+  headers:
+    x-api-key: $cache{app_0001_api_key}
+  host: ${{host()}}
+  id: case_1111
+  is_run: true
+  method: POST
+  requestType: json
+  setup_sql: null
+  sleep: 1
+  sql: null
+  teardown: null
+  teardown_sql: null
+  url: /member/index/member/phone/login
+case_common:
+  allureEpic: "\u5F00\u53D1\u5E73\u53F0\u63A5\u53E3"
+  allureFeature: "\u767B\u5F55\u6A21\u57571"
+  allureSeverity: 3
+  allureStory: "\u767B\u5F55"
