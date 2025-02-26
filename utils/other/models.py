@@ -185,9 +185,7 @@ class Config(BaseModel):
     mysql_db: "MySqlDB"
     redis_db: 'RedisDB'
     mirror_source: Text
-    wechat: "Webhook"
-    email: "Email"
-    lark: "Webhook"
+
     real_time_update_test_cases: bool = False
     host: Text
     language: Text
